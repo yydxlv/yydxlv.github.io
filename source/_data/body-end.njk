@@ -112,3 +112,43 @@
   }
 })();
 </script>
+
+{# 右上角明暗主题切换按钮 #}
+<script>
+(function () {
+  var KEY = 'theme-pref';
+  var root = document.documentElement;
+  var menu = document.querySelector('.main-menu');
+  if (!menu) return;
+
+  var li = document.createElement('li');
+  li.className = 'menu-item menu-item-theme';
+  li.innerHTML = '<a role="button" id="theme-toggle" title="切换明暗主题" aria-label="切换明暗主题"><i class="fa fa-moon fa-fw"></i></a>';
+  menu.appendChild(li);
+
+  var btn = document.getElementById('theme-toggle');
+  if (!btn) return;
+  var icon = btn.querySelector('i');
+
+  function isDark() {
+    if (root.classList.contains('theme-dark')) return true;
+    if (root.classList.contains('theme-light')) return false;
+    return !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  }
+
+  function updateIcon() {
+    if (icon) icon.className = isDark() ? 'fa fa-sun fa-fw' : 'fa fa-moon fa-fw';
+  }
+
+  btn.addEventListener('click', function (e) {
+    e.preventDefault();
+    var next = isDark() ? 'light' : 'dark';
+    root.classList.remove('theme-dark', 'theme-light');
+    root.classList.add('theme-' + next);
+    try { localStorage.setItem(KEY, next); } catch (err) {}
+    updateIcon();
+  });
+
+  updateIcon();
+})();
+</script>

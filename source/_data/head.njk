@@ -1,0 +1,10 @@
+{# 在样式生效前套用保存的主题偏好，避免页面加载时明暗闪烁 #}
+<script>
+(function () {
+  try {
+    var p = localStorage.getItem('theme-pref');
+    if (p === 'dark') document.documentElement.classList.add('theme-dark');
+    else if (p === 'light') document.documentElement.classList.add('theme-light');
+  } catch (e) {}
+})();
+</script>

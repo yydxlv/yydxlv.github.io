@@ -69,5 +69,6 @@ back2top:
 
 # 评论：Next 8 不内置 giscus，通过 bodyEnd 注入 + 脚本只在文章页渲染
 custom_file_path:
+  head: source/_data/head.njk
   bodyEnd: source/_data/body-end.njk
   style: source/_data/styles.styl
