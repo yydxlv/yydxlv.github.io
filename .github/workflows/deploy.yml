@@ -21,14 +21,19 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      # Node 20 在 GitHub Actions 上已弃用；npm ci 在 Node 20 下曾报
+      # "Exit handler never called!" 且不以非零码退出，导致后续构建找不到 hexo
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
 
       - name: Install dependencies
-        run: npm ci
+        run: npm ci --no-audit --no-fund
+
+      - name: Verify hexo is available
+        run: npx hexo version
 
       - name: Build
         run: npm run build
