@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" style="font-family:-apple-system,'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC',sans-serif" viewBox="0 0 920 400" role="img" aria-label="特征注入对照实验结果">
+  <defs>
+    <linearGradient id="ab-up" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#3ddc97"/><stop offset="1" stop-color="#2dd4ee"/>
+    </linearGradient>
+    <linearGradient id="ab-dn" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#fb923c"/><stop offset="1" stop-color="#f87171"/>
+    </linearGradient>
+    <linearGradient id="ab-big" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#4c8dff"/><stop offset="1" stop-color="#a78bfa"/>
+    </linearGradient>
+    <filter id="ab-glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="3.5" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <text x="24" y="28" font-size="13" fill="#97a5bd">对照实验：注入批 <tspan fill="#7dd7ee" font-weight="700">99.9 万</tspan> vs 对照批 <tspan fill="#7dd7ee" font-weight="700">95.5 万</tspan> · 质量持平（通过率 91.4% vs 91.6%）</text>
+
+  <!-- 中轴 -->
+  <line x1="470" y1="52" x2="470" y2="300" stroke="#27395c" stroke-width="1.5" stroke-dasharray="4 4"/>
+
+  <!-- 1 多样性 +2.7pp -->
+  <text x="24" y="80" font-size="13" fill="#e4eaf5">问题多样性</text>
+  <rect x="470" y="64" width="56" height="22" rx="6" fill="url(#ab-up)" filter="url(#ab-glow)"/>
+  <text x="536" y="80" font-size="12.5" font-weight="700" fill="#3ddc97">+2.7pp（37.1% vs 34.4%）</text>
+
+  <!-- 2 Top10 模板 -3.1pp -->
+  <text x="24" y="130" font-size="13" fill="#e4eaf5">头部模板占比</text>
+  <rect x="414" y="114" width="56" height="22" rx="6" fill="url(#ab-dn)" filter="url(#ab-glow)"/>
+  <text x="404" y="130" text-anchor="end" font-size="12.5" font-weight="700" fill="#fb923c">-3.1pp（14.7% vs 17.8%）</text>
+
+  <!-- 3 泛化模板 -47% -->
+  <text x="24" y="180" font-size="13" fill="#e4eaf5">泛化模板（"这是谁 / 这是什么"）</text>
+  <rect x="250" y="164" width="220" height="22" rx="6" fill="url(#ab-dn)" filter="url(#ab-glow)"/>
+  <text x="240" y="180" text-anchor="end" font-size="12.5" font-weight="700" fill="#fb923c">-47%</text>
+
+  <!-- 4 命名识别 +45% -->
+  <text x="24" y="230" font-size="13" fill="#e4eaf5">命名识别类（"这剧叫什么"）</text>
+  <rect x="470" y="214" width="220" height="22" rx="6" fill="url(#ab-up)" filter="url(#ab-glow)"/>
+  <text x="700" y="230" font-size="12.5" font-weight="700" fill="#3ddc97">+45%</text>
+
+  <!-- 5 同图语义改变率 -->
+  <text x="24" y="280" font-size="13" fill="#e4eaf5">同图配对语义改变率（86 万对共有图片）</text>
+  <rect x="470" y="264" width="380" height="22" rx="6" fill="url(#ab-big)" filter="url(#ab-glow)"/>
+  <text x="660" y="280" font-size="12.5" font-weight="700" fill="#fff">76.6% —— 特征直接改变生成语义</text>
+
+  <!-- 图例 -->
+  <g font-size="12" fill="#97a5bd">
+    <rect x="470" y="322" width="15" height="15" rx="4" fill="url(#ab-up)"/><text x="493" y="334">提升</text>
+    <rect x="560" y="322" width="15" height="15" rx="4" fill="url(#ab-dn)"/><text x="583" y="334">下降（越低越好）</text>
+    <rect x="720" y="322" width="15" height="15" rx="4" fill="url(#ab-big)"/><text x="743" y="334">直接证据</text>
+  </g>
+
+  <!-- 结论条 -->
+  <rect x="24" y="356" width="872" height="30" rx="8" fill="rgba(61,220,151,.08)" stroke="rgba(61,220,151,.3)"/>
+  <text x="460" y="376" text-anchor="middle" font-size="12.5" font-weight="600" fill="#3ddc97">结论：特征不是措辞调味料——它真实改变了生成分布（同图不同人，问题不同）</text>
+</svg>
