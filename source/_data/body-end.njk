@@ -74,3 +74,41 @@
   }, { passive: true });
 })();
 </script>
+
+{# 点击图片在压缩图与原图之间切换 #}
+<script>
+(function () {
+  var imgs = document.querySelectorAll('img[data-orig]');
+  for (var i = 0; i < imgs.length; i++) {
+    (function (img) {
+      img.style.cursor = 'zoom-in';
+
+      img.addEventListener('click', function () {
+        if (img.getAttribute('data-orig-missing')) return;   // 原图不可用，不再尝试
+        var orig = img.getAttribute('data-orig');
+        var compressed = img.getAttribute('data-compressed');
+        if (img.getAttribute('src') === orig && compressed) {
+          // 再次点击：恢复压缩图
+          img.setAttribute('src', compressed);
+          img.style.cursor = 'zoom-in';
+        } else {
+          // 首次点击：切到原图
+          if (!compressed) img.setAttribute('data-compressed', img.getAttribute('src'));
+          img.setAttribute('src', orig);
+          img.style.cursor = 'zoom-out';
+        }
+      });
+
+      // 原图尚未上传时自动回退，避免破图
+      img.addEventListener('error', function () {
+        var c = img.getAttribute('data-compressed');
+        if (c && img.getAttribute('src') !== c) {
+          img.setAttribute('src', c);
+          img.style.cursor = 'zoom-in';
+          img.setAttribute('data-orig-missing', '1');
+        }
+      });
+    })(imgs[i]);
+  }
+})();
+</script>
