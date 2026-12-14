@@ -21,16 +21,18 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      # Node 20 在 GitHub Actions 上已弃用；npm ci 在 Node 20 下曾报
-      # "Exit handler never called!" 且不以非零码退出，导致后续构建找不到 hexo
+      # Node 20 在 GitHub Actions 上已弃用
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
 
-      # npm ci 在 ubuntu runner 上以 npm 自身的 "Exit handler never called!"
-      # 崩溃（lock 文件由 Windows 生成），故改用 npm install 按当前平台解析
+      # runner 自带 npm 会在安装约 70 秒后以自身的
+      # "Exit handler never called!" 崩溃（npm ci 与 npm install 皆然），
+      # 升级到最新 npm 并跳过缓存以排除缓存损坏
+      - name: Use latest npm
+        run: npm install -g npm@latest
+
       - name: Install dependencies
         run: npm install --no-audit --no-fund
 
