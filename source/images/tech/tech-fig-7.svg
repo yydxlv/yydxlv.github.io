@@ -1,0 +1,137 @@
+<svg xmlns="http://www.w3.org/2000/svg" style="font-family:-apple-system,'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC',sans-serif" viewBox="0 0 920 660" role="img" aria-label="系统分层架构：离线重、在线轻">
+  <defs>
+    <linearGradient id="la-src" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="rgba(167,139,250,.28)"/><stop offset="1" stop-color="rgba(167,139,250,.10)"/>
+    </linearGradient>
+    <linearGradient id="la-mid" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="rgba(45,212,238,.20)"/><stop offset="1" stop-color="rgba(76,141,255,.08)"/>
+    </linearGradient>
+    <linearGradient id="la-dep" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#fb923c"/><stop offset="1" stop-color="#f472b6"/>
+    </linearGradient>
+    <linearGradient id="la-loop" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="rgba(61,220,151,.22)"/><stop offset="1" stop-color="rgba(45,212,238,.12)"/>
+    </linearGradient>
+    <filter id="la-glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="4" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <marker id="la-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#5d6f8d"/>
+    </marker>
+    <marker id="la-arO" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#fb923c"/>
+    </marker>
+    <marker id="la-arG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#3ddc97"/>
+    </marker>
+  </defs>
+
+  <!-- L0 数据源层 -->
+  <rect x="20" y="16" width="880" height="66" rx="12" fill="url(#la-src)" stroke="rgba(167,139,250,.45)"/>
+  <text x="38" y="42" font-size="14" font-weight="700" fill="#d6ccff">L0 · 数据源层</text>
+  <text x="884" y="42" font-size="11" text-anchor="end" fill="#97a5bd">离线 · 每日回流</text>
+  <g font-size="11.5" fill="#e4eaf5">
+    <rect x="38" y="52" width="270" height="22" rx="6" fill="rgba(7,11,20,.5)"/>
+    <text x="48" y="67">曝光点击日志（2TB/日 · 2000 万行）</text>
+    <rect x="322" y="52" width="250" height="22" rx="6" fill="rgba(7,11,20,.5)"/>
+    <text x="332" y="67">图片回流池（有限天数，趁早采样）</text>
+    <rect x="586" y="52" width="296" height="22" rx="6" fill="rgba(7,11,20,.5)"/>
+    <text x="596" y="67">语音交互日志（用户真实提问 · 无推荐干预）</text>
+  </g>
+
+  <path d="M460 82 v14" stroke="#5d6f8d" stroke-width="2" marker-end="url(#la-ar)"/>
+
+  <!-- L1 提取与质检 -->
+  <rect x="20" y="98" width="880" height="78" rx="12" fill="url(#la-mid)" stroke="rgba(45,212,238,.4)"/>
+  <text x="38" y="124" font-size="14" font-weight="700" fill="#7dd7ee">L1 · 提取与质检层</text>
+  <text x="884" y="124" font-size="11" text-anchor="end" fill="#97a5bd">离线</text>
+  <g font-size="11.5" fill="#e4eaf5">
+    <rect x="38" y="134" width="272" height="34" rx="7" fill="rgba(7,11,20,.5)"/>
+    <text x="50" y="148">向量化提取：2000 万行 78 秒</text>
+    <text x="50" y="162" font-size="10.5" fill="#97a5bd">点击样本 + 画像 + 时间 + 图片四要素</text>
+    <rect x="324" y="134" width="272" height="34" rx="7" fill="rgba(7,11,20,.5)"/>
+    <text x="336" y="148">三重去重采样（会话/图片/内容指纹）</text>
+    <text x="336" y="162" font-size="10.5" fill="#97a5bd">每 App 均匀上限，防头部偏置</text>
+    <rect x="610" y="134" width="272" height="34" rx="7" fill="rgba(7,11,20,.5)"/>
+    <text x="622" y="148">VQA 五阶段质检（见图 5）</text>
+    <text x="622" y="162" font-size="10.5" fill="#97a5bd">判定 → 验证 → 改写 → 搜索价值 → 清洗</text>
+  </g>
+
+  <path d="M460 176 v14" stroke="#5d6f8d" stroke-width="2" marker-end="url(#la-ar)"/>
+
+  <!-- L2 合成标注 -->
+  <rect x="20" y="192" width="880" height="78" rx="12" fill="url(#la-mid)" stroke="rgba(45,212,238,.4)"/>
+  <text x="38" y="218" font-size="14" font-weight="700" fill="#7dd7ee">L2 · 合成标注层</text>
+  <text x="884" y="218" font-size="11" text-anchor="end" fill="#97a5bd">离线 · 8 GPU</text>
+  <g font-size="11.5" fill="#e4eaf5">
+    <rect x="38" y="228" width="272" height="34" rx="7" fill="rgba(7,11,20,.5)"/>
+    <text x="50" y="242">个性化特征注入</text>
+    <text x="50" y="256" font-size="10.5" fill="#97a5bd">画像 + 时空场景，缺哪段省哪段</text>
+    <rect x="324" y="228" width="272" height="34" rx="7" fill="rgba(7,11,20,.5)"/>
+    <text x="336" y="242">批量生成 query（100 万条 / 24h）</text>
+    <text x="336" y="256" font-size="10.5" fill="#97a5bd">前缀缓存 + 投机采样 + 大批并行</text>
+    <rect x="610" y="228" width="272" height="34" rx="7" fill="rgba(7,11,20,.5)"/>
+    <text x="622" y="242">Judge 质检（五维评分 + 硬约束）</text>
+    <text x="622" y="256" font-size="10.5" fill="#97a5bd">达标才入库 · 失败样本不静默丢弃</text>
+  </g>
+
+  <path d="M460 270 v14" stroke="#5d6f8d" stroke-width="2" marker-end="url(#la-ar)"/>
+
+  <!-- L3 数据构建 -->
+  <rect x="20" y="286" width="880" height="66" rx="12" fill="url(#la-mid)" stroke="rgba(45,212,238,.4)"/>
+  <text x="38" y="312" font-size="14" font-weight="700" fill="#7dd7ee">L3 · 数据构建层（一键）</text>
+  <text x="884" y="312" font-size="11" text-anchor="end" fill="#97a5bd">离线</text>
+  <text x="38" y="338" font-size="11.5" fill="#e4eaf5">三源融合 + 数据治理（频次上限 / 评分分层 / 类别配额 / 同图上限）→ 训练集 · 强化学习集 · 评测集（日期隔离防泄漏）</text>
+
+  <path d="M460 352 v14" stroke="#5d6f8d" stroke-width="2" marker-end="url(#la-ar)"/>
+
+  <!-- L4 训练与评测 -->
+  <rect x="20" y="368" width="880" height="78" rx="12" fill="url(#la-mid)" stroke="rgba(45,212,238,.4)"/>
+  <text x="38" y="394" font-size="14" font-weight="700" fill="#7dd7ee">L4 · 训练与评测层</text>
+  <text x="884" y="394" font-size="11" text-anchor="end" fill="#97a5bd">离线 · 2 节点 16 卡</text>
+  <g font-size="11.5" fill="#e4eaf5">
+    <rect x="38" y="404" width="272" height="34" rx="7" fill="rgba(7,11,20,.5)"/>
+    <text x="50" y="418">监督微调 → 强化学习（评分作奖励）</text>
+    <text x="50" y="432" font-size="10.5" fill="#97a5bd">训练总时长 -1/3 · 无人值守</text>
+    <rect x="324" y="404" width="272" height="34" rx="7" fill="rgba(7,11,20,.5)"/>
+    <text x="336" y="418">训练后自动评测（千条 14 分钟）</text>
+    <text x="336" y="432" font-size="10.5" fill="#97a5bd">多环境对比 · 断点续跑</text>
+    <rect x="610" y="404" width="272" height="34" rx="7" fill="rgba(7,11,20,.5)"/>
+    <text x="622" y="418">自动 diff 报告</text>
+    <text x="622" y="432" font-size="10.5" fill="#97a5bd">五维分数 + 决策翻转统计</text>
+  </g>
+
+  <!-- 部署箭头（右外侧下行） -->
+  <path d="M 900 407 L 900 480 L 880 480" fill="none" stroke="url(#la-dep)" stroke-width="2.5" marker-end="url(#la-arO)" filter="url(#la-glow)"/>
+  <text x="910" y="448" font-size="11.5" font-weight="700" fill="#fb923c" transform="rotate(90 910 448)">线上部署</text>
+
+  <!-- L5 线上服务 -->
+  <rect x="20" y="466" width="880" height="56" rx="12" fill="url(#la-dep)" filter="url(#la-glow)"/>
+  <text x="38" y="490" font-size="14" font-weight="700" fill="#1c0e04">L5 · 线上服务层</text>
+  <text x="884" y="490" font-size="11" text-anchor="end" fill="#3d1a08">在线 · 毫秒级</text>
+  <text x="38" y="510" font-size="11.5" fill="#2b1505">定帧 Query 推荐（≤9 字）→ 用户看到 → 点击 / 划走</text>
+
+  <path d="M460 522 v14" stroke="#5d6f8d" stroke-width="2" marker-end="url(#la-ar)"/>
+  <text x="474" y="534" font-size="11" fill="#97a5bd">曝光 / 点击 / 真实提问（行为数据回流）</text>
+
+  <!-- L6 回流闭环 -->
+  <rect x="20" y="538" width="880" height="78" rx="12" fill="url(#la-loop)" stroke="rgba(61,220,151,.45)"/>
+  <text x="38" y="564" font-size="14" font-weight="700" fill="#3ddc97">L6 · 回流闭环层</text>
+  <text x="884" y="564" font-size="11" text-anchor="end" fill="#97a5bd">近线 · 一条命令</text>
+  <g font-size="11.5" fill="#e4eaf5">
+    <rect x="38" y="574" width="272" height="34" rx="7" fill="rgba(7,11,20,.5)"/>
+    <text x="50" y="588">点击率挖矿（query 级真实点击率）</text>
+    <text x="50" y="602" font-size="10.5" fill="#97a5bd">口径与线上对齐 · 滞后自愈重挖</text>
+    <rect x="324" y="574" width="272" height="34" rx="7" fill="rgba(7,11,20,.5)"/>
+    <text x="336" y="588">三侧校准提案（生成 / 评分 / 奖励）</text>
+    <text x="336" y="602" font-size="10.5" fill="#97a5bd">证据链 + 建议动作 · 人工审核</text>
+    <rect x="610" y="574" width="272" height="34" rx="7" fill="rgba(7,11,20,.5)"/>
+    <text x="622" y="588">更新提示词 / 评分标准 / 奖励函数</text>
+    <text x="622" y="602" font-size="10.5" fill="#97a5bd">改动复盘：分段对比 + 显著性检验</text>
+  </g>
+
+  <!-- 闭环回路（左侧上行回 L1） -->
+  <path d="M 20 577 L 8 577 L 8 137 L 20 137" fill="none" stroke="#3ddc97" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#la-arG)" filter="url(#la-glow)"/>
+  <text x="2" y="360" font-size="11.5" font-weight="700" fill="#3ddc97" transform="rotate(-90 2 360)">驱动下一轮数据生产</text>
+</svg>

@@ -1,0 +1,155 @@
+<svg xmlns="http://www.w3.org/2000/svg" style="font-family:-apple-system,'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC',sans-serif" viewBox="0 0 920 620" role="img" aria-label="价值全景：示范价值与推广价值">
+  <defs>
+    <linearGradient id="vn-user" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="rgba(45,212,238,.25)"/><stop offset="1" stop-color="rgba(45,212,238,.07)"/>
+    </linearGradient>
+    <linearGradient id="vn-team" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="rgba(76,141,255,.25)"/><stop offset="1" stop-color="rgba(76,141,255,.07)"/>
+    </linearGradient>
+    <linearGradient id="vn-org" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="rgba(61,220,151,.25)"/><stop offset="1" stop-color="rgba(61,220,151,.07)"/>
+    </linearGradient>
+    <linearGradient id="vn-core" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#2dd4ee"/><stop offset=".5" stop-color="#4c8dff"/><stop offset="1" stop-color="#3ddc97"/>
+    </linearGradient>
+    <linearGradient id="vn-copy" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="rgba(167,139,250,.22)"/><stop offset="1" stop-color="rgba(167,139,250,.06)"/>
+    </linearGradient>
+    <filter id="vn-glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="4" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <marker id="vn-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#7dd7ee"/>
+    </marker>
+    <marker id="vn-arP" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#a78bfa"/>
+    </marker>
+  </defs>
+
+  <!-- ═══ 顶部：三层价值递进 ═══ -->
+  <text x="24" y="30" font-size="13.5" font-weight="700" fill="#7dd7ee" letter-spacing="1">三层价值递进：用户 → 团队 → 组织</text>
+
+  <!-- 对用户 -->
+  <rect x="24" y="46" width="284" height="150" rx="14" fill="url(#vn-user)" stroke="rgba(45,212,238,.55)" stroke-width="1.5"/>
+  <text x="44" y="76" font-size="14.5" font-weight="700" fill="#7dd7ee">对用户 · 推荐更准</text>
+  <g font-size="11.5" fill="#97a5bd">
+    <text x="44" y="102" fill="#e4eaf5">从"生成得像"到"用户真会点"</text>
+    <text x="44" y="126">评分↔点击：背离 → 对齐（+0.476）</text>
+    <text x="44" y="148">线上点击率多轮迭代累计翻倍</text>
+  </g>
+  <rect x="44" y="162" width="120" height="22" rx="11" fill="rgba(45,212,238,.18)" stroke="rgba(45,212,238,.4)"/>
+  <text x="104" y="177" text-anchor="middle" font-size="10.5" fill="#7dd7ee">体验价值</text>
+
+  <!-- 对团队 -->
+  <rect x="318" y="46" width="284" height="150" rx="14" fill="url(#vn-team)" stroke="rgba(76,141,255,.55)" stroke-width="1.5"/>
+  <text x="338" y="76" font-size="14.5" font-weight="700" fill="#b9d4ff">对团队 · 迭代更快</text>
+  <g font-size="11.5" fill="#97a5bd">
+    <text x="338" y="102" fill="#e4eaf5">迭代周期从"周"到"天"</text>
+    <text x="338" y="126">一条命令：挖矿→校准→复盘→报告</text>
+    <text x="338" y="148">一条命令：训练→评测→差异报告</text>
+  </g>
+  <rect x="338" y="162" width="120" height="22" rx="11" fill="rgba(76,141,255,.18)" stroke="rgba(76,141,255,.4)"/>
+  <text x="398" y="177" text-anchor="middle" font-size="10.5" fill="#b9d4ff">效率价值</text>
+
+  <!-- 对组织 -->
+  <rect x="612" y="46" width="284" height="150" rx="14" fill="url(#vn-org)" stroke="rgba(61,220,151,.55)" stroke-width="1.5"/>
+  <text x="632" y="76" font-size="14.5" font-weight="700" fill="#a9e9c4">对组织 · 经验复利</text>
+  <g font-size="11.5" fill="#97a5bd">
+    <text x="632" y="102" fill="#e4eaf5">经验从"个人记忆"到"团队资产"</text>
+    <text x="632" y="126">踩坑沉淀 → AI 继承 → 防复发</text>
+    <text x="632" y="148">改进过程本身开始复利</text>
+  </g>
+  <rect x="632" y="162" width="120" height="22" rx="11" fill="rgba(61,220,151,.18)" stroke="rgba(61,220,151,.4)"/>
+  <text x="692" y="177" text-anchor="middle" font-size="10.5" fill="#a9e9c4">示范价值</text>
+
+  <!-- 递进箭头 -->
+  <path d="M 308 121 H 318" stroke="#7dd7ee" stroke-width="2" marker-end="url(#vn-ar)"/>
+  <path d="M 602 121 H 612" stroke="#7dd7ee" stroke-width="2" marker-end="url(#vn-ar)"/>
+  <text x="166" y="216" text-anchor="middle" font-size="10.5" fill="#5d6f8d">指标层</text>
+  <text x="460" y="216" text-anchor="middle" font-size="10.5" fill="#5d6f8d">流程层</text>
+  <text x="754" y="216" text-anchor="middle" font-size="10.5" fill="#5d6f8d">资产层</text>
+
+  <!-- ═══ 中部：示范价值（可复制的四件套）═══ -->
+  <text x="24" y="252" font-size="13.5" font-weight="700" fill="#3ddc97" letter-spacing="1">示范价值 · 这套打法沉淀为四件可复制的"资产"</text>
+
+  <g>
+    <rect x="24" y="266" width="212" height="118" rx="12" fill="rgba(14,21,36,.7)" stroke="#1c2940"/>
+    <text x="40" y="292" font-size="12.5" font-weight="700" fill="#e4eaf5">① 数据回流闭环</text>
+    <g font-size="10.5" fill="#97a5bd">
+      <text x="40" y="314">行为数据 → 校准提案</text>
+      <text x="40" y="332">17 个校准点一键复跑</text>
+      <text x="40" y="356" fill="#3ddc97">适用：任何带反馈信号的</text>
+      <text x="40" y="372" fill="#3ddc97">生成式系统</text>
+    </g>
+
+    <rect x="254" y="266" width="212" height="118" rx="12" fill="rgba(14,21,36,.7)" stroke="#1c2940"/>
+    <text x="270" y="292" font-size="12.5" font-weight="700" fill="#e4eaf5">② 实验方法论设施</text>
+    <g font-size="10.5" fill="#97a5bd">
+      <text x="270" y="314">台账先行 · 假设可证伪</text>
+      <text x="270" y="332">结论可复测（z 检验自动）</text>
+      <text x="270" y="356" fill="#3ddc97">适用：所有 LLM 应用迭代</text>
+      <text x="270" y="372" fill="#3ddc97">（不限于推荐）</text>
+    </g>
+
+    <rect x="484" y="266" width="212" height="118" rx="12" fill="rgba(14,21,36,.7)" stroke="#1c2940"/>
+    <text x="500" y="292" font-size="12.5" font-weight="700" fill="#e4eaf5">③ 单一实现源架构</text>
+    <g font-size="10.5" fill="#97a5bd">
+      <text x="500" y="314">四层收敛 · 口径零漂移</text>
+      <text x="500" y="332">离线指标可信的前提</text>
+      <text x="500" y="356" fill="#3ddc97">适用：多脚本数据流水线</text>
+      <text x="500" y="372" fill="#3ddc97">（训练/评测/合成）</text>
+    </g>
+
+    <rect x="714" y="266" width="182" height="118" rx="12" fill="rgba(14,21,36,.7)" stroke="#1c2940"/>
+    <text x="730" y="292" font-size="12.5" font-weight="700" fill="#e4eaf5">④ 上下文工程</text>
+    <g font-size="10.5" fill="#97a5bd">
+      <text x="730" y="314">知识库/台账/技能三层</text>
+      <text x="730" y="332">AI 会话自动继承</text>
+      <text x="730" y="356" fill="#3ddc97">适用：一切 AI 结对</text>
+      <text x="730" y="372" fill="#3ddc97">研发场景</text>
+    </g>
+  </g>
+
+  <!-- ═══ 下部：推广价值（跨场景复制路径）═══ -->
+  <text x="24" y="424" font-size="13.5" font-weight="700" fill="#a78bfa" letter-spacing="1">推广价值 · 从本项目到其他场景的复制路径</text>
+
+  <!-- 中心枢纽 -->
+  <rect x="330" y="446" width="260" height="60" rx="30" fill="url(#vn-core)" filter="url(#vn-glow)"/>
+  <text x="460" y="472" text-anchor="middle" font-size="13.5" font-weight="700" fill="#07101c">定帧 Query 推荐自进化系统</text>
+  <text x="460" y="492" text-anchor="middle" font-size="10.5" fill="#0b2b3c">方法论已验证 · 工具链已沉淀</text>
+
+  <!-- 推广场景（左右各二） -->
+  <g font-size="11">
+    <!-- 左上：智能问答 -->
+    <rect x="24" y="440" width="240" height="76" rx="12" fill="url(#vn-copy)" stroke="rgba(167,139,250,.45)"/>
+    <text x="40" y="464" font-weight="700" fill="#d6ccff">智能问答 / 助手类</text>
+    <text x="40" y="484" fill="#97a5bd">复用：回流闭环 + 评分校准</text>
+    <text x="40" y="502" fill="#97a5bd">（点击信号 → 提示词进化）</text>
+    <!-- 左下：多模态数据工程 -->
+    <rect x="24" y="528" width="240" height="76" rx="12" fill="url(#vn-copy)" stroke="rgba(167,139,250,.45)"/>
+    <text x="40" y="552" font-weight="700" fill="#d6ccff">多模态数据工程</text>
+    <text x="40" y="572" fill="#97a5bd">复用：五阶段质检 + 数据治理</text>
+    <text x="40" y="590" fill="#97a5bd">（漏斗机读 + 分布可控）</text>
+    <!-- 右上：分布式训练 -->
+    <rect x="656" y="440" width="240" height="76" rx="12" fill="url(#vn-copy)" stroke="rgba(167,139,250,.45)"/>
+    <text x="672" y="464" font-weight="700" fill="#d6ccff">分布式训练流水线</text>
+    <text x="672" y="484" fill="#97a5bd">复用：多节点编排 + 韧性四件套</text>
+    <text x="672" y="502" fill="#97a5bd">（断点续跑 + 环境自愈）</text>
+    <!-- 右下：其他业务线 -->
+    <rect x="656" y="528" width="240" height="76" rx="12" fill="url(#vn-copy)" stroke="rgba(167,139,250,.45)"/>
+    <text x="672" y="552" font-weight="700" fill="#d6ccff">其他业务线冷启动</text>
+    <text x="672" y="572" fill="#97a5bd">复用：合成标注引擎 + 评测体系</text>
+    <text x="672" y="590" fill="#97a5bd">（无标注数据 → 100 万/24h）</text>
+  </g>
+
+  <!-- 复制箭头 -->
+  <path d="M 330 470 H 264" fill="none" stroke="#a78bfa" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#vn-arP)"/>
+  <path d="M 330 500 C 280 520, 270 540, 264 556" fill="none" stroke="#a78bfa" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#vn-arP)"/>
+  <path d="M 590 470 H 656" fill="none" stroke="#a78bfa" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#vn-arP)"/>
+  <path d="M 590 500 C 640 520, 650 540, 656 556" fill="none" stroke="#a78bfa" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#vn-arP)"/>
+
+  <!-- 底部结论 -->
+  <rect x="24" y="452" width="0" height="0" fill="none"/>
+  <text x="460" y="618" text-anchor="middle" font-size="11.5" fill="#5d6f8d">复制成本排序：上下文工程（天级）＜ 单一实现源（周级）＜ 实验设施（周级）＜ 回流闭环（月级，需线上信号）——资产越靠右，护城河越深</text>
+</svg>
