@@ -75,3 +75,26 @@
     }
   }
 }
+
+// 移动端：同样悬浮在顶部，不占用内容空间。
+// 站名 + 汉堡按钮固定在顶部，菜单展开时覆盖内容。
+@media (max-width: 767px) {
+  header.header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 100;
+    padding: 8px 14px;
+    background: var(--content-bg-color);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, .12);
+  }
+}
+
+// 固定导航会遮住内容顶部（移动端导航是全宽的），内容区下移等高距离避免遮挡。
+// 81px = 导航自身高度（8px padding ×2 + 站名行高）。
+@media (max-width: 767px) {
+  body {
+    padding-top: 81px;
+  }
+}
