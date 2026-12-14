@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" style="font-family:-apple-system,'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC',sans-serif" viewBox="0 0 920 480" role="img" aria-label="四大难点与破解思路">
+  <defs>
+    <linearGradient id="ch-c1" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="rgba(248,113,113,.22)"/><stop offset="1" stop-color="rgba(248,113,113,.06)"/>
+    </linearGradient>
+    <linearGradient id="ch-c2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="rgba(251,146,60,.22)"/><stop offset="1" stop-color="rgba(251,146,60,.06)"/>
+    </linearGradient>
+    <linearGradient id="ch-c3" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="rgba(167,139,250,.22)"/><stop offset="1" stop-color="rgba(167,139,250,.06)"/>
+    </linearGradient>
+    <linearGradient id="ch-c4" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="rgba(45,212,238,.22)"/><stop offset="1" stop-color="rgba(45,212,238,.06)"/>
+    </linearGradient>
+    <linearGradient id="ch-sol" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#3ddc97"/><stop offset="1" stop-color="#2dd4ee"/>
+    </linearGradient>
+    <filter id="ch-glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="3.5" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <marker id="ch-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#3ddc97"/>
+    </marker>
+  </defs>
+
+  <!-- ═══ 难点 1：冷启动 ═══ -->
+  <rect x="20" y="20" width="432" height="196" rx="14" fill="url(#ch-c1)" stroke="rgba(248,113,113,.5)" stroke-width="1.5"/>
+  <rect x="20" y="20" width="432" height="4" rx="2" fill="#f87171"/>
+  <text x="40" y="52" font-size="15" font-weight="700" fill="#f87171">难点 ① 没有标注数据</text>
+  <text x="432" y="52" text-anchor="end" font-size="10.5" fill="#97a5bd">冷启动困境</text>
+  <g font-size="11.5" fill="#97a5bd">
+    <text x="40" y="80" fill="#e4eaf5">"用户看到这张图会问什么"不存在现成标注</text>
+    <text x="40" y="102">真实问题只能从线上点击日志回流</text>
+    <text x="40" y="124">而新模型上线前恰恰最需要这类样本</text>
+  </g>
+  <text x="40" y="152" font-size="11" fill="#f87171" font-style="italic">先有鸡还是先有蛋，生成式推荐都躲不开</text>
+  <!-- 破解 -->
+  <path d="M 236 216 v 18" stroke="#3ddc97" stroke-width="2" marker-end="url(#ch-ar)"/>
+  <rect x="60" y="238" width="352" height="40" rx="20" fill="url(#ch-sol)" filter="url(#ch-glow)"/>
+  <text x="236" y="257" text-anchor="middle" font-size="12" font-weight="700" fill="#07101c">破解：合成标注引擎（8 GPU · 100 万条/24h）</text>
+  <text x="236" y="272" text-anchor="middle" font-size="10" fill="#0b2b1c">+ 数据回流闭环（真实点击持续补充）</text>
+
+  <!-- ═══ 难点 2：数据脏 ═══ -->
+  <rect x="468" y="20" width="432" height="196" rx="14" fill="url(#ch-c2)" stroke="rgba(251,146,60,.5)" stroke-width="1.5"/>
+  <rect x="468" y="20" width="432" height="4" rx="2" fill="#fb923c"/>
+  <text x="488" y="52" font-size="15" font-weight="700" fill="#fb923c">难点 ② 数据形态极端脏</text>
+  <text x="880" y="52" text-anchor="end" font-size="10.5" fill="#97a5bd">工程硬仗</text>
+  <g font-size="11.5" fill="#97a5bd">
+    <text x="488" y="80" fill="#e4eaf5">单日 2TB / 2000 万行，深层嵌套 + 双形态</text>
+    <text x="488" y="124">并行文件系统：140 万文件逐条检查 1091 秒</text>
+  </g>
+  <text x="488" y="152" font-size="11" fill="#fb923c" font-style="italic">一个关联键选错，65% 数据跨图错配</text>
+  <!-- 破解 -->
+  <path d="M 684 216 v 18" stroke="#3ddc97" stroke-width="2" marker-end="url(#ch-ar)"/>
+  <rect x="508" y="238" width="352" height="40" rx="20" fill="url(#ch-sol)" filter="url(#ch-glow)"/>
+  <text x="684" y="257" text-anchor="middle" font-size="12" font-weight="700" fill="#07101c">破解：向量化提取 + 缓存 + 并行（140 倍）</text>
+  <text x="684" y="272" text-anchor="middle" font-size="10" fill="#0b2b1c">+ 五阶段质检流水线（吞吐 3~10 倍）</text>
+
+  <!-- ═══ 难点 3：质量标准 ═══ -->
+  <rect x="20" y="296" width="432" height="164" rx="14" fill="url(#ch-c3)" stroke="rgba(167,139,250,.5)" stroke-width="1.5"/>
+  <rect x="20" y="296" width="432" height="4" rx="2" fill="#a78bfa"/>
+  <text x="40" y="328" font-size="15" font-weight="700" fill="#a78bfa">难点 ③ "好问题"没法用规则定义</text>
+  <g font-size="11.5" fill="#97a5bd">
+    <text x="40" y="356" fill="#e4eaf5">人工评分标准在真实用户行为面前全面失真</text>
+    <text x="40" y="378">数据证明：人工最高分形态，真实点击率</text>
+    <text x="40" y="396">反而只有次高分形态的 <tspan fill="#f87171" font-weight="700">一半</tspan></text>
+  </g>
+  <text x="40" y="424" font-size="11" fill="#a78bfa" font-style="italic">对项目走向影响最大 → 见第四章 EXP-001</text>
+
+  <!-- ═══ 难点 4：迭代速度 ═══ -->
+  <rect x="468" y="296" width="432" height="164" rx="14" fill="url(#ch-c4)" stroke="rgba(45,212,238,.5)" stroke-width="1.5"/>
+  <rect x="468" y="296" width="432" height="4" rx="2" fill="#2dd4ee"/>
+  <text x="488" y="328" font-size="15" font-weight="700" fill="#2dd4ee">难点 ④ 迭代速度等不起</text>
+  <g font-size="11.5" fill="#97a5bd">
+    <text x="488" y="356" fill="#e4eaf5">一轮迭代七个环节：提取→质检→合成→构建</text>
+    <text x="488" y="378">→训练→评测→归因，人工单轮以周计</text>
+    <text x="488" y="400">业务要求：当天发现 · 当天修复 · 当天回归</text>
+  </g>
+  <text x="488" y="424" font-size="11" fill="#2dd4ee" font-style="italic">速度本身就是竞争力 → 见第四章闭环</text>
+
+  <!-- 中央：难点3/4 的破解（跨列） -->
+  <path d="M 236 460 v -0" stroke="none"/>
+  <rect x="60" y="446" width="352" height="0" fill="none"/>
+  <text x="460" y="472" text-anchor="middle" font-size="11.5" fill="#3ddc97" font-weight="600">难点 ③④ 的破解同源：数据回流闭环 + 实验方法论工程化（第四章）</text>
+</svg>

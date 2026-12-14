@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" style="font-family:-apple-system,'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC',sans-serif" viewBox="0 0 920 560" role="img" aria-label="VQA 五阶段质检流水线">
+  <defs>
+    <linearGradient id="vq-hl" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="rgba(45,212,238,.18)"/><stop offset="1" stop-color="rgba(76,141,255,.08)"/>
+    </linearGradient>
+    <linearGradient id="vq-ok" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#3ddc97"/><stop offset="1" stop-color="#2dd4ee"/>
+    </linearGradient>
+    <linearGradient id="vq-rej" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#f87171"/><stop offset="1" stop-color="#fb923c"/>
+    </linearGradient>
+    <filter id="vq-glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="4" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <marker id="vq-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#5d6f8d"/>
+    </marker>
+    <marker id="vq-arR" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#f87171"/>
+    </marker>
+  </defs>
+
+  <!-- 输入 -->
+  <rect x="20" y="30" width="150" height="72" rx="10" fill="url(#vq-hl)" stroke="rgba(167,139,250,.45)"/>
+  <text x="95" y="56" text-anchor="middle" font-size="12.5" font-weight="700" fill="#d6ccff">原始输入</text>
+  <text x="95" y="76" text-anchor="middle" font-size="10.5" fill="#97a5bd">用户语音提问（ASR 转写）</text>
+  <text x="95" y="92" text-anchor="middle" font-size="10.5" fill="#97a5bd">+ 屏幕截图</text>
+
+  <path d="M170 66 h24" stroke="#5d6f8d" stroke-width="2" marker-end="url(#vq-ar)"/>
+
+  <!-- Stage 0 -->
+  <rect x="196" y="30" width="150" height="72" rx="10" fill="url(#vq-hl)" stroke="rgba(45,212,238,.45)"/>
+  <text x="271" y="52" text-anchor="middle" font-size="12.5" font-weight="700" fill="#7dd7ee">Stage 0 · 关联</text>
+  <text x="271" y="72" text-anchor="middle" font-size="10.5" fill="#97a5bd">提问记录 ↔ 图片</text>
+  <text x="271" y="88" text-anchor="middle" font-size="10.5" fill="#97a5bd">（会话 + 轮次双键）</text>
+
+  <path d="M346 66 h24" stroke="#5d6f8d" stroke-width="2" marker-end="url(#vq-ar)"/>
+
+  <!-- Stage 1 -->
+  <rect x="372" y="30" width="150" height="72" rx="10" fill="url(#vq-hl)" stroke="rgba(45,212,238,.45)"/>
+  <text x="447" y="52" text-anchor="middle" font-size="12.5" font-weight="700" fill="#7dd7ee">Stage 1 · 判定</text>
+  <text x="447" y="72" text-anchor="middle" font-size="10.5" fill="#97a5bd">错字 / 语音误识修正</text>
+  <text x="447" y="88" text-anchor="middle" font-size="10.5" fill="#97a5bd">+ 四维评分</text>
+
+  <path d="M522 66 h24" stroke="#5d6f8d" stroke-width="2" marker-end="url(#vq-ar)"/>
+
+  <!-- Stage 2 -->
+  <rect x="548" y="30" width="150" height="72" rx="10" fill="url(#vq-hl)" stroke="rgba(45,212,238,.45)"/>
+  <text x="623" y="52" text-anchor="middle" font-size="12.5" font-weight="700" fill="#7dd7ee">Stage 2 · 验证</text>
+  <text x="623" y="72" text-anchor="middle" font-size="10.5" fill="#97a5bd">图片有效性 · 信息一致</text>
+  <text x="623" y="88" text-anchor="middle" font-size="10.5" fill="#97a5bd">三类形态区分</text>
+
+  <path d="M698 66 h24" stroke="#5d6f8d" stroke-width="2" marker-end="url(#vq-ar)"/>
+
+  <!-- Stage 3 -->
+  <rect x="724" y="30" width="150" height="72" rx="10" fill="url(#vq-hl)" stroke="rgba(45,212,238,.45)"/>
+  <text x="799" y="52" text-anchor="middle" font-size="12.5" font-weight="700" fill="#7dd7ee">Stage 3 · 改写</text>
+  <text x="799" y="72" text-anchor="middle" font-size="10.5" fill="#97a5bd">口语 → 点击风格</text>
+  <text x="799" y="88" text-anchor="middle" font-size="10.5" fill="#97a5bd">（保留思考链推理）</text>
+
+  <!-- Stage 3 → 4 换行箭头 -->
+  <path d="M 799 102 v20 M 799 122 H 120 M 120 122 v20" fill="none" stroke="#5d6f8d" stroke-width="2" marker-end="url(#vq-ar)"/>
+
+  <!-- Stage 4 -->
+  <rect x="45" y="144" width="150" height="72" rx="10" fill="url(#vq-hl)" stroke="rgba(45,212,238,.45)"/>
+  <text x="120" y="166" text-anchor="middle" font-size="12.5" font-weight="700" fill="#7dd7ee">Stage 4 · 搜索价值</text>
+  <text x="120" y="186" text-anchor="middle" font-size="10.5" fill="#97a5bd">动机关联 + 搜索必要性</text>
+  <text x="120" y="202" text-anchor="middle" font-size="10.5" fill="#97a5bd">双条件 · 实体错位过滤</text>
+
+  <path d="M195 180 h24" stroke="#5d6f8d" stroke-width="2" marker-end="url(#vq-ar)"/>
+
+  <!-- Stage 5 -->
+  <rect x="221" y="144" width="150" height="72" rx="10" fill="url(#vq-hl)" stroke="rgba(45,212,238,.45)"/>
+  <text x="296" y="166" text-anchor="middle" font-size="12.5" font-weight="700" fill="#7dd7ee">Stage 5 · 清洗</text>
+  <text x="296" y="186" text-anchor="middle" font-size="10.5" fill="#97a5bd">纯 CPU 四步去噪</text>
+  <text x="296" y="202" text-anchor="middle" font-size="10.5" fill="#97a5bd">（不再调用大模型）</text>
+
+  <path d="M371 180 h24" stroke="#5d6f8d" stroke-width="2" marker-end="url(#vq-ar)"/>
+
+  <!-- Stage 6 -->
+  <rect x="397" y="144" width="150" height="72" rx="10" fill="url(#vq-hl)" stroke="rgba(45,212,238,.45)"/>
+  <text x="472" y="166" text-anchor="middle" font-size="12.5" font-weight="700" fill="#7dd7ee">Stage 6 · 本地化</text>
+  <text x="472" y="186" text-anchor="middle" font-size="10.5" fill="#97a5bd">图片落本地（硬链接优先）</text>
+  <text x="472" y="202" text-anchor="middle" font-size="10.5" fill="#97a5bd">仅最终保留样本占存储</text>
+
+  <!-- 产物 -->
+  <path d="M547 180 h24" stroke="#5d6f8d" stroke-width="2" marker-end="url(#vq-ar)"/>
+  <rect x="573" y="144" width="170" height="72" rx="10" fill="url(#vq-ok)" filter="url(#vq-glow)"/>
+  <text x="658" y="172" text-anchor="middle" font-size="12.5" font-weight="700" fill="#07101c">质检通过样本</text>
+  <text x="658" y="192" text-anchor="middle" font-size="10.5" fill="#0b2b1c">进入训练数据融合</text>
+
+  <!-- 每阶段剔除（漏斗） -->
+  <g font-size="10.5" fill="#f87171">
+    <path d="M 271 102 v14" stroke="#f87171" stroke-width="1.3" stroke-dasharray="3 3" marker-end="url(#vq-arR)"/>
+    <text x="271" y="130" text-anchor="middle">关联失败剔除</text>
+    <path d="M 447 102 v14" stroke="#f87171" stroke-width="1.3" stroke-dasharray="3 3" marker-end="url(#vq-arR)"/>
+    <text x="447" y="130" text-anchor="middle">脏数据剔除</text>
+    <path d="M 623 102 v14" stroke="#f87171" stroke-width="1.3" stroke-dasharray="3 3" marker-end="url(#vq-arR)"/>
+    <text x="623" y="130" text-anchor="middle">图文不一致剔除</text>
+    <path d="M 120 216 v14" stroke="#f87171" stroke-width="1.3" stroke-dasharray="3 3" marker-end="url(#vq-arR)"/>
+    <text x="120" y="244" text-anchor="middle">无搜索价值剔除</text>
+    <path d="M 296 216 v14" stroke="#f87171" stroke-width="1.3" stroke-dasharray="3 3" marker-end="url(#vq-arR)"/>
+    <text x="296" y="244" text-anchor="middle">重复 / 截断剔除</text>
+  </g>
+
+  <!-- 漏斗示意 -->
+  <text x="24" y="290" font-size="13" font-weight="700" fill="#e4eaf5">质检漏斗（每阶段淘汰，统计机读落盘）</text>
+  <g font-size="11">
+    <rect x="24" y="304" width="860" height="26" rx="6" fill="rgba(167,139,250,.2)"/>
+    <text x="38" y="322" fill="#e4eaf5">原始语音提问（含 ASR 误识 / 口语化 / 指代不明）</text>
+    <rect x="24" y="338" width="700" height="26" rx="6" fill="rgba(45,212,238,.18)"/>
+    <text x="38" y="356" fill="#e4eaf5">关联成功 + 判定修正（错字归位 / 意图明确）</text>
+    <rect x="24" y="372" width="560" height="26" rx="6" fill="rgba(45,212,238,.22)"/>
+    <text x="38" y="390" fill="#e4eaf5">图片可验证 + 信息一致（三类形态区分）</text>
+    <rect x="24" y="406" width="430" height="26" rx="6" fill="rgba(61,220,151,.2)"/>
+    <text x="38" y="424" fill="#e4eaf5">有搜索价值（AI 秒答 / 真实动机关联）</text>
+    <rect x="24" y="440" width="330" height="26" rx="6" fill="url(#vq-ok)" filter="url(#vq-glow)"/>
+    <text x="38" y="458" fill="#07101c" font-weight="700">最终产出：真实问答对（无推荐干预）</text>
+  </g>
+
+  <!-- 右侧：吞吐优化三决策 -->
+  <rect x="620" y="290" width="276" height="176" rx="12" fill="rgba(14,21,36,.7)" stroke="#1c2940"/>
+  <text x="640" y="318" font-size="12.5" font-weight="700" fill="#e4eaf5">吞吐 3~10 倍的三个取舍</text>
+  <g font-size="11" fill="#97a5bd">
+    <text x="640" y="344" fill="#e4eaf5">· 判定类关思考链（输出仅 1-2 行）</text>
+    <text x="652" y="360">改写类保留（推理需要）</text>
+    <text x="640" y="384" fill="#e4eaf5">· 图片长边统一 1280</text>
+    <text x="652" y="400">修小字误杀 ↑ · 预处理成本 ↓ 2.5 倍</text>
+    <text x="640" y="424" fill="#e4eaf5">· 同图跨阶段只编码一次</text>
+    <text x="652" y="440">（进程内 8192 条缓存）</text>
+  </g>
+</svg>

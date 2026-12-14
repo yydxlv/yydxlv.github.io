@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" style="font-family:-apple-system,'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC',sans-serif" viewBox="0 0 960 460" role="img" aria-label="个性化特征注入与效果">
+  <defs>
+    <linearGradient id="pf-up" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#3ddc97"/><stop offset="1" stop-color="#2dd4ee"/>
+    </linearGradient>
+    <linearGradient id="pf-card" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="rgba(45,212,238,.14)"/><stop offset="1" stop-color="rgba(76,141,255,.05)"/>
+    </linearGradient>
+    <linearGradient id="pf-prompt" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="rgba(167,139,250,.12)"/><stop offset="1" stop-color="rgba(76,141,255,.04)"/>
+    </linearGradient>
+    <filter id="pf-glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="3.5" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <marker id="pf-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#5d6f8d"/>
+    </marker>
+    <marker id="pf-ar-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#3ddc97"/>
+    </marker>
+    <marker id="pf-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#a78bfa"/>
+    </marker>
+  </defs>
+
+  <!-- 标题 -->
+  <text x="480" y="34" text-anchor="middle" font-size="15" font-weight="700" fill="#e4eaf5">同一张图，不同的人，不同的 Query</text>
+
+  <!-- ====== 左侧：美食视频截图 ====== -->
+  <rect x="40" y="70" width="160" height="220" rx="12" fill="#16203a" stroke="#27395c" stroke-width="1.5"/>
+  <rect x="50" y="80" width="140" height="120" rx="8" fill="#1a2a1a" stroke="#2a3a2a"/>
+  <circle cx="120" cy="140" r="22" fill="rgba(61,220,151,.15)" stroke="#3ddc97" stroke-width="1.5"/>
+  <path d="M 112 128 L 112 152 L 136 140 Z" fill="#3ddc97"/>
+  <text x="120" y="176" text-anchor="middle" font-size="11" fill="#5d6f8d">家常菜制作过程</text>
+  <text x="120" y="224" text-anchor="middle" font-size="13" fill="#97a5bd">美食视频截图</text>
+  <text x="120" y="246" text-anchor="middle" font-size="11" fill="#5d6f8d">（同一张图 · 输入）</text>
+  <text x="120" y="268" text-anchor="middle" font-size="11" fill="#5d6f8d">画面：红烧肉烹饪</text>
+
+  <!-- 箭头：截图 → YOYO问屏 -->
+  <path d="M 200 180 h 50" stroke="#3ddc97" stroke-width="2.5" marker-end="url(#pf-ar-green)"/>
+
+  <!-- ====== 中间：YOYO问屏个性化推荐 ====== -->
+  <rect x="260" y="110" width="260" height="140" rx="16" fill="url(#pf-card)" stroke="rgba(45,212,238,.5)" stroke-width="1.5"/>
+  <rect x="260" y="110" width="260" height="4" rx="2" fill="#2dd4ee"/>
+  <text x="390" y="146" text-anchor="middle" font-size="16" font-weight="700" fill="#7dd7ee">YOYO 问屏</text>
+  <text x="390" y="172" text-anchor="middle" font-size="13" font-weight="600" fill="#e4eaf5">个性化推荐引擎</text>
+  <text x="390" y="196" text-anchor="middle" font-size="11.5" fill="#97a5bd">图片内容 + 用户画像 + 场景</text>
+  <text x="390" y="220" text-anchor="middle" font-size="11" fill="#5d6f8d">→ 生成推荐 Query</text>
+
+  <!-- ====== 个性化提示词（YOYO 下方，箭头向上注入） ====== -->
+  <path d="M 390 290 V 252" stroke="#a78bfa" stroke-width="2" marker-end="url(#pf-ar-purple)"/>
+  <rect x="260" y="290" width="260" height="140" rx="12" fill="url(#pf-prompt)" stroke="rgba(167,139,250,.35)" stroke-dasharray="5,3" stroke-width="1.5"/>
+  <text x="390" y="318" text-anchor="middle" font-size="13" font-weight="700" fill="#a78bfa">个性化提示词（两段式压缩注入）</text>
+  <text x="390" y="346" text-anchor="middle" font-size="11.5" fill="#7dd7ee">【用户画像】性别:男|年龄:青年|职业:白领</text>
+  <text x="390" y="368" text-anchor="middle" font-size="11.5" fill="#7dd7ee">居住地:北京市|APP偏好:音乐,拍摄美化</text>
+  <text x="390" y="390" text-anchor="middle" font-size="11.5" fill="#7dd7ee">【场景】来源:淘宝|识屏|时间:周末晚上9点</text>
+  <text x="390" y="416" text-anchor="middle" font-size="10.5" fill="#97a5bd">请结合图片内容、画像和场景，推荐1个不超过9字的问题。</text>
+
+  <!-- ====== 右侧上：用户 A 分支 ====== -->
+  <path d="M 520 140 H 560 V 110 H 580" stroke="#5d6f8d" stroke-width="2" fill="none" marker-end="url(#pf-ar)"/>
+  <rect x="582" y="62" width="210" height="96" rx="12" fill="url(#pf-card)" stroke="rgba(45,212,238,.4)" stroke-width="1.5"/>
+  <text x="600" y="90" font-size="13" font-weight="700" fill="#7dd7ee">用户 A · 健身偏好</text>
+  <text x="600" y="114" font-size="11.5" fill="#97a5bd">画像：APP偏好含健身饮食</text>
+  <text x="600" y="136" font-size="11.5" fill="#97a5bd">场景：识屏 · 来源短视频 · 晚九点</text>
+
+  <path d="M 792 110 h 36" stroke="#5d6f8d" stroke-width="2" marker-end="url(#pf-ar)"/>
+  <rect x="830" y="93" width="120" height="34" rx="17" fill="url(#pf-up)" filter="url(#pf-glow)"/>
+  <text x="890" y="115" text-anchor="middle" font-size="11.5" font-weight="700" fill="#07101c">这份菜热量多少</text>
+
+  <!-- ====== 右侧下：用户 B 分支 ====== -->
+  <path d="M 520 220 H 560 V 260 H 580" stroke="#5d6f8d" stroke-width="2" fill="none" marker-end="url(#pf-ar)"/>
+  <rect x="582" y="212" width="210" height="96" rx="12" fill="url(#pf-card)" stroke="rgba(45,212,238,.4)" stroke-width="1.5"/>
+  <text x="600" y="240" font-size="13" font-weight="700" fill="#7dd7ee">用户 B · 中年 · 理财偏好</text>
+  <text x="600" y="264" font-size="11.5" fill="#97a5bd">画像：年龄中年 · APP偏好含理财</text>
+  <text x="600" y="286" font-size="11.5" fill="#97a5bd">场景：识屏 · 来源短视频</text>
+
+  <path d="M 792 260 h 36" stroke="#5d6f8d" stroke-width="2" marker-end="url(#pf-ar)"/>
+  <rect x="830" y="243" width="120" height="34" rx="17" fill="url(#pf-up)" filter="url(#pf-glow)"/>
+  <text x="890" y="265" text-anchor="middle" font-size="11.5" font-weight="700" fill="#07101c">这道菜如何做才好吃</text>
+</svg>

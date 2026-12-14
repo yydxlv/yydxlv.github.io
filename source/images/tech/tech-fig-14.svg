@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" style="font-family:-apple-system,'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC',sans-serif" viewBox="0 0 920 560" role="img" aria-label="自治级别光谱定位：当前 L3，演进 L4">
+  <defs>
+    <linearGradient id="loa-bar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#2a3a5c"/><stop offset=".45" stop-color="#4c8dff"/><stop offset="1" stop-color="#3ddc97"/>
+    </linearGradient>
+    <linearGradient id="loa-now" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="rgba(45,212,238,.25)"/><stop offset="1" stop-color="rgba(45,212,238,.06)"/>
+    </linearGradient>
+    <filter id="loa-glow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="5" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <marker id="loa-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#fbbf24"/>
+    </marker>
+  </defs>
+
+  <!-- 光谱主轴 -->
+  <rect x="30" y="270" width="860" height="14" rx="7" fill="url(#loa-bar)"/>
+  <text x="30" y="316" font-size="11.5" fill="#5d6f8d">被动反应</text>
+  <text x="890" y="316" text-anchor="end" font-size="11.5" fill="#3ddc97">主动自治</text>
+
+  <!-- L0-L6 刻度 -->
+  <g font-size="12" font-weight="700" text-anchor="middle">
+    <g fill="#5d6f8d">
+      <circle cx="90" cy="277" r="5"/><text x="90" y="250">L0</text>
+      <text x="90" y="342" font-size="10" font-weight="400">被动推荐</text>
+      <circle cx="210" cy="277" r="5"/><text x="210" y="250">L1</text>
+      <text x="210" y="342" font-size="10" font-weight="400">对话式</text>
+      <circle cx="330" cy="277" r="5"/><text x="330" y="250">L2</text>
+      <text x="330" y="342" font-size="10" font-weight="400">检索增强</text>
+    </g>
+    <g fill="#7dd7ee">
+      <circle cx="450" cy="277" r="7" filter="url(#loa-glow)"/><text x="450" y="250">L3</text>
+      <text x="450" y="342" font-size="10" font-weight="400">工具驱动</text>
+      <circle cx="570" cy="277" r="5"/><text x="570" y="250">L4</text>
+      <text x="570" y="342" font-size="10" font-weight="400">单 Agent 规划</text>
+    </g>
+    <g fill="#97a5bd">
+      <circle cx="690" cy="277" r="5"/><text x="690" y="250">L5</text>
+      <text x="690" y="342" font-size="10" font-weight="400">多 Agent 编排</text>
+      <circle cx="810" cy="277" r="5"/><text x="810" y="250">L6</text>
+      <text x="810" y="342" font-size="10" font-weight="400">AGI 级社会</text>
+    </g>
+  </g>
+
+  <!-- 当前位置标注（L3） -->
+  <rect x="360" y="180" width="180" height="44" rx="10" fill="url(#loa-now)" stroke="rgba(45,212,238,.6)" stroke-width="1.5"/>
+  <text x="450" y="200" text-anchor="middle" font-size="12.5" font-weight="700" fill="#7dd7ee">当前整体定位</text>
+  <text x="450" y="216" text-anchor="middle" font-size="10.5" fill="#97a5bd">范式 A · 智能体辅助（决策权在人）</text>
+  <path d="M 450 224 V 268" stroke="#7dd7ee" stroke-width="1.5" marker-end="url(#loa-ar)"/>
+
+  <!-- 演进箭头（L3 → L4） -->
+  <path d="M 470 160 C 500 120, 540 120, 570 160" fill="none" stroke="#fbbf24" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#loa-ar)"/>
+  <text x="520" y="108" text-anchor="middle" font-size="11.5" font-weight="600" fill="#fbbf24">下一步：L4 规划能力</text>
+
+  <!-- 四 Agent 各自的 LoA 与演进（下方卡片） -->
+  <g>
+    <!-- 数据 Agent -->
+    <rect x="30" y="380" width="200" height="150" rx="12" fill="rgba(167,139,250,.10)" stroke="rgba(167,139,250,.45)"/>
+    <text x="46" y="406" font-size="12.5" font-weight="700" fill="#d6ccff">数据 Agent · L3</text>
+    <g font-size="10.5" fill="#97a5bd">
+      <text x="46" y="428" fill="#3ddc97">已具备：固定流水线工具链</text>
+      <text x="46" y="446" fill="#3ddc97">断点续跑 · 失败防御</text>
+      <line x1="46" y1="458" x2="214" y2="458" stroke="#27395c"/>
+      <text x="46" y="480" fill="#fbbf24">L4：按回流数据质量</text>
+      <text x="46" y="498" fill="#fbbf24">自规划采样/合成配比</text>
+      <text x="46" y="520" font-size="9.5" fill="#5d6f8d">画像：静态单值 → 动态卡片</text>
+    </g>
+    <!-- Prompt Agent -->
+    <rect x="250" y="380" width="200" height="150" rx="12" fill="rgba(45,212,238,.10)" stroke="rgba(45,212,238,.45)"/>
+    <text x="266" y="406" font-size="12.5" font-weight="700" fill="#7dd7ee">Prompt Agent · L3→L4</text>
+    <g font-size="10.5" fill="#97a5bd">
+      <text x="266" y="428" fill="#3ddc97">已具备：校准点一键提案</text>
+      <text x="266" y="446" fill="#3ddc97">结构校验 · 演进台账</text>
+      <line x1="266" y1="458" x2="434" y2="458" stroke="#27395c"/>
+      <text x="266" y="480" fill="#fbbf24">L4：Plan-Act-Verify 闭环</text>
+      <text x="266" y="498" fill="#fbbf24">（提案→小样本验证→全量）</text>
+      <text x="266" y="520" font-size="9.5" fill="#5d6f8d">记忆：台账 → 语义记忆检索</text>
+    </g>
+    <!-- 训练 Agent -->
+    <rect x="470" y="380" width="200" height="150" rx="12" fill="rgba(76,141,255,.10)" stroke="rgba(76,141,255,.45)"/>
+    <text x="486" y="406" font-size="12.5" font-weight="700" fill="#b9d4ff">训练 Agent · L3</text>
+    <g font-size="10.5" fill="#97a5bd">
+      <text x="486" y="428" fill="#3ddc97">已具备：2 节点编排</text>
+      <text x="486" y="446" fill="#3ddc97">奖励审计 · 断点续跑</text>
+      <line x1="486" y1="458" x2="654" y2="458" stroke="#27395c"/>
+      <text x="486" y="480" fill="#fbbf24">L4：训练异常自诊断</text>
+      <text x="486" y="498" fill="#fbbf24">+ 超参自修正</text>
+      <text x="486" y="520" font-size="9.5" fill="#5d6f8d">工具：已工具化（L3 本分）</text>
+    </g>
+    <!-- 评测 Agent -->
+    <rect x="690" y="380" width="200" height="150" rx="12" fill="rgba(61,220,151,.10)" stroke="rgba(61,220,151,.45)"/>
+    <text x="706" y="406" font-size="12.5" font-weight="700" fill="#a9e9c4">评测 Agent · L3→L4</text>
+    <g font-size="10.5" fill="#97a5bd">
+      <text x="706" y="428" fill="#3ddc97">已具备：台账复盘协议</text>
+      <text x="706" y="446" fill="#3ddc97">（z 检验）· 归因路径</text>
+      <line x1="706" y1="458" x2="874" y2="458" stroke="#27395c"/>
+      <text x="706" y="480" fill="#fbbf24">L4：轨迹级八维评估</text>
+      <text x="706" y="498" fill="#fbbf24">（当前覆盖 2/8，见图 15）</text>
+      <text x="706" y="520" font-size="9.5" fill="#5d6f8d">范式 C 入场券：用户模拟器</text>
+    </g>
+  </g>
+
+  <!-- 底部说明 -->
+  <text x="460" y="552" text-anchor="middle" font-size="11" fill="#5d6f8d">光谱定义参考智能体推荐系统综述（NUS 等，2026）· 虚线箭头 = 规划中的演进路径</text>
+</svg>
