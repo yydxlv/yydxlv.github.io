@@ -5,8 +5,23 @@
   display: none !important;
 }
 
-// 导航栏固定到右上角，脱离文档流，不占用内容空间。
-// 仅桌面端生效；移动端保持 Next 默认（顶部展开 + 汉堡菜单），避免小屏放不下。
+// 导航里不显示站名（左侧的"尚未回答"）
+header.header .site-meta {
+  display: none;
+}
+
+// 滚动自动隐藏/显示：向下滚隐藏、向上滚显示。
+// class 由 source/_data/body-end.njk 里的滚动脚本切换。
+header.header {
+  transition: transform .25s ease;
+
+  &.nav-hidden {
+    transform: translateY(-100%);
+    pointer-events: none;
+  }
+}
+
+// 桌面端：导航固定在右上角，不占用内容空间
 @media (min-width: 768px) {
   header.header {
     position: fixed;
@@ -26,26 +41,6 @@
       display: flex;
       align-items: center;
       margin: 0;
-    }
-
-    .site-meta {
-      margin: 0;
-      padding: 0;
-    }
-
-    .brand {
-      background: none;
-      padding: 0;
-
-      .logo-line {
-        display: none;
-      }
-
-      .site-title {
-        margin: 0;
-        font-size: 16px;
-        line-height: 1.4;
-      }
     }
 
     .site-nav {
@@ -76,8 +71,7 @@
   }
 }
 
-// 移动端：同样悬浮在顶部，不占用内容空间。
-// 站名 + 汉堡按钮固定在顶部，菜单展开时覆盖内容。
+// 移动端：导航固定在顶部
 @media (max-width: 767px) {
   header.header {
     position: fixed;
@@ -88,13 +82,16 @@
     padding: 8px 14px;
     background: var(--content-bg-color);
     box-shadow: 0 1px 4px rgba(0, 0, 0, .12);
-  }
-}
 
-// 固定导航会遮住内容顶部（移动端导航是全宽的），内容区下移等高距离避免遮挡。
-// 81px = 导航自身高度（8px padding ×2 + 站名行高）。
-@media (max-width: 767px) {
+    // 站名隐藏后，汉堡按钮靠右
+    .site-nav-toggle {
+      margin-left: auto;
+    }
+  }
+
+  // 固定导航是全宽的，会盖住内容顶部，内容区下移等高距离避免遮挡。
+  // 47px = 导航实际高度（8px padding ×2 + 汉堡按钮 31px）
   body {
-    padding-top: 81px;
+    padding-top: 47px;
   }
 }

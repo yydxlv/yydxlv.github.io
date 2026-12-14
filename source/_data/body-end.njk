@@ -36,3 +36,41 @@
   document.body.appendChild(s);
 })();
 </script>
+
+{# 导航滚动自动隐藏/显示：向下滚隐藏，向上滚显示 #}
+<script>
+(function () {
+  var header = document.querySelector('header.header');
+  if (!header) return;
+  var lastY = window.pageYOffset || document.documentElement.scrollTop || 0;
+  var ticking = false;
+
+  function update() {
+    ticking = false;
+    var y = window.pageYOffset || document.documentElement.scrollTop || 0;
+    var delta = y - lastY;
+    lastY = y;
+
+    // 移动端菜单展开时不隐藏（展开后 header 明显变高）
+    if (window.innerWidth < 768 && header.offsetHeight > 100) {
+      header.classList.remove('nav-hidden');
+      return;
+    }
+
+    if (y <= 0) {
+      header.classList.remove('nav-hidden');   // 回到顶部：显示
+    } else if (delta > 3) {
+      header.classList.add('nav-hidden');      // 向下滚：隐藏
+    } else if (delta < -3) {
+      header.classList.remove('nav-hidden');   // 向上滚：显示
+    }
+  }
+
+  window.addEventListener('scroll', function () {
+    if (!ticking) {
+      window.requestAnimationFrame(update);
+      ticking = true;
+    }
+  }, { passive: true });
+})();
+</script>
