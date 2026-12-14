@@ -40,9 +40,9 @@ footer:
   powered: true
   theme: true
 
-# 全文搜索
+# 全文搜索（已按需求关闭）
 local_search:
-  enable: true
+  enable: false
   top_n_per_article: 1
   unescape: false
   preload: false
@@ -70,3 +70,4 @@ back2top:
 # 评论：Next 8 不内置 giscus，通过 bodyEnd 注入 + 脚本只在文章页渲染
 custom_file_path:
   bodyEnd: source/_data/body-end.njk
+  style: source/_data/styles.styl
