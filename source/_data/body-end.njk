@@ -1,0 +1,38 @@
+{# giscus 评论（Next 8 不内置 giscus，故用 bodyEnd 注入 + 脚本定位） #}
+{# 只在文章页渲染，插入到上下篇导航之后 #}
+<script>
+(function () {
+  var cfgEl = document.querySelector('script.next-config[data-name="page"]');
+  if (!cfgEl) return;
+  var cfg;
+  try { cfg = JSON.parse(cfgEl.textContent); } catch (e) { return; }
+  if (!cfg.isPost) return;
+
+  var anchor = document.querySelector('.post-nav') || document.querySelector('.post-footer');
+  if (!anchor || !anchor.parentNode) return;
+
+  var box = document.createElement('div');
+  box.className = 'giscus-wrapper';
+  box.style.marginTop = '2em';
+  box.innerHTML = '<div class="giscus"></div>';
+  anchor.parentNode.insertBefore(box, anchor.nextSibling);
+
+  var s = document.createElement('script');
+  s.src = 'https://giscus.app/client.js';
+  s.async = true;
+  s.crossOrigin = 'anonymous';
+  s.setAttribute('data-repo', 'yydxlv/yydxlv.github.io');
+  s.setAttribute('data-repo-id', 'MDEwOlJlcG9zaXRvcnk0NTA5MDI0Ng==');
+  s.setAttribute('data-category', 'Announcements');
+  s.setAttribute('data-category-id', 'DIC_kwDOArAFxs4DNbqA');
+  s.setAttribute('data-mapping', 'pathname');
+  s.setAttribute('data-strict', '0');
+  s.setAttribute('data-reactions-enabled', '1');
+  s.setAttribute('data-emit-metadata', '0');
+  s.setAttribute('data-input-position', 'bottom');
+  s.setAttribute('data-theme', 'preferred_color_scheme');
+  s.setAttribute('data-lang', 'zh-CN');
+  s.setAttribute('data-loading', 'lazy');
+  document.body.appendChild(s);
+})();
+</script>

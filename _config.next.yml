@@ -1,0 +1,72 @@
+# Next 主题配置覆盖（Hexo 8 + hexo-theme-next 8.x）
+
+# 极简单栏布局
+scheme: Muse
+darkmode: true
+
+menu:
+  home: / || home
+  archives: /archives/ || archive
+  tags: /tags/ || tags
+  categories: /categories/ || th
+
+menu_settings:
+  icons: true
+  badges: false
+
+# 首页/列表页不显示侧边栏，仅文章页显示（单栏观感）
+sidebar:
+  display: post
+  position: left
+
+avatar:
+  url: /images/avatar.png
+  rounded: true
+  rotated: false
+
+site_meta:
+  description: 有多少和我一起走进这个尘世的人们已经离去了
+
+social:
+  github: https://github.com/yydxlv
+  weibo: http://weibo.com/yydxlv/home?wvr=5
+
+footer:
+  since: 2015
+  icon:
+    name: user
+    animated: false
+  copyright: yydxlv
+  powered: true
+  theme: true
+
+# 全文搜索
+local_search:
+  enable: true
+  top_n_per_article: 1
+  unescape: false
+  preload: false
+
+# 首页只显示标题链接（标题本身可点击），不显示"阅读全文"按钮
+read_more_btn: false
+
+# 数学公式：仅在 front-matter 标注 mathjax: true 的文章加载
+math:
+  every_page: false
+  mathjax:
+    enable: true
+    tags: none
+    display_overflow: scroll
+
+# 代码块增强
+codeblock:
+  copy_button: true
+  fold:
+    enable: false
+
+back2top:
+  enable: true
+
+# 评论：Next 8 不内置 giscus，通过 bodyEnd 注入 + 脚本只在文章页渲染
+custom_file_path:
+  bodyEnd: source/_data/body-end.njk
