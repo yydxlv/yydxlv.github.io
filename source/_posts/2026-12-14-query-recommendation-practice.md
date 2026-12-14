@@ -30,7 +30,10 @@ tags: ["推荐系统", "多模态", "数据回流"]
 
 **功能**：用户识屏/拍照后，模型基于屏幕截图内容生成 1 条推荐 Query，展示在 Chips 位置。
 
-![推荐Chips真实截图A](/images/tech/tech-fig-2.webp) ![推荐Chips真实截图B](/images/tech/tech-fig-3.webp)
+<div style="display:flex;gap:24px;justify-content:center;flex-wrap:wrap">
+<img src="/images/tech/tech-fig-2.webp" alt="推荐Chips真实截图A" style="max-width:240px;border-radius:12px">
+<img src="/images/tech/tech-fig-3.webp" alt="推荐Chips真实截图B" style="max-width:240px;border-radius:12px">
+</div>
 
 *真实推荐 Chips 效果展示*
 
