@@ -95,3 +95,25 @@ header.header {
     padding-top: 47px;
   }
 }
+
+// 文章目录默认展开到二级（h3）：h2 的子项始终显示，
+// h3 的子项（h4 及更深）仍然折叠，滚动到对应位置时才展开。
+.post-toc {
+  .nav-level-2 > .nav-child {
+    height: auto;
+    opacity: 1;
+    visibility: unset;
+  }
+
+  .nav-level-3 > .nav-child {
+    height: 0;
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  .nav-level-3.active > .nav-child {
+    height: var(--height, auto);
+    opacity: 1;
+    visibility: unset;
+  }
+}
