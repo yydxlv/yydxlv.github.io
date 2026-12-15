@@ -479,3 +479,59 @@ body {
 body:has(#no-heading-num) .post-toc .nav-number {
   display: none;
 }
+
+// ================= 核心难点：编号徽章列表 =================
+// 原来是「难点 ①/②/③/④」纯文本段落，编号没有视觉层次。
+// 改为有序列表 + 圆形编号徽章，与图注的胶囊标签（.fig-no）风格统一。
+.difficulty-list {
+  margin: 24px 0 28px;
+
+  ol {
+    list-style: none;
+    counter-reset: diff;
+    margin: 0;
+    padding: 0;
+  }
+
+  ol > li {
+    counter-increment: diff;
+    position: relative;
+    padding-left: 42px;
+    margin-bottom: 20px;
+  }
+
+  ol > li:last-child {
+    margin-bottom: 0;
+  }
+
+  // 圆形编号徽章
+  ol > li::before {
+    content: counter(diff);
+    position: absolute;
+    left: 0;
+    top: 1px;
+    width: 26px;
+    height: 26px;
+    line-height: 24px;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    border-radius: 50%;
+  }
+
+  // 难点标题
+  strong {
+    display: block;
+    font-size: 16px;
+    line-height: 1.6;
+    margin-bottom: 4px;
+  }
+
+  p {
+    margin: 0;
+    line-height: 1.8;
+  }
+}
