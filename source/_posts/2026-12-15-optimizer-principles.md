@@ -9,12 +9,13 @@ mathjax: true
 <!--more-->
 <span id="no-heading-num" hidden></span>
 
+## 论文精读：论神经网络优化器背后的原理
 
 > **On the Principles Behind Neural Network Optimizers**
 > Yushun Zhang（张宇顺）· 香港中文大学（深圳）数据科学学院
 > 导师：Zhi-Quan Luo（罗智泉）· 委员会主席：Ruoyu Sun（孙若愚）
 > arXiv:2608.16760v2 [cs.LG]，2026-11-29
-> 2026 INFORMS George B. Dantzig 博士论文奖竞赛参赛稿（同名博士论文的 24 页摘要版）
+> 2026 INFORMS George B. Dantzig 博士论文奖竞赛参赛稿（同名博士论文的 24 页摘要版，证明均省略、相关工作综述大幅压缩）
 > 学位于 2026-03-31 授予
 
 ---
@@ -53,33 +54,6 @@ Adam 的安全性与有效性都不取决于算法本身，而取决于它与问
 | 256 块 | Fig 3.8 | 词表 256 的小 Transformer，一个块对应一个 token |
 | 400+ star / 3000+ 月下载 | 第 4 章 | Adam-mini 的开源采用度 |
 
-### 本文结构
-
-论文全文的中文翻译（摘要 + 第 1–5 章 + 参考文献 + 致谢），带论文原图；之后是 12 环节的深度解读、按严重程度分级的 Review，以及统一译法的术语对照表。译文沿用论文自身的章节编号，导航目录与之对应。
-
----
-
-> 译者说明：译文逐段对应原文，不做删节。论文公式在 PDF 文本抽取中会碎片化，本译文按 PDF 页面图像逐符号核对重建。少量无法完全确认的符号已在对应位置标注。原文中的排印疏漏（如公式 (4.2) 末尾缺项）照录并加【译者注】。
-
-<!-- 原文 L1–L163 -->
-
-
-**2026 INFORMS George B. Dantzig Dissertation Competition**（2026 年 INFORMS George B. Dantzig 博士论文奖竞赛）
-
-**On the Principles Behind Neural Network Optimizers**（论神经网络优化器背后的原理）
-
-**Yushun Zhang** \* †
-
-School of Data Science, The Chinese University of Hong Kong, Shenzhen, China（香港中文大学（深圳）数据科学学院，中国深圳）
-
-yushunzhang@link.cuhk.edu.cn
-
-> **脚注 \***：本文是 Y. Zhang 同名博士论文的 24 页摘要版。本版本是为 Dantzig 博士论文奖竞赛准备的，该竞赛对页数有严格限制。因此，我们只呈现主要结果。证明均被省略，相关工作的综述被大幅压缩，本版本并不意图做到全面。
-
-> **脚注 †**：本博士论文由以下委员会成员指导：Zhi-Quan Luo（导师）、Ruoyu Sun（主席）、Yinyu Ye、Jim Dai、Anthony Man-cho So、Madeleine Udell。学位于 2026 年 3 月 31 日授予。
-
-arXiv:2608.16760v2 [cs.LG] 29 Nov 2026
-
 ## 摘要
 
 可靠的优化是神经网络（NN）训练的核心，然而作为现代 LLM 默认优化器的 Adam，却建立在一个脆弱的基础之上。本文为 Adam 发展出有原则的理论根基，并由此启发新的设计。第一，我们重新审视 Adam 的发散—收敛之争，并证明存在一个依赖于问题的相变：在恰当选取的、依赖于批大小（batch size）的超参数下，Adam 收敛；而在小 $\beta_2$ 区间（small-$\beta_2$ regimes）下，Adam 可能发散。第二，我们通过 Hessian 结构研究为什么 Adam 在 Transformer 上大幅优于 SGD。我们发现，Hessian 在训练过程中会演化到一种近似块对角（near-block-diagonal）的形式，并伴随强烈的块异质性（block heterogeneity）。我们证明，这一结构使得 Adam 的对角预条件子（preconditioner）变得有效。我们进一步证明，这种特殊的 Hessian 结构源自大矩阵变量的连续乘法，并基于随机矩阵理论给出了严格的分析。最后，这些洞见启发了一个新的优化器 Adam-mini，它在保持 Adam 性能的同时，将 Adam 的显存占用降低 50%。我们的结果在 Adam 之外也具有更广泛的意义：它们揭示了基于矩阵的非凸问题中的新局部结构，也有助于理解和改进近期的 NN 优化器，例如 Muon。
@@ -88,9 +62,11 @@ arXiv:2608.16760v2 [cs.LG] 29 Nov 2026
 
 神经网络（NN）从经典的多层感知机（MLP）演化到当代的大语言模型（LLM），是现代人工智能（AI）的核心引擎（例如 [Achiam et al., 2023]）。这些模型的效力取决于它们从数据中学习复杂模式的能力，而这一过程本质上被刻画为一个优化问题。本文聚焦于如下经验风险最小化（ERM）问题，它是训练现代 NN 的标准优化表述：
 
+<div class="math-block">
 $$
 \underset{\theta \in \mathbb{R}^d}{\text{minimize}} \quad \ell(\theta) := \frac{1}{n}\sum_{i=0}^{n-1}\ell_i(\theta). \tag{1.1}
 $$
+</div>
 
 这里，$\theta \in \mathbb{R}^d$ 表示可训练的 NN 参数，$n \in \mathbb{N}$ 是划分数据集的 mini-batch 数量，$\ell_i(\theta)$ 表示第 $i$ 个 mini-batch 数据上的训练损失。
 
@@ -194,15 +170,19 @@ $$
 
 当 $n$、$L$、$D_0$ 和 $D_1$ 事先固定时，我们定义相应的问题类
 
+<div class="math-block">
 $$
 \mathcal{F}^{n,f^*}_{L,D_0,D_1}(\mathbb{R}^d) := \left\{\ell(\theta) \;\middle|\; \ell(\theta) = \frac{1}{n}\sum_{i=0}^{n-1}\ell_i(\theta),\ \theta\in\mathbb{R}^d \text{ 且假设 2.1–2.2 对 } (L,D_0,D_1) \text{ 成立}\right\}. \tag{2.1}
 $$
+</div>
 
 假设 2.1 中的 Lipschitz 条件是标准的。假设 2.2 中的"仿射方差"（affine variance）条件则相当一般。它最初由 [Bertsekas and Tsitsiklis, 2000] 提出，后来被 [Bottou et al., 2018] 以如下等价形式推广开来：
 
+<div class="math-block">
 $$
 \frac{1}{n}\sum_{i=0}^{n-1}\|\nabla \ell_i(\theta) - \nabla \ell(\theta)\|_2^2 = \frac{1}{n}\left(\sum_{i=0}^{n-1}\|\nabla \ell_i(\theta)\|_2^2\right) - \|\nabla \ell(\theta)\|_2^2 \le \frac{D_1 - n}{n}\|\nabla \ell(\theta)\|_2^2 + \frac{D_0}{n},\quad \forall \theta \in \mathbb{R}^d. \tag{2.2}
 $$
+</div>
 
 假设 2.2 弱于常用的"有界方差条件"（bounded variance condition），后者要求 $D_1 = n$，且不允许方差随梯度 $\|\nabla \ell(\theta)\|_2^2$ 增长。请注意 $D_1 = n$ 是相当受限的。**首先**，它甚至在凸二次最小化问题上都不成立，我们在 [Zhang et al., 2026] 的 Appendix A.2 中给出了证明。**其次**，正如我们稍后将详细阐述的，它排除了一些 SignSGD 的发散反例（SignSGD 等价于 $\beta_1 = \beta_2 = 0$ 的 Adam）。因此，在 $D_1 = n$ 下的分析可能无法揭示 Adam 的完整图景。
 
@@ -214,9 +194,11 @@ $$
 
 在陈述我们的理论结果之前，我们先复述 [Reddi et al., 2018] 的反例。他们考虑如下一维凸问题：最小化 $\frac{1}{n}\sum_{i=0}^{n-1}\ell_i(\theta)$，其中 $\theta \in [-1, 1]$，$n \ge 3$：
 
+<div class="math-block">
 $$
 \ell_i(\theta) = \begin{cases} n\theta, & \text{当 } i = 0, \\ -\theta, & \text{其他情况}, \end{cases} \tag{2.3}
 $$
+</div>
 
 注意 (2.3) 同时满足假设 2.1 和 2.2（其中 $D_1 = n^4 + n^3 - n^2$，$D_0 = 0$），因此我们的假设并不会先验地排除这个反例。这是一个可行集为 $\theta \in [-1, 1]$ 的约束问题；最优解为 $\theta^* = -1$。我们将他们的主要论断复述如下。
 
@@ -242,7 +224,11 @@ $$
 
 > **定理 2.2（大 $\beta_2$ 下的收敛结果）** 假设 Algorithm 1.1 满足：$0 \le \beta_1 < \sqrt{\beta_2} < 1$；$\beta_2$ 满足 $\beta_2 \in [0, 1)$，$\beta_2 \ge \gamma_1(n) := 1 - O\left(\frac{1-\beta_1^n}{n^5}\right)$；且 $\eta_k = \frac{\eta_0}{\sqrt{k}}$。对任意 $\ell(\theta) \in \mathcal{F}^{n,f^*}_{L,D_0,D_1}(\mathbb{R}^d)$，当 $T \in \mathbb{N}$ 足够大时，我们有
 >
-> $$\min_{k\in[1,T]}\ \mathbb{E}\left[\min\left\{\frac{\|\nabla \ell(\theta_k)\|_2^2}{\sqrt{D_0}},\ \frac{\|\nabla \ell(\theta_k)\|_2^2}{2\sqrt{dD_1}}\right\}\right] = O\left(\frac{\log T}{(1-\beta_2)\sqrt{T}}\right) + O\left((1-\beta_2)\sqrt{D_0}\right). \tag{2.4}$$
+> 
+
+<div class="math-block">
+$$\min_{k\in[1,T]}\ \mathbb{E}\left[\min\left\{\frac{\|\nabla \ell(\theta_k)\|_2^2}{\sqrt{D_0}},\ \frac{\|\nabla \ell(\theta_k)\|_2^2}{2\sqrt{dD_1}}\right\}\right] = O\left(\frac{\log T}{(1-\beta_2)\sqrt{T}}\right) + O\left((1-\beta_2)\sqrt{D_0}\right). \tag{2.4}$$
+</div>
 
 <figure class="fig-block">
 <img src="/images/optimizer/fig_2_3.webp" alt="Fig. 2.3" loading="lazy">
@@ -257,7 +243,11 @@ $$
 
 > **定理 2.3（小 $\beta_2$ 下的发散结果）** 对任意满足 $n \ge 3$、$D_1 \ge 2n^2$ 且 $D_0 \ge 0$ 的问题类 $\mathcal{F}^{n,f^*}_{L,D_0,D_1}(\mathbb{R}^d)$，存在一个 $\ell(\theta) \in \mathcal{F}^{n,f^*}_{L,D_0,D_1}(\mathbb{R}^d)$，使得当 $(\beta_1,\beta_2)$ 满足我们的解析发散条件（analytic divergence conditions）时，有
 >
-> $$\|x_{k,i}\|,\ \|\nabla f(x_{k,i})\|,\ |f(x_{k,i})| \to +\infty. \tag{2.5}$$
+> 
+
+<div class="math-block">
+$$\|x_{k,i}\|,\ \|\nabla f(x_{k,i})\|,\ |f(x_{k,i})| \to +\infty. \tag{2.5}$$
+</div>
 >
 > 该区域的大小依赖于 $n$，并且随着 $n$ 增长到无穷而扩张。
 
@@ -270,15 +260,19 @@ $$
 
 考虑 $f(x) = \frac{1}{n}\sum_{i=0}^{n-1} f_i(x)$，其中 $n \ge 3$、$x \in \mathbb{R}$，并把 $f_i(x)$ 定义为：
 
+<div class="math-block">
 $$f_i(x) =
 \begin{cases}
 \frac{1+(n-1)a}{2}\,x^2, & i = 0,\\[6pt]
 -\frac{a}{2}\,x^2, & i = 1,\dots,n-1,
 \end{cases} \tag{2.6}$$
+</div>
 
 其中 $a > 0$ 是任意有限正常数。把所有的 $f_i(x)$ 加起来，可以得到
 
+<div class="math-block">
 $$f(x) = \frac{x^2}{2n}. \tag{2.7}$$
+</div>
 
 因此，对任意有限正数 $a > 0$，$f(x)$ 都属于 $\mathcal{F}^{n,f^*}_{L,D_0,D_1}(\mathbb{R}^d)$。例如，当 $a = 1/(n-1)^2$ 时，我们有 $D_1 = \frac{19}{8}n^2$、$D_0 = 0$，并且 $f(x)$ 有下界，其最优点为 $x^* = 0$。进一步地，它满足假设 2.2（仿射方差条件），但不满足有界方差条件（bounded variance condition）——后者把 $D_1$ 限制为 $n$。
 
@@ -351,16 +345,20 @@ $$f(x) = \frac{x^2}{2n}. \tag{2.7}$$
 
 在技术层面，我们发现当 $\beta_2$ 较大时，$\frac{1}{\sqrt{v_k}}$ 集中在 $\frac{1}{\sqrt{\mathbb{E}_k(v_k)}}$ 附近。特别地，我们证明：
 
+<div class="math-block">
 $$
 \frac{1}{\sqrt{v_k}} \approx \frac{1}{\sqrt{\mathbb{E}_k(v_k)}}, \quad \text{w.h.p., 当 } \beta_2 \text{ 较大时。}
 \tag{2.8}
 $$
+</div>
 
 因此，在这种情形下，$-\frac{\nabla\ell_{\tau_k}(\theta_k)}{\sqrt{v_k}}$ 成为一个下降方向，即
 
+<div class="math-block">
 $$
 \mathbb{E}_k\left(\frac{\nabla\ell_{\tau_k}(\theta_k)}{\sqrt{v_k}}\right) \approx \frac{\mathbb{E}_k\left(\nabla\ell_{\tau_k}(\theta_k)\right)}{\sqrt{\mathbb{E}_k(v_k)}} = \frac{\nabla\ell(\theta_k)}{\sqrt{\mathbb{E}_k(v_k)}},
 $$
+</div>
 
 它位于梯度方向 $\nabla\ell(\theta_k)$ 的对偶锥（dual cone）中。**为什么大的 $\beta_2$ 会有帮助？** 直观上，这是因为大的 $\beta_2$ 减缓了 $v_k$ 的变化，从而其行为在很大程度上变得可预测。处理动量 $m_k$ 需要额外的工作。我们通过一个新的势函数（potential function）来处理它，为简洁起见，此处略去细节。
 
@@ -370,23 +368,35 @@ $$
 
 > **引理 2.1（Adam 预条件子的集中性，简化版）** 考虑与定理 2.2 相同的条件。对任意 $0 < \delta \le \frac{1}{4n}$，存在充分大的 $k$，使得以至少
 >
-> $$
+> 
+
+<div class="math-block">
+$$
 > 1 - n\exp\left(-\frac{\delta^2}{(1-\beta_2)\left(\frac{28}{3n} + \frac{8}{3\delta}\right)}\right)
 > $$
+</div>
 >
 > 的概率，我们有如下集中性界（concentration bound）：
 >
-> $$
+> 
+
+<div class="math-block">
+$$
 > \frac{C_{lower}}{\sqrt{\mathbb{E}_k(v_{l,k})}} \le \frac{1}{\sqrt{v_{l,k}}} \le \frac{C_{upper}}{\sqrt{\mathbb{E}_k(v_{l,k})}},
 > \tag{2.9}
 > $$
+</div>
 
 > 其中 $v_{l,k}$ 表示 $v_k$ 的第 $l$ 个分量，$\mathbb{E}_k(\cdot) = \mathbb{E}(\cdot \mid \mathcal{F}_k)$ 是条件期望，$C_{lower}, C_{upper}$ 定义如下，并且二者在 $\beta_2 \to 1$ 时都趋于 1。
 >
-> $$
+> 
+
+<div class="math-block">
+$$
 > C_{lower} := 1 - (1-\beta_2)\frac{4n}{(1-2n\delta)\beta_2^n}, \qquad
 > C_{upper} := \left(1 - (1-\beta_2)\frac{8n}{(1-2n\delta)\beta_2^n}\right)^{-1/2}.
 > $$
+</div>
 
 #### 证明思路
 
@@ -421,9 +431,11 @@ $$
 
 **Adam 作为对角预条件子（diagonal preconditioner）。** 在本节中，我们把 Algorithm 1.1 中的 Adam 优化器解释为一种对角预条件（diagonal preconditioning）方法：
 
+<div class="math-block">
 $$
 \theta_{k+1} = \theta_k - \eta_k \operatorname{Diag}(v_k)^{-\frac{1}{2}} m_k := \theta_k - \eta_k D_{\mathrm{Adam}}^{-\frac{1}{2}} m_k, \tag{3.1}
 $$
+</div>
 
 其中预条件子 $D_{\mathrm{Adam}} \in \mathbb{R}^{d\times d}$ 是一个对角矩阵。
 
@@ -441,9 +453,11 @@ $$
 
 **1 隐层 NN 的 Hessian。** 我们发现 NN 的 Hessian 远非一般的稠密矩阵。让我们从一个 1 隐层网络开始：
 
+<div class="math-block">
 $$
 f(W, V; x) = V\sigma(Wx) \in \mathbb{R}^{C}, \tag{3.2}
 $$
+</div>
 
 其中 $W \in \mathbb{R}^{m\times d}$ 是隐层权重矩阵，$V \in \mathbb{R}^{C\times m}$ 是输出权重矩阵，$\sigma$ 为 ReLU。这里 $d, m, C$ 分别表示输入维度、隐层维度（即神经元个数）以及输出维度（即类别数）。输出随后被送入交叉熵（Cross-Entropy, CE）损失，我们将其记作 $\ell(\theta)$，其中 $\theta = (\operatorname{vec}(W^\top)^\top, \operatorname{vec}(V^\top)^\top)^\top \in \mathbb{R}^{md+mC}$，即两个矩阵按行展开（row-wise flattening）后的拼接。
 
@@ -463,9 +477,11 @@ $$
 
 **深层 NN 的 Hessian。** 类似的结构同样存在于更深的 NN 中，并且在初始化时具有更丰富的复合结构。我们现在把上述 (3.2) 扩展为一个 4 层网络：
 
+<div class="math-block">
 $$
 f(W, V; x) = W_4\sigma(W_3\sigma(W_2\sigma(W_1x))) \in \mathbb{R}^{C}, \tag{3.3}
 $$
+</div>
 
 其中 $W_1 \in \mathbb{R}^{m\times d}$，$W_2, W_3 \in \mathbb{R}^{m\times m}$，$W_4 \in \mathbb{R}^{C\times m}$ 是权重矩阵。当 $d = m = C = 500$ 时，我们在 Figure 3.3 中观察到以下现象：
 
@@ -519,9 +535,13 @@ $$
 
 > **定理 3.1（单隐层网络，简化版）** 考虑 (3.2) 的 Hessian。假设输入数据矩阵 $X = (x_1, \cdots, x_N) \in \mathbb{R}^{d\times N}$ 的每个元素都独立同分布地服从 $N(0, 1)$。假设 $W$ 与 $V$ 中的模型权重由 LeCun 初始化给出。那么对任意固定的 $m \ge 3$，设 $d, N \to \infty$，$\frac{d}{N} \to \gamma \in (0, +\infty)$，则有
 >
-> $$
+> 
+
+<div class="math-block">
+$$
 > \lim_{d,N\to\infty} \frac{\mathbb{E}\!\left[\left\|\frac{\partial^2\ell(\theta)}{\partial w_i \partial w_j^\top}\right\|_F^2\right]}{\mathbb{E}\!\left[\left\|\frac{\partial^2\ell(\theta)}{\partial w_i \partial w_i^\top}\right\|_F^2\right]} = O(1/C), \qquad \lim_{d,N\to\infty} \frac{\mathbb{E}\!\left[\left\|\frac{\partial^2\ell(\theta)}{\partial v_i \partial v_j^\top}\right\|_F^2\right]}{\mathbb{E}\!\left[\left\|\frac{\partial^2\ell(\theta)}{\partial v_i \partial v_i^\top}\right\|_F^2\right]} = O(1/C^2), \tag{3.4}
 > $$
+</div>
 >
 > 其中 $C$ 表示输出维度，即类别数。
 
@@ -538,6 +558,7 @@ $$
 
 通过对 Hessian 表达式做直接计算可以看出，层内“块循环”（block-circulant）分量的量级与最优性间隙（optimality gap）成正比。即：
 
+<div class="math-block">
 $$
 \frac{\partial^{2}\ell(\theta)}{\partial w_i\,\partial v_j^{\top}}
 \approx
@@ -550,6 +571,7 @@ $$
 \text{and}\ \ a_{d',i}=\mathcal{O}\big(\ell(\theta)-\ell^{*}\big),\ \ d'\in[d].
 \tag{3.5}
 $$
+</div>
 
 因此，随着训练推进，层内分量预计会收缩。证明是直接的，这里我们省略详细计算。
 
@@ -565,60 +587,74 @@ Lindeberg 原理最初是中心极限定理（CLT）的一个优美证明 [Linde
 
 现在我们说明我们的证明策略。我们以输出权重 $V$ 中第 $i$ 行对应的 Hessian 块（记作 $H_{ii}$）为例。对于 $H_{ii}$，在 CE loss 下它有如下表达式：
 
+<div class="math-block">
 $$
 H_{ii}=\frac{1}{N}\sum_{n=1}^{N}p_{n,i}\big(1-p_{n,i}\big)x_nx_n^{\top},
 \qquad
 p_{n,i}:=\frac{\exp\big(v_i^{\top}x_n\big)}{\sum_{c=1}^{C}\exp\big(v_c^{\top}x_n\big)}.
 \tag{3.6}
 $$
+</div>
 
 目标是当 $N$ 与 $d$ 成比例增长时，求出 $\|H_{ii}\|_{F}^{2}$ 的极限。
 
 - **Step 1.** 我们引入如下解耦矩阵
 
+<div class="math-block">
 $$
 \tilde{H}_{ii}=\frac{1}{N}\sum_{n=1}^{N}\tilde{p}_{n,i}\big(1-\tilde{p}_{n,i}\big)\tilde{x}_n\tilde{x}_n^{\top},
 \qquad
 \tilde{p}_{n,i}:=\frac{\exp\big(v_i^{\top}\tilde{x}_n\big)}{\sum_{c=1}^{C}\exp\big(v_c^{\top}\tilde{x}_n\big)}.
 \tag{3.7}
 $$
+</div>
 
   其中 $\tilde{X}=(\tilde{x}_1,\cdots,\tilde{x}_N)\in\mathbb{R}^{d\times N}$ 是 $X$ 的一个独立副本。目标是证明
 
+<div class="math-block">
 $$
 \lim_{N\to\infty}\Big(s_{H_{ii}}(z)-s_{\tilde{H}_{ii}}(z)\Big)=0,\qquad \text{a.s.}\quad \forall z\in\mathbb{C}^{+},
 $$
+</div>
 
   其中 $s_{H_{ii}}(z)$ 表示 $H_{ii}$ 特征值分布的 Stieltjes 变换 [Tao, 2012]。由标准的测度集中结果可知，当 $N\to\infty$ 时，$s_{H_{ii}}(z)$、$s_{\tilde{H}_{ii}}(z)$ 都集中在各自的均值附近。因此，只需证明 $\lim_{N\to\infty}\big(\mathbb{E}[s_{H_{ii}}(z)]-\mathbb{E}[s_{\tilde{H}_{ii}}(z)]\big)=0$。
 
 - **Step 2.** 依照 Lindeberg 原理，我们定义矩阵插值过程
 
+<div class="math-block">
 $$
 X(t)=\sqrt{t}\,X+\sqrt{1-t}\,\tilde{X},\qquad t\in[0,1].
 $$
+</div>
 
   注意 $X(1)=X$ 且 $X(0)=\tilde{X}$。然后我们定义
 
+<div class="math-block">
 $$
 H_{ii}(t)=\frac{1}{N}\sum_{n=1}^{N}p_{n,i}(t)\big(1-p_{n,i}(t)\big)x_nx_n^{\top},
 \qquad
 \text{where}\ \ p_{n,i}(t):=\frac{\exp\big(v_i^{\top}x_n(t)\big)}{\sum_{c=1}^{C}\exp\big(v_c^{\top}x_n(t)\big)}.
 $$
+</div>
 
   于是我们有
 
+<div class="math-block">
 $$
 \mathbb{E}\Big[s_{H_{ii}}(z)-s_{\tilde{H}_{ii}}(z)\Big]
 =\int_{0}^{1}\mathbb{E}\left[\frac{d}{dt}s_{H_{ii}(t)}(z)\right]dt.
 \tag{3.8}
 $$
+</div>
 
 - **Step 3.** 接着我们用 Stein 引理计算 (3.8) 中的被积项：对于 $Z\sim\mathcal{N}(0,1)$ 以及在无穷远处具有次指数衰减的可微函数 $f:\mathbb{R}\to\mathbb{C}$，有：
 
+<div class="math-block">
 $$
 \mathbb{E}[Zf(Z)]=\mathbb{E}[f'(Z)].
 \tag{3.9}
 $$
+</div>
 
   然后我们证明 (3.9) 的右端以 $\mathcal{O}(1/\sqrt{N})$ 的速率衰减到零，其中 $N$ 是样本量，因此 $H_{ii}$ 与 $\tilde{H}_{ii}$ 具有相同的极限特征值分布。这一步用到了 Theorem 3.1 中关于 Gaussian 数据与初始化的假设。
 
@@ -655,11 +691,19 @@ Figure 3.7 显示，CNN 中的块谱相对同质（homogeneous），这或许可
 
 > **定理 3.2（Adam vs. GD on quadratic objective, simplified：二次目标上的 Adam 与 GD，简化版）** 考虑 $\min_{\theta}\ \ell(\theta)=\frac{1}{2}\theta^{\top}H\theta-h^{\top}\theta$，其中 $H\in\mathbb{R}^{d\times d}$ 正定且块对角（block-diagonal），$h\in\mathbb{R}^{d}$。令 $\theta^{k}_{\mathrm{Adam}}$ 与 $\theta^{k}_{\mathrm{GD}}$ 分别为 GD 与 Adam 在 $k$ 步之后的输出。对于 Adam，考虑任意连续分布下的随机初始化、$\beta_1=0$、$\beta_2=1$、$v_0$ 等于初始梯度，以及常数步长 $\eta_k=\eta$，则以下结果以概率 1（w.p.1.）成立：
 >
-> $$\ell\big(\theta^{k+1}_{\mathrm{Adam}}\big)-\ell^{*}\ \le\ \max_{l\in[L]}\left(1-\frac{1}{r\kappa_l}\right)\Big(\ell\big(\theta^{k}_{\mathrm{Adam}}\big)-\ell^{*}\Big), \tag{3.10}$$
+> 
+
+<div class="math-block">
+$$\ell\big(\theta^{k+1}_{\mathrm{Adam}}\big)-\ell^{*}\ \le\ \max_{l\in[L]}\left(1-\frac{1}{r\kappa_l}\right)\Big(\ell\big(\theta^{k}_{\mathrm{Adam}}\big)-\ell^{*}\Big), \tag{3.10}$$
+</div>
 >
 > 其中 $r$ 是与初始化有关的常数，$\kappa_l$ 是 $H$ 中第 $l$ 个块的条件数。对于 GD，存在块对角矩阵 $H$、$h$ 以及初始点 $\theta^{0}$，使得对任意 $\eta$，都有：
 >
-> $$\ell\big(\theta^{k+1}_{\mathrm{GD}}\big)-\ell^{*}\ \ge\ \left(1-\frac{2}{\kappa+1}\right)^{2}\Big(\ell\big(\theta^{k}_{\mathrm{GD}}\big)-\ell^{*}\Big), \tag{3.11}$$
+> 
+
+<div class="math-block">
+$$\ell\big(\theta^{k+1}_{\mathrm{GD}}\big)-\ell^{*}\ \ge\ \left(1-\frac{2}{\kappa+1}\right)^{2}\Big(\ell\big(\theta^{k}_{\mathrm{GD}}\big)-\ell^{*}\Big), \tag{3.11}$$
+</div>
 >
 > 其中 $\kappa$ 是 $H$ 的条件数。
 
@@ -691,7 +735,9 @@ Theorem 3.2 考虑的是 $\beta_2=1$。因此，它在任意步 $k>0$ 都使用 
 
 **Second: why Muon.（第二：为什么是 Muon）** 我们的结果也有助于理解为什么 Muon [Jordan et al., 2024] 在神经网络上表现良好。给定权重矩阵 $W\in\mathbb{R}^{m\times n}$ 及其在第 $k$ 步的动量（momentum）矩阵 $M_k\in\mathbb{R}^{m\times n}$，Muon 的更新规则如下：
 
+<div class="math-block">
 $$W_{k+1}=W_k-\eta_k\big(M_k M_k^{\top}\big)^{-\frac{1}{2}}M_k=W_k-\eta_k I_m M_k\big(M_k^{\top}M_k\big)^{-\frac{1}{2}} \tag{3.12}$$
+</div>
 
 <figure class="fig-block">
 <img src="/images/optimizer/fig_3_8.webp" alt="Fig. 3.8" loading="lazy">
@@ -701,6 +747,7 @@ $$W_{k+1}=W_k-\eta_k\big(M_k M_k^{\top}\big)^{-\frac{1}{2}}M_k=W_k-\eta_k I_m M_
 
 在展平的向量形式下，(3.12) 等价于如下的块对角预条件子（block-diagonal preconditioner）：
 
+<div class="math-block">
 $$
 \begin{aligned}
 \mathrm{vec}(W_{k+1})
@@ -713,6 +760,7 @@ M_k^{\top}M_k & \cdots & 0\\
 \end{aligned}
 \tag{3.13}
 $$
+</div>
 
 其中 $(*)$ 用到了 Kronecker 积的性质 $(A\otimes B)\,\mathrm{vec}(C)=\mathrm{vec}(ACB)$。因此，Muon 可以被看作块对角预条件的 GD，其中一个块对应 $W$ 中的一行。该块划分与神经网络的 Hessian 结构是一致的。
 
@@ -769,7 +817,9 @@ $$
 
 随后我们提出一种简单方式来寻找足以与 Adam 持平或更优的学习率：我们首先按照稠密 Hessian 子块把梯度向量划分为 $B$ 个子向量，并记每一个为 $g_b$，$b \in \{1, \cdots, B\}$。对每个 $g_b$，我们计算下面的量。
 
+<div class="math-block">
 $$v_{mean,b} = (1-\beta_2) * \mathrm{mean}(g_b \odot g_b) + \beta_2 * v_b, \qquad b = 1, \cdots, B. \tag{4.1}$$
+</div>
 
 然后我们用 $\eta/\sqrt{v_{mean,b}}$ 作为与 $g_b$ 关联的那个块中参数的学习率。我们称该方法为 Adam-mini。这样的设计把 Adam 的 $v$ 中 $\geq 99.9\%$ 的元素替换为可忽略数量的标量，从而降低显存。总体而言，它节省了约 50% 的 Adam 优化器状态显存。
 
@@ -780,10 +830,16 @@ $$v_{mean,b} = (1-\beta_2) * \mathrm{mean}(g_b \odot g_b) + \beta_2 * v_b, \qqua
 - **Case 2**：我们按行（rows）划分其他权重矩阵，等价地，按输出神经元划分。
 
 用矩阵形式表述，这种划分策略简单且易于实现：给定动量矩阵
+
+
+<div class="math-block">
 $$M_k = \begin{bmatrix} m_{k,1}^\top \\ \vdots \\ m_{k,m}^\top \end{bmatrix} \in \mathbb{R}^{m\times n},$$
+</div>
 对于 **Case 2**，我们只需用 $v_{mean} \in \mathbb{R}^m$ 对 $M_k$ 做逐行归一化（row-wise normalization）：
 
+<div class="math-block">
 $$W_{k+1} = W_k - \eta_k \begin{bmatrix} v_{mean,1} & \cdots & 0 \\ \vdots & \ddots & \vdots \\ 0 & \cdots & v_{mean,m} \end{bmatrix}^{-\frac{1}{2}}_{m\times m} \begin{bmatrix} m_{k,1}^\top \\ \vdots \\ m_{k,m}^\top \end{bmatrix}_{m\times n} = \begin{bmatrix} m_{k,1}^\top / \sqrt{v_{mean,1}} \\ \vdots \\ m_{k,m}^\top / \sqrt{v_{mean,m}} \end{bmatrix}_{m\times n}. \tag{4.2}$$
+</div>
 
 【译者注：公式 (4.2) 中最后一个等号右侧按原文照录，原文此处未写出 $W_k - \eta_k$，疑为原文排印疏漏。】
 
@@ -804,16 +860,20 @@ Adam-mini 也被不同领域的研究者使用。例如，粒子物理学家 Bus
 
 **NorMuon：Adam-mini + Muon.** Adam-mini 的思想同样可以用来改进 Muon。首先，我们在此重述 Muon 的更新形式：
 
+<div class="math-block">
 $$\begin{aligned}
 \mathrm{vec}(W_{k+1}) &= \mathrm{vec}(W_k) - \eta_k \left( I_m \otimes \left(M_k^\top M_k\right)^{-\frac{1}{2}} \right)_{mn\times mn} \mathrm{vec}(M_k), \\
 &= \mathrm{vec}(W_k) - \eta_k \begin{bmatrix} M_k^\top M_k & \cdots & 0 \\ \vdots & \ddots & \vdots \\ 0 & \cdots & M_k^\top M_k \end{bmatrix}^{-\frac{1}{2}}_{mn\times mn} \mathrm{vec}(M_k).
 \end{aligned} \tag{4.3}$$
+</div>
 
 如 (4.3) 所示、并如前文 (3.13) 所讨论，Muon 是一个与 Hessian 结构对齐的块对角预条件子（block-diagonal preconditioner），但它对同一层内的每个神经元（即 $M_k$ 的每一行）都施加相同的预条件子 $M_k^\top M_k$。这使它无法处理神经元级别的异质性 [Zhang et al., 2024b; Dewulf et al., 2026]。
 
 NorMuon [Li et al., 2025] 通过为 Muon 增补神经元级学习率来解决这一局限。即，给定权重 $W \in \mathbb{R}^{m\times n}$ 与动量 $M_k \in \mathbb{R}^{m\times n}$，NorMuon 把 (3.13) 中的 Muon 更新规则改写为如下形式。
 
+<div class="math-block">
 $$\mathrm{vec}(W_{k+1}) = \mathrm{vec}(W_k) - \eta_k \begin{bmatrix} v_{mean,k,1} M_k^\top M_k & \cdots & 0 \\ \vdots & \ddots & \vdots \\ 0 & \cdots & v_{mean,k,m} M_k^\top M_k \end{bmatrix}^{-\frac{1}{2}}_{mn\times mn} \mathrm{vec}(M_k), \tag{4.4}$$
+</div>
 
 其中 $v_{mean,k,j} \in \mathbb{R}$，$j \in [m]$，是新设计的神经元级学习率，它们按 (4.1) 中 Adam-mini 的块内均值方式设计。该设计不带来额外的显存与计算开销。NorMuon 目前是 NanoGPT speedrun 中的领先方法。特别地，最快的三个方法全部使用 NorMuon [Jordan, 2026]。
 
@@ -1069,7 +1129,9 @@ Adam 是 Llama、Qwen、DeepSeek 系列的默认优化器，引用量超过 25 �
 
 **Step 2 · 块内求二阶矩均值**。对第 $b$ 块：
 
+<div class="math-block">
 $$v_{\mathrm{mean},b} = (1-\beta_2)\,\mathrm{mean}(g_b \odot g_b) + \beta_2\,v_b$$
+</div>
 
 注意这里是块内取均值再走 EMA，Adam 是逐坐标取平方再走 EMA。
 
@@ -1077,7 +1139,9 @@ $$v_{\mathrm{mean},b} = (1-\beta_2)\,\mathrm{mean}(g_b \odot g_b) + \beta_2\,v_b
 
 **输出**：更新后的 $W$。矩阵形式就是一次逐行（或逐 head 组）归一化：
 
+<div class="math-block">
 $$W_{k+1} = W_k - \eta_k \operatorname{Diag}(v_{\mathrm{mean}})^{-1/2} M_k$$
+</div>
 
 **显存账**。Adam 的 $v$ 是 $d$ 维（每个参数一个），Adam-mini 的 $v_{\mathrm{mean}}$ 是 $B$ 维（每个块一个）。上面的例子里，$B = 2048$ 或 $16$，而 $d = 2048 \times 1024 = 2.1\times10^6$。论文说这把 Adam 的 $v$ 中 $\ge 99.9\%$ 的元素替换成可忽略数量的标量。$m$ 仍需保留，所以总体省约 50% 优化器状态显存。回到 13B 的例子：104 GB 里 $v$ 那一半（约 52 GB）几乎归零。
 
@@ -1096,7 +1160,9 @@ Adam 的更新是 $\theta_{k+1} = \theta_k - \eta_k m_k/(\sqrt{v_k}+\epsilon)$�
 
 要证明收敛，需要控制 $\mathbb{E}_k\left(\nabla\ell_{\tau_k}(\theta_k)/\sqrt{v_k}\right)$。如果能把分母的随机性“冻住”，就有
 
+<div class="math-block">
 $$\mathbb{E}_k\left(\frac{\nabla\ell_{\tau_k}(\theta_k)}{\sqrt{v_k}}\right) \approx \frac{\mathbb{E}_k(\nabla\ell_{\tau_k}(\theta_k))}{\sqrt{\mathbb{E}_k(v_k)}} = \frac{\nabla\ell(\theta_k)}{\sqrt{\mathbb{E}_k(v_k)}}$$
+</div>
 
 右边是梯度方向的正标量倍，落在 $\nabla\ell(\theta_k)$ 的对偶锥里，是下降方向。这就是收敛的来源。
 
@@ -1104,7 +1170,9 @@ $$\mathbb{E}_k\left(\frac{\nabla\ell_{\tau_k}(\theta_k)}{\sqrt{v_k}}\right) \app
 
 Lemma 2.1 说的就是“冻住”这件事：以至少 $1 - n\exp\left(-\frac{\delta^2}{(1-\beta_2)(28/(3n)+8/(3\delta))}\right)$ 的概率，
 
+<div class="math-block">
 $$\frac{C_{\mathrm{lower}}}{\sqrt{\mathbb{E}_k(v_{l,k})}} \le \frac{1}{\sqrt{v_{l,k}}} \le \frac{C_{\mathrm{upper}}}{\sqrt{\mathbb{E}_k(v_{l,k})}}$$
+</div>
 
 其中 $C_{\mathrm{lower}}, C_{\mathrm{upper}}$ 在 $\beta_2\to 1$ 时都趋于 1。关键是这个界不需要对随机梯度加任何有界性条件。
 
@@ -1116,7 +1184,9 @@ $$\frac{C_{\mathrm{lower}}}{\sqrt{\mathbb{E}_k(v_{l,k})}} \le \frac{1}{\sqrt{v_{
 
 #### 6.3 定理 2.2 的收敛界怎么读
 
+<div class="math-block">
 $$\min_{k\in[1,T]} \mathbb{E}\left[\min\left\{\frac{\|\nabla\ell(\theta_k)\|_2^2}{\sqrt{D_0}},\ \frac{\|\nabla\ell(\theta_k)\|_2^2}{2\sqrt{dD_1}}\right\}\right] = O\left(\frac{\log T}{(1-\beta_2)\sqrt{T}}\right) + O\left((1-\beta_2)\sqrt{D_0}\right)$$
+</div>
 
 两项分开看：
 
@@ -1129,7 +1199,9 @@ $$\min_{k\in[1,T]} \mathbb{E}\left[\min\left\{\frac{\|\nabla\ell(\theta_k)\|_2^2
 
 关键在于这两个量的取值范围不同：
 
+<div class="math-block">
 $$\kappa = \frac{\max_l \lambda_{\max}(H_l)}{\min_l \lambda_{\min}(H_l)}, \qquad \max_l \kappa_l = \max_l \frac{\lambda_{\max}(H_l)}{\lambda_{\min}(H_l)}$$
+</div>
 
 $\kappa$ 的分子取所有块里最大的最大特征值，分母取所有块里最小的最小特征值，跨越了不同块。$\max_l\kappa_l$ 的分子分母来自同一块。
 
@@ -1142,9 +1214,13 @@ $\kappa$ 的分子取所有块里最大的最大特征值，分母取所有块�
 
 定理 3.2 说的是：
 
+<div class="math-block">
 $$\ell(\theta^{k+1}_{\mathrm{Adam}}) - \ell^* \le \max_{l\in[L]}\left(1-\frac{1}{r\kappa_l}\right)\big(\ell(\theta^k_{\mathrm{Adam}}) - \ell^*\big)$$
+</div>
 
+<div class="math-block">
 $$\ell(\theta^{k+1}_{\mathrm{GD}}) - \ell^* \ge \left(1-\frac{2}{\kappa+1}\right)^2\big(\ell(\theta^k_{\mathrm{GD}}) - \ell^*\big)$$
+</div>
 
 Adam 的率由 $\max_l\kappa_l$ 控制，GD 的率由 $\kappa$ 控制。块异质越强，$\kappa/\max_l\kappa_l$ 越大，Adam 的相对优势越大。
 

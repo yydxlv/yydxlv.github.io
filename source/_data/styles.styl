@@ -452,9 +452,15 @@ body {
     opacity: .72;
   }
 
-  // figure 内的图注不需要外边距（容器已给）
-  .fig-caption {
-    margin: 10px 0 0;
+  // figure 内的图注：必须用 !important 压过全局 .fig-caption 的负外边距。
+  // 实测全局规则把 margin 解析成 -15px 0 15px，图注上移压到图片上。
+  > .fig-caption {
+    margin: 12px 0 0 !important;
+    line-height: 1.75;
+  }
+
+  > .fig-sub + .fig-caption {
+    margin-top: 8px !important;
   }
 }
 
