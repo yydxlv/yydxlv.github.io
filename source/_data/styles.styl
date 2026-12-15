@@ -388,3 +388,43 @@ body {
   border-radius: 10px;
   box-shadow: 0 6px 22px rgba(0, 0, 0, .16);
 }
+
+// ================= 正文标题自动编号 =================
+// 目录里的编号是 Next 模板生成的 <span class="nav-number">，格式为
+// h2 → 1.   h3 → 1.1.   h4 → 1.2.1.
+// 这里用 CSS counter 给正文标题生成同样格式，两侧编号天然同步。
+.post-body {
+  counter-reset: sec2;
+
+  h2 {
+    counter-increment: sec2;
+    counter-reset: sec3;
+
+    &::before {
+      content: counter(sec2) ". ";
+      color: var(--accent);
+      font-weight: 600;
+    }
+  }
+
+  h3 {
+    counter-increment: sec3;
+    counter-reset: sec4;
+
+    &::before {
+      content: counter(sec2) "." counter(sec3) ". ";
+      color: var(--accent);
+      font-weight: 600;
+    }
+  }
+
+  h4 {
+    counter-increment: sec4;
+
+    &::before {
+      content: counter(sec2) "." counter(sec3) "." counter(sec4) ". ";
+      color: var(--accent);
+      font-weight: 600;
+    }
+  }
+}
