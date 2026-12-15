@@ -1,3 +1,6 @@
 node_modules/
 public/
 db.json
+
+# VS Code 本地历史
+.history/
