@@ -428,3 +428,42 @@ body {
     }
   }
 }
+
+// ================= 论文精读：figure 块与编号豁免 =================
+
+// figure 容器：图片 + 副图注 + 图注
+.fig-block {
+  margin: 28px 0 34px;
+  text-align: center;
+
+  img {
+    display: block;
+    margin: 0 auto;
+    max-width: 100%;
+    border-radius: 10px;
+    box-shadow: 0 6px 22px rgba(0, 0, 0, .16);
+  }
+
+  // 副图注（六联图等），小字、居中
+  .fig-sub {
+    margin: 10px auto 0;
+    font-size: 12.5px;
+    line-height: 1.7;
+    opacity: .72;
+  }
+
+  // figure 内的图注不需要外边距（容器已给）
+  .fig-caption {
+    margin: 10px 0 0;
+  }
+}
+
+// 这篇文章的标题自带论文编号（1. 引言 / 2.1 预备知识），
+// 禁用正文自动编号，否则会变成 "1. 1. 引言"
+.post-body:has(#no-heading-num) {
+  h2::before,
+  h3::before,
+  h4::before {
+    content: none;
+  }
+}
