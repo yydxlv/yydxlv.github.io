@@ -473,3 +473,9 @@ body {
     content: none;
   }
 }
+
+// 这篇文章的标题自带论文编号（1. 引言 / 2.1 预备知识），目录不能再叠一套自动编号，
+// 否则目录会显示成 "1. 1. 引言"。用同一个标记元素把目录编号也关掉。
+body:has(#no-heading-num) .post-toc .nav-number {
+  display: none;
+}
