@@ -28,8 +28,8 @@ site_meta:
   description:
 
 social:
-  github: https://github.com/yydxlv
-  x: https://x.com/yydxlv
+  github: https://github.com/yydxlv || fab fa-github
+  x: https://x.com/yydxlv || fab fa-x-twitter
 
 footer:
   since: 2015
