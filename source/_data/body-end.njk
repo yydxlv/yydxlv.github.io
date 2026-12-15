@@ -152,3 +152,102 @@
   updateIcon();
 })();
 </script>
+
+{# ================= 现代化功能 ================= #}
+<script>
+(function () {
+  var pageCfg = {};
+  try {
+    var cfgEl = document.querySelector('script.next-config[data-name="page"]');
+    if (cfgEl) pageCfg = JSON.parse(cfgEl.textContent);
+  } catch (e) {}
+
+  // 标记首页，供卡片样式使用
+  if (pageCfg.isHome) document.body.classList.add('is-home');
+
+  if (pageCfg.isPost) {
+    // 阅读进度条
+    var bar = document.createElement('div');
+    bar.id = 'reading-progress';
+    document.body.appendChild(bar);
+    var updateBar = function () {
+      var h = document.documentElement;
+      var max = h.scrollHeight - h.clientHeight;
+      bar.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0) + '%';
+    };
+    window.addEventListener('scroll', updateBar, { passive: true });
+    updateBar();
+
+    // 字数与阅读时长
+    var body = document.querySelector('.post-body');
+    var meta = document.querySelector('.post-meta');
+    if (body && meta) {
+      var chars = (body.textContent || '').replace(/\s/g, '').length;
+      var minutes = Math.max(1, Math.round(chars / 400));
+      var info = document.createElement('span');
+      info.className = 'post-reading-info';
+      info.textContent = '· 约 ' + chars + ' 字 · 阅读 ' + minutes + ' 分钟';
+      meta.appendChild(info);
+    }
+  }
+
+  // 鼠标光晕（仅指针设备）
+  if (window.matchMedia && window.matchMedia('(pointer: fine)').matches) {
+    var glow = document.createElement('div');
+    glow.id = 'cursor-glow';
+    document.body.appendChild(glow);
+    var pending = false, mx = 0, my = 0;
+    document.addEventListener('mousemove', function (e) {
+      mx = e.clientX; my = e.clientY;
+      if (pending) return;
+      pending = true;
+      requestAnimationFrame(function () {
+        glow.style.transform = 'translate(' + mx + 'px,' + my + 'px)';
+        glow.style.opacity = '1';
+        pending = false;
+      });
+    }, { passive: true });
+    document.addEventListener('mouseleave', function () { glow.style.opacity = '0'; });
+  }
+
+  // 首页：终端问候语 + 标签云 + 站点统计
+  if (pageCfg.isHome) {
+    var inner = document.querySelector('.main-inner') || document.querySelector('.main');
+    if (inner) {
+      var term = document.createElement('div');
+      term.className = 'term-greeting';
+      term.innerHTML =
+        '<div><span class="term-prompt">&#10140;</span><span class="term-cmd">whoami</span></div>' +
+        '<div class="term-out">尚未回答 — 技术笔记与论文精读</div>' +
+        '<div><span class="term-prompt">&#10140;</span><span class="term-cmd">echo</span> <span class="term-typed"></span><span class="term-cursor"></span></div>';
+      inner.insertBefore(term, inner.firstChild);
+
+      var lines = ['把问题留住，而不是急着给答案。', 'Stay hungry, stay foolish.', '慢慢来，比较快。'];
+      var typed = term.querySelector('.term-typed');
+      var li = 0, ci = 0;
+      setInterval(function () {
+        var cur = lines[li];
+        if (ci < cur.length) { ci++; } else { ci = 0; li = (li + 1) % lines.length; cur = lines[li]; }
+        typed.textContent = cur.slice(0, ci);
+      }, 120);
+
+      var tags = ['D4RT', '4D 重建', 'CVPR', '推荐系统', '多模态', '数据回流', 'TimeMap', 'Markdown'];
+      var tagHtml = tags.map(function (t) {
+        return '<a href="/tags/' + encodeURIComponent(t) + '/">' + t + '</a>';
+      }).join('');
+      var postCount = document.querySelectorAll('.post-content').length;
+
+      var widgets = document.createElement('div');
+      widgets.className = 'home-widgets';
+      widgets.innerHTML =
+        '<div class="home-widget"><div class="widget-title">标签</div><div class="tag-cloud">' + tagHtml + '</div></div>' +
+        '<div class="home-widget"><div class="widget-title">站点</div><div class="stat-row">' +
+        '<div class="stat"><div class="stat-num">' + postCount + '</div><div class="stat-label">篇文章</div></div>' +
+        '<div class="stat"><div class="stat-num">4</div><div class="stat-label">个分类</div></div>' +
+        '<div class="stat"><div class="stat-num">' + tags.length + '</div><div class="stat-label">个标签</div></div>' +
+        '</div></div>';
+      inner.appendChild(widgets);
+    }
+  }
+})();
+</script>

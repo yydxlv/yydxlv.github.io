@@ -50,6 +50,9 @@ local_search:
 # 首页只显示标题链接（标题本身可点击），不显示"阅读全文"按钮
 read_more_btn: false
 
+# 点击图片放大（灯箱）
+mediumzoom: true
+
 # 数学公式：仅在 front-matter 标注 mathjax: true 的文章加载
 math:
   every_page: false
@@ -61,6 +64,7 @@ math:
 # 代码块增强
 codeblock:
   copy_button: true
+  language: true
   fold:
     enable: false
 
