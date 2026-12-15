@@ -355,3 +355,36 @@ body {
 .is-home .post-footer {
   display: none;
 }
+
+// ================= 图片与图注排版 =================
+
+// 图注：居中、小字号、编号做成胶囊标签
+.fig-caption {
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.75;
+  color: var(--text-color);
+  opacity: .8;
+  margin: 12px 0 32px;
+
+  .fig-no {
+    display: inline-block;
+    margin-right: 8px;
+    padding: 0 9px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.7;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    border-radius: 999px;
+    vertical-align: 1px;
+  }
+}
+
+// 正文独立图片：居中、圆角、投影（flex 容器内的并排图不受影响）
+.post-body p > img {
+  display: block;
+  margin: 24px auto;
+  border-radius: 10px;
+  box-shadow: 0 6px 22px rgba(0, 0, 0, .16);
+}
