@@ -63,6 +63,9 @@ math:
 
 # 代码块增强
 codeblock:
+  theme:
+    light: tokyo-night-light
+    dark: tokyo-night-dark
   copy_button: true
   language: true
   fold:

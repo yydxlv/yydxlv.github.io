@@ -231,22 +231,42 @@
         typed.textContent = cur.slice(0, ci);
       }, 120);
 
-      var tags = ['D4RT', '4D 重建', 'CVPR', '推荐系统', '多模态', '数据回流', 'TimeMap', 'Markdown'];
-      var tagHtml = tags.map(function (t) {
-        return '<a href="/tags/' + encodeURIComponent(t) + '/">' + t + '</a>';
-      }).join('');
-      var postCount = document.querySelectorAll('.post-content').length;
-
       var widgets = document.createElement('div');
       widgets.className = 'home-widgets';
-      widgets.innerHTML =
-        '<div class="home-widget"><div class="widget-title">标签</div><div class="tag-cloud">' + tagHtml + '</div></div>' +
-        '<div class="home-widget"><div class="widget-title">站点</div><div class="stat-row">' +
-        '<div class="stat"><div class="stat-num">' + postCount + '</div><div class="stat-label">篇文章</div></div>' +
-        '<div class="stat"><div class="stat-num">4</div><div class="stat-label">个分类</div></div>' +
-        '<div class="stat"><div class="stat-num">' + tags.length + '</div><div class="stat-label">个标签</div></div>' +
-        '</div></div>';
       inner.appendChild(widgets);
+
+      function renderWidgets(tags, catCount, postCount) {
+        var tagHtml = tags.map(function (t) {
+          return '<a href="/tags/' + encodeURIComponent(t) + '/">' + t + '</a>';
+        }).join('');
+        widgets.innerHTML =
+          '<div class="home-widget"><div class="widget-title">标签</div><div class="tag-cloud">' + tagHtml + '</div></div>' +
+          '<div class="home-widget"><div class="widget-title">站点</div><div class="stat-row">' +
+          '<div class="stat"><div class="stat-num">' + postCount + '</div><div class="stat-label">篇文章</div></div>' +
+          '<div class="stat"><div class="stat-num">' + catCount + '</div><div class="stat-label">个分类</div></div>' +
+          '<div class="stat"><div class="stat-num">' + tags.length + '</div><div class="stat-label">个标签</div></div>' +
+          '</div></div>';
+      }
+
+      // 标签、分类、文章数全部从搜索索引读取，新增文章后无需改代码
+      fetch('/search.xml')
+        .then(function (r) { return r.text(); })
+        .then(function (xml) {
+          var doc = new DOMParser().parseFromString(xml, 'text/xml');
+          var entries = doc.querySelectorAll('entry');
+          var tagSet = {}, catSet = {};
+          for (var i = 0; i < entries.length; i++) {
+            var ts = entries[i].querySelectorAll('tags tag');
+            for (var j = 0; j < ts.length; j++) tagSet[ts[j].textContent.trim()] = 1;
+            var cs = entries[i].querySelectorAll('categories category');
+            for (var k = 0; k < cs.length; k++) catSet[cs[k].textContent.trim()] = 1;
+          }
+          renderWidgets(Object.keys(tagSet).sort(), Object.keys(catSet).length, entries.length);
+        })
+        .catch(function () {
+          // 索引读取失败时退回到页面上的文章数
+          renderWidgets([], 0, document.querySelectorAll('.post-content').length);
+        });
     }
   }
 })();
