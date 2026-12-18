@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 340" style="font-family:-apple-system,'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC',sans-serif" role="img" aria-label="线上推理优化：六大关键技术">
+  <defs>
+    <linearGradient id="io-c1" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="rgba(45,212,238,.20)"/><stop offset="1" stop-color="rgba(14,21,36,.10)"/>
+    </linearGradient>
+    <linearGradient id="io-c2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="rgba(76,141,255,.20)"/><stop offset="1" stop-color="rgba(14,21,36,.10)"/>
+    </linearGradient>
+    <linearGradient id="io-c3" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="rgba(167,139,250,.20)"/><stop offset="1" stop-color="rgba(14,21,36,.10)"/>
+    </linearGradient>
+    <linearGradient id="io-c4" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="rgba(61,220,151,.20)"/><stop offset="1" stop-color="rgba(14,21,36,.10)"/>
+    </linearGradient>
+    <linearGradient id="io-c5" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="rgba(251,146,60,.20)"/><stop offset="1" stop-color="rgba(14,21,36,.10)"/>
+    </linearGradient>
+    <linearGradient id="io-c6" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="rgba(248,113,113,.20)"/><stop offset="1" stop-color="rgba(14,21,36,.10)"/>
+    </linearGradient>
+  </defs>
+
+  <!-- 1 共享前缀缓存 -->
+  <rect x="24" y="20" width="360" height="140" rx="16" fill="url(#io-c1)" stroke="rgba(45,212,238,.55)" stroke-width="1.6"/>
+  <rect x="24" y="20" width="360" height="5" rx="2.5" fill="#2dd4ee"/>
+  <circle cx="70" cy="90" r="20" fill="rgba(45,212,238,.18)" stroke="rgba(45,212,238,.6)" stroke-width="1.2"/>
+  <text x="70" y="96" text-anchor="middle" font-size="17" font-weight="700" fill="#2dd4ee">1</text>
+  <text x="104" y="74" font-size="18" font-weight="700" fill="#e4eaf5">共享前缀缓存</text>
+  <text x="104" y="102" font-size="12.5" fill="#97a5bd">长前缀只算一次，后续请求直接命中</text>
+  <text x="104" y="124" font-size="10.5" fill="#5d6f8d">enable-prefix-caching</text>
+
+  <!-- 2 分块预填充 -->
+  <rect x="400" y="20" width="360" height="140" rx="16" fill="url(#io-c2)" stroke="rgba(76,141,255,.55)" stroke-width="1.6"/>
+  <rect x="400" y="20" width="360" height="5" rx="2.5" fill="#4c8dff"/>
+  <circle cx="446" cy="90" r="20" fill="rgba(76,141,255,.18)" stroke="rgba(76,141,255,.6)" stroke-width="1.2"/>
+  <text x="446" y="96" text-anchor="middle" font-size="17" font-weight="700" fill="#4c8dff">2</text>
+  <text x="480" y="74" font-size="18" font-weight="700" fill="#e4eaf5">分块预填充</text>
+  <text x="480" y="102" font-size="12.5" fill="#97a5bd">prompt 分块进批，prefill 与 decode 并行</text>
+  <text x="480" y="124" font-size="10.5" fill="#5d6f8d">enable-chunked-prefill</text>
+
+  <!-- 3 Token 压缩 -->
+  <rect x="776" y="20" width="360" height="140" rx="16" fill="url(#io-c3)" stroke="rgba(167,139,250,.55)" stroke-width="1.6"/>
+  <rect x="776" y="20" width="360" height="5" rx="2.5" fill="#a78bfa"/>
+  <circle cx="822" cy="90" r="20" fill="rgba(167,139,250,.18)" stroke="rgba(167,139,250,.6)" stroke-width="1.2"/>
+  <text x="822" y="96" text-anchor="middle" font-size="17" font-weight="700" fill="#a78bfa">3</text>
+  <text x="856" y="66" font-size="18" font-weight="700" fill="#e4eaf5">Token 压缩</text>
+  <text x="856" y="90" font-size="12.5" fill="#97a5bd">像素限幅 · 单 prompt 1 图 · 上下文 8192</text>
+  <text x="856" y="109" font-size="12.5" fill="#97a5bd">每图视觉 token 上限 2048</text>
+  <text x="856" y="129" font-size="10.5" fill="#5d6f8d">mm-processor-kwargs · limit-mm-per-prompt</text>
+
+  <!-- 4 量化压缩 -->
+  <rect x="24" y="176" width="360" height="140" rx="16" fill="url(#io-c4)" stroke="rgba(61,220,151,.55)" stroke-width="1.6"/>
+  <rect x="24" y="176" width="360" height="5" rx="2.5" fill="#3ddc97"/>
+  <circle cx="70" cy="246" r="20" fill="rgba(61,220,151,.18)" stroke="rgba(61,220,151,.6)" stroke-width="1.2"/>
+  <text x="70" y="252" text-anchor="middle" font-size="17" font-weight="700" fill="#3ddc97">4</text>
+  <text x="104" y="230" font-size="18" font-weight="700" fill="#e4eaf5">量化压缩</text>
+  <text x="104" y="258" font-size="12.5" fill="#97a5bd">FP8 量化权重 + fp8 KV cache，显存减半</text>
+  <text x="104" y="280" font-size="10.5" fill="#5d6f8d">kv-cache-dtype fp8 · dtype bfloat16</text>
+
+  <!-- 5 投机采样 -->
+  <rect x="400" y="176" width="360" height="140" rx="16" fill="url(#io-c5)" stroke="rgba(251,146,60,.55)" stroke-width="1.6"/>
+  <rect x="400" y="176" width="360" height="5" rx="2.5" fill="#fb923c"/>
+  <circle cx="446" cy="246" r="20" fill="rgba(251,146,60,.18)" stroke="rgba(251,146,60,.6)" stroke-width="1.2"/>
+  <text x="446" y="252" text-anchor="middle" font-size="17" font-weight="700" fill="#fb923c">5</text>
+  <text x="480" y="230" font-size="18" font-weight="700" fill="#e4eaf5">投机采样</text>
+  <text x="480" y="258" font-size="12.5" fill="#97a5bd">小模型先猜、大模型一次验证，命中跳过逐字解码</text>
+  <text x="480" y="280" font-size="10.5" fill="#5d6f8d">speculative-config（DFlash / MTP）</text>
+
+  <!-- 6 自适应思维链 -->
+  <rect x="776" y="176" width="360" height="140" rx="16" fill="url(#io-c6)" stroke="rgba(248,113,113,.55)" stroke-width="1.6"/>
+  <rect x="776" y="176" width="360" height="5" rx="2.5" fill="#f87171"/>
+  <circle cx="822" cy="246" r="20" fill="rgba(248,113,113,.18)" stroke="rgba(248,113,113,.6)" stroke-width="1.2"/>
+  <text x="822" y="252" text-anchor="middle" font-size="17" font-weight="700" fill="#f87171">6</text>
+  <text x="856" y="230" font-size="18" font-weight="700" fill="#e4eaf5">自适应思维链</text>
+  <text x="856" y="258" font-size="12.5" fill="#97a5bd">判定类关思考链，改写类保留推理</text>
+  <text x="856" y="280" font-size="10.5" fill="#5d6f8d">enable_thinking（按任务自适应）</text>
+</svg>

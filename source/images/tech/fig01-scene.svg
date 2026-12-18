@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" style="font-family:-apple-system,'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC',sans-serif" viewBox="0 0 1000 400" role="img" aria-label="定帧Query推荐交互场景">
+  <defs>
+    <linearGradient id="s1-q" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#2dd4ee"/><stop offset="1" stop-color="#4c8dff"/>
+    </linearGradient>
+    <linearGradient id="s1-scr" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#16213a"/><stop offset="1" stop-color="#0e1524"/>
+    </linearGradient>
+    <filter id="s1-glow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="4" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <!-- 手机 1：题目页 -->
+  <rect x="55" y="20" width="270" height="360" rx="26" fill="none" stroke="#27395c" stroke-width="2.5"/>
+  <rect x="63" y="34" width="254" height="330" rx="16" fill="url(#s1-scr)"/>
+  <text x="190" y="74" text-anchor="middle" font-size="15" font-weight="700" fill="#e4eaf5">数学试卷（拍照问）</text>
+  <text x="190" y="106" text-anchor="middle" font-size="13" fill="#97a5bd">已知 f(x)=ax²+bx+c…</text>
+  <text x="190" y="130" text-anchor="middle" font-size="13" fill="#97a5bd">求 f(2) 的值</text>
+  <rect x="77" y="250" width="118" height="30" rx="15" fill="url(#s1-q)" filter="url(#s1-glow)"/>
+  <text x="93" y="270" font-size="12.5" font-weight="700" fill="#07101c">这道题选什么？</text>
+  <rect x="77" y="284" width="106" height="30" rx="15" fill="rgba(45,212,238,.30)" stroke="rgba(45,212,238,.55)" stroke-width="1"/>
+  <text x="93" y="304" font-size="12.5" fill="#cdeefa">这道题怎么解</text>
+  <rect x="77" y="318" width="106" height="30" rx="15" fill="rgba(45,212,238,.18)" stroke="rgba(45,212,238,.4)" stroke-width="1"/>
+  <text x="93" y="338" font-size="12.5" fill="#9fdcf0">为什么选这个</text>
+
+  <!-- 手机 2：聊天页 -->
+  <rect x="365" y="20" width="270" height="360" rx="26" fill="none" stroke="#27395c" stroke-width="2.5"/>
+  <rect x="373" y="34" width="254" height="330" rx="16" fill="url(#s1-scr)"/>
+  <text x="500" y="74" text-anchor="middle" font-size="15" font-weight="700" fill="#e4eaf5">聊天界面（识屏）</text>
+  <text x="500" y="106" text-anchor="middle" font-size="13" fill="#97a5bd">"周六团建你去不去？"</text>
+  <text x="500" y="130" text-anchor="middle" font-size="13" fill="#97a5bd">（对方消息待回复）</text>
+  <rect x="387" y="250" width="118" height="30" rx="15" fill="url(#s1-q)" filter="url(#s1-glow)"/>
+  <text x="403" y="270" font-size="12.5" font-weight="700" fill="#07101c">怎么回复情商高</text>
+  <rect x="387" y="284" width="118" height="30" rx="15" fill="rgba(45,212,238,.30)" stroke="rgba(45,212,238,.55)" stroke-width="1"/>
+  <text x="403" y="304" font-size="12.5" fill="#cdeefa">对方是什么意思</text>
+  <rect x="387" y="318" width="118" height="30" rx="15" fill="rgba(45,212,238,.18)" stroke="rgba(45,212,238,.4)" stroke-width="1"/>
+  <text x="403" y="338" font-size="12.5" fill="#9fdcf0">怎么拒绝不尴尬</text>
+
+  <!-- 手机 3：商品页 -->
+  <rect x="675" y="20" width="270" height="360" rx="26" fill="none" stroke="#27395c" stroke-width="2.5"/>
+  <rect x="683" y="34" width="254" height="330" rx="16" fill="url(#s1-scr)"/>
+  <text x="810" y="74" text-anchor="middle" font-size="15" font-weight="700" fill="#e4eaf5">商品详情页（识屏）</text>
+  <text x="810" y="106" text-anchor="middle" font-size="13" fill="#97a5bd">无线蓝牙耳机</text>
+  <text x="810" y="130" text-anchor="middle" font-size="13" fill="#97a5bd">￥299 限时直降</text>
+  <rect x="697" y="250" width="130" height="30" rx="15" fill="url(#s1-q)" filter="url(#s1-glow)"/>
+  <text x="713" y="270" font-size="12.5" font-weight="700" fill="#07101c">同款比价哪家便宜</text>
+  <rect x="697" y="284" width="118" height="30" rx="15" fill="rgba(45,212,238,.30)" stroke="rgba(45,212,238,.55)" stroke-width="1"/>
+  <text x="713" y="304" font-size="12.5" fill="#cdeefa">这耳机降噪好吗</text>
+  <rect x="697" y="318" width="118" height="30" rx="15" fill="rgba(45,212,238,.18)" stroke="rgba(45,212,238,.4)" stroke-width="1"/>
+  <text x="713" y="338" font-size="12.5" fill="#9fdcf0">这耳机续航多久</text>
+</svg>

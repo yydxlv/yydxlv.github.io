@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 430" style="font-family:-apple-system,'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC',sans-serif" role="img" aria-label="评测与校准体系">
+  <defs>
+    <linearGradient id="ye-bar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#2dd4ee"/><stop offset="1" stop-color="#4c8dff"/>
+    </linearGradient>
+    <linearGradient id="ye-cal" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3ddc97"/><stop offset="1" stop-color="rgba(61,220,151,.25)"/>
+    </linearGradient>
+    <marker id="ye-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#5d6f8d"/>
+    </marker>
+  </defs>
+
+  <!-- 左：V8 五维评分 -->
+  <text x="36" y="46" font-size="16" font-weight="700" fill="#e4eaf5">V8 五维 Judge（0–4 分）</text>
+  <text x="36" y="68" font-size="12" fill="#97a5bd">每条 query 独立评分 · 强制给证据 · 硬约束一票否决</text>
+
+  <g font-size="13" fill="#e4eaf5">
+    <text x="36" y="112">视觉相关性</text>
+    <rect x="150" y="98" width="330" height="16" rx="8" fill="rgba(148,165,189,.12)"/>
+    <rect x="150" y="98" width="270" height="16" rx="8" fill="url(#ye-bar)"/>
+
+    <text x="36" y="146">意图吸引力</text>
+    <rect x="150" y="132" width="330" height="16" rx="8" fill="rgba(148,165,189,.12)"/>
+    <rect x="150" y="132" width="292" height="16" rx="8" fill="url(#ye-bar)"/>
+
+    <text x="36" y="180">可回答性</text>
+    <rect x="150" y="166" width="330" height="16" rx="8" fill="rgba(148,165,189,.12)"/>
+    <rect x="150" y="166" width="250" height="16" rx="8" fill="url(#ye-bar)"/>
+
+    <text x="36" y="214">query 形态</text>
+    <rect x="150" y="200" width="330" height="16" rx="8" fill="rgba(148,165,189,.12)"/>
+    <rect x="150" y="200" width="228" height="16" rx="8" fill="url(#ye-bar)"/>
+
+    <text x="36" y="248">唯一推荐价值</text>
+    <rect x="150" y="234" width="330" height="16" rx="8" fill="rgba(148,165,189,.12)"/>
+    <rect x="150" y="234" width="305" height="16" rx="8" fill="url(#ye-bar)"/>
+  </g>
+  <rect x="36" y="272" width="444" height="36" rx="18" fill="rgba(45,212,238,.10)" stroke="rgba(45,212,238,.45)" stroke-width="1.2"/>
+  <text x="258" y="295" text-anchor="middle" font-size="12.5" fill="#aef0fc">urv ≥ 3 → ACCEPT（展示位）；≤ 2 → REJECT</text>
+
+  <!-- 右：点击校准 -->
+  <rect x="560" y="28" width="1" height="290" fill="rgba(148,165,189,.15)"/>
+  <text x="610" y="46" font-size="16" font-weight="700" fill="#e4eaf5">点击校准：urv 分档 → 实际点击率</text>
+  <text x="610" y="68" font-size="12" fill="#97a5bd">每周一 09:00 自动体检（真实曝光/点击，正负均衡）</text>
+
+  <!-- 小柱状图：u2 0% / u3 38% / u4 92% -->
+  <g>
+    <rect x="640" y="248" width="56" height="12" rx="5" fill="rgba(148,165,189,.25)"/>
+    <text x="668" y="280" text-anchor="middle" font-size="12" fill="#97a5bd">urv 2</text>
+    <text x="668" y="241" text-anchor="middle" font-size="12" fill="#97a5bd">0%</text>
+
+    <rect x="752" y="170" width="56" height="90" rx="6" fill="url(#ye-cal)"/>
+    <text x="780" y="280" text-anchor="middle" font-size="12" fill="#e4eaf5">urv 3</text>
+    <text x="780" y="162" text-anchor="middle" font-size="13" font-weight="700" fill="#3ddc97">38%</text>
+
+    <rect x="864" y="86" width="56" height="174" rx="6" fill="url(#ye-cal)"/>
+    <text x="892" y="280" text-anchor="middle" font-size="12" fill="#e4eaf5">urv 4</text>
+    <text x="892" y="78" text-anchor="middle" font-size="13" font-weight="700" fill="#3ddc97">92%</text>
+  </g>
+  <path d="M 640 262 L 1040 262" stroke="rgba(148,165,189,.25)" stroke-width="1"/>
+
+  <rect x="610" y="294" width="470" height="36" rx="18" fill="rgba(61,220,151,.08)" stroke="rgba(61,220,151,.4)" stroke-width="1.2"/>
+  <text x="845" y="317" text-anchor="middle" font-size="12.5" fill="#b8f4d9">AUC 0.66 · 均值 AUC 0.72 · 分桶单调无倒挂 · 退化即告警</text>
+
+  <!-- 底部：judge 池 -->
+  <rect x="36" y="356" width="1048" height="52" rx="14" fill="rgba(13,21,38,.85)" stroke="rgba(167,139,250,.35)" stroke-width="1.2"/>
+  <text x="560" y="387" text-anchor="middle" font-size="12.5" fill="#d6ccff">16 路 judge 池（每节点 4 本地 + 8 外部常驻）· 前缀缓存 · 千条评测 14 分钟 · 与线上评测同一把尺</text>
+</svg>

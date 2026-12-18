@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 430" style="font-family:-apple-system,'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC',sans-serif" role="img" aria-label="自进化闭环五动作">
+  <defs>
+    <linearGradient id="yl-a" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="rgba(76,141,255,.24)"/><stop offset="1" stop-color="rgba(14,21,36,.1)"/>
+    </linearGradient>
+    <linearGradient id="yl-b" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="rgba(45,212,238,.24)"/><stop offset="1" stop-color="rgba(14,21,36,.1)"/>
+    </linearGradient>
+    <linearGradient id="yl-c" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="rgba(167,139,250,.24)"/><stop offset="1" stop-color="rgba(14,21,36,.1)"/>
+    </linearGradient>
+    <linearGradient id="yl-d" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="rgba(251,146,60,.24)"/><stop offset="1" stop-color="rgba(14,21,36,.1)"/>
+    </linearGradient>
+    <linearGradient id="yl-e" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="rgba(61,220,151,.24)"/><stop offset="1" stop-color="rgba(14,21,36,.1)"/>
+    </linearGradient>
+    <marker id="yl-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#5d6f8d"/>
+    </marker>
+  </defs>
+
+  <!-- 五个动作 -->
+  <g>
+    <rect x="22" y="56" width="196" height="108" rx="14" fill="url(#yl-a)" stroke="rgba(76,141,255,.5)" stroke-width="1.4"/>
+    <text x="40" y="92" font-size="13" fill="#4c8dff" font-weight="700">① propose 提案</text>
+    <text x="40" y="116" font-size="12.5" fill="#e4eaf5">带证据重写全文</text>
+    <text x="40" y="138" font-size="11.5" fill="#97a5bd">只改可编辑面</text>
+  </g>
+  <path d="M 222 110 L 240 110" stroke="#5d6f8d" stroke-width="2.2" marker-end="url(#yl-ar)"/>
+  <g>
+    <rect x="242" y="56" width="196" height="108" rx="14" fill="url(#yl-b)" stroke="rgba(45,212,238,.5)" stroke-width="1.4"/>
+    <text x="260" y="92" font-size="13" fill="#2dd4ee" font-weight="700">② probe 评测</text>
+    <text x="260" y="116" font-size="12.5" fill="#e4eaf5">同一把尺子打分</text>
+    <text x="260" y="138" font-size="11.5" fill="#97a5bd">合成 probe + 点击 AUC</text>
+  </g>
+  <path d="M 442 110 L 460 110" stroke="#5d6f8d" stroke-width="2.2" marker-end="url(#yl-ar)"/>
+  <g>
+    <rect x="462" y="56" width="196" height="108" rx="14" fill="url(#yl-c)" stroke="rgba(167,139,250,.5)" stroke-width="1.4"/>
+    <text x="480" y="92" font-size="13" fill="#a78bfa" font-weight="700">③ compose 合并</text>
+    <text x="480" y="116" font-size="12.5" fill="#e4eaf5">同组件冲突</text>
+    <text x="480" y="138" font-size="11.5" fill="#97a5bd">交裁判带指标合并</text>
+  </g>
+  <path d="M 662 110 L 680 110" stroke="#5d6f8d" stroke-width="2.2" marker-end="url(#yl-ar)"/>
+  <g>
+    <rect x="682" y="56" width="196" height="108" rx="14" fill="url(#yl-d)" stroke="rgba(251,146,60,.5)" stroke-width="1.4"/>
+    <text x="700" y="92" font-size="13" fill="#fb923c" font-weight="700">④ 盲选</text>
+    <text x="700" y="116" font-size="12.5" fill="#e4eaf5">匿名 A/B/C 只看输出</text>
+    <text x="700" y="138" font-size="11.5" fill="#97a5bd">产出 why / 经验 / edits</text>
+  </g>
+  <path d="M 882 110 L 900 110" stroke="#5d6f8d" stroke-width="2.2" marker-end="url(#yl-ar)"/>
+  <g>
+    <rect x="902" y="56" width="196" height="108" rx="14" fill="url(#yl-e)" stroke="rgba(61,220,151,.5)" stroke-width="1.4"/>
+    <text x="920" y="92" font-size="13" fill="#3ddc97" font-weight="700">⑤ 递归</text>
+    <text x="920" y="116" font-size="12.5" fill="#e4eaf5">证据树 + 经验库</text>
+    <text x="920" y="138" font-size="11.5" fill="#97a5bd">预算账本逐笔记账</text>
+  </g>
+
+  <!-- 下一轮回环 -->
+  <path d="M 1000 164 C 1000 232 950 252 860 252 L 260 252 C 170 252 120 232 120 164" fill="none" stroke="rgba(61,220,151,.55)" stroke-width="2" stroke-dasharray="6 6" marker-end="url(#yl-ar)"/>
+  <text x="560" y="284" text-anchor="middle" font-size="12" fill="#3ddc97">下一轮：新 Prompt 冻结 → 进入下一轮数据生产与训练</text>
+
+  <!-- 三条护栏 -->
+  <g>
+    <rect x="70" y="318" width="300" height="40" rx="20" fill="rgba(13,21,38,.85)" stroke="rgba(45,212,238,.4)" stroke-width="1.2"/>
+    <text x="220" y="343" text-anchor="middle" font-size="12.5" fill="#aef0fc">换尺必重测 incumbent（同尺可比）</text>
+  </g>
+  <g>
+    <rect x="400" y="318" width="320" height="40" rx="20" fill="rgba(13,21,38,.85)" stroke="rgba(167,139,250,.4)" stroke-width="1.2"/>
+    <text x="560" y="343" text-anchor="middle" font-size="12.5" fill="#d6ccff">采纳由分数决定 · 盲选只作第二意见</text>
+  </g>
+  <g>
+    <rect x="750" y="318" width="300" height="40" rx="20" fill="rgba(13,21,38,.85)" stroke="rgba(61,220,151,.4)" stroke-width="1.2"/>
+    <text x="900" y="343" text-anchor="middle" font-size="12.5" fill="#b8f4d9">提案必带失败样本 + 区分度证据</text>
+  </g>
+</svg>

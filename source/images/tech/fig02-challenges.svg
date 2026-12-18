@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 642" style="font-family:-apple-system,'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC',sans-serif" role="img" aria-label="四大难点与破解思路">
+  <defs>
+    <linearGradient id="ch-c1" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="rgba(248,113,113,.22)"/><stop offset="1" stop-color="rgba(248,113,113,.05)"/>
+    </linearGradient>
+    <linearGradient id="ch-c2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="rgba(251,146,60,.22)"/><stop offset="1" stop-color="rgba(251,146,60,.05)"/>
+    </linearGradient>
+    <linearGradient id="ch-c3" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="rgba(167,139,250,.22)"/><stop offset="1" stop-color="rgba(167,139,250,.05)"/>
+    </linearGradient>
+    <linearGradient id="ch-c4" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="rgba(45,212,238,.22)"/><stop offset="1" stop-color="rgba(45,212,238,.05)"/>
+    </linearGradient>
+    <linearGradient id="ch-sol" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#3ddc97"/><stop offset="1" stop-color="#2dd4ee"/>
+    </linearGradient>
+  </defs>
+
+  <!-- 难点 ① 标注数据缺乏 -->
+  <rect x="24" y="20" width="548" height="286" rx="16" fill="url(#ch-c1)" stroke="rgba(248,113,113,.5)" stroke-width="1.5"/>
+  <rect x="24" y="20" width="548" height="4" rx="2" fill="#f87171"/>
+  <text x="44" y="56" font-size="16" font-weight="700" fill="#f87171">难点 ① 标注数据缺乏</text>
+  <text x="556" y="56" text-anchor="end" font-size="10.5" fill="#97a5bd">冷启动困境</text>
+  <g font-size="12.5" fill="#e4eaf5">
+    <text x="44" y="88">"用户看到这张图会问什么"不存在现成标注</text>
+    <text x="44" y="112" fill="#97a5bd">真实问题只能在冷启动后，从线上点击日志回流</text>
+    <text x="44" y="136" fill="#97a5bd">而新模型上线前恰恰最需要这类样本</text>
+  </g>
+  <text x="44" y="162" font-size="11" fill="#f87171" font-style="italic">先有鸡还是先有蛋</text>
+  <rect x="44" y="230" width="508" height="46" rx="12" fill="url(#ch-sol)"/>
+  <text x="298" y="250" text-anchor="middle" font-size="12" font-weight="700" fill="#07101c">破解：合成标注引擎冷启动（100 万+ / 24h）</text>
+  <text x="298" y="267" text-anchor="middle" font-size="10.5" fill="#0b2b1c">+ 点击回流闭环，持续补充真实用户问题</text>
+
+  <!-- 难点 ② 数据形态极脏 -->
+  <rect x="588" y="20" width="548" height="286" rx="16" fill="url(#ch-c2)" stroke="rgba(251,146,60,.5)" stroke-width="1.5"/>
+  <rect x="588" y="20" width="548" height="4" rx="2" fill="#fb923c"/>
+  <text x="608" y="56" font-size="16" font-weight="700" fill="#fb923c">难点 ② 数据形态极脏</text>
+  <text x="1120" y="56" text-anchor="end" font-size="10.5" fill="#97a5bd">工程硬仗</text>
+  <g font-size="12.5" fill="#e4eaf5">
+    <text x="608" y="88">曝光点击日志单日约 2TB、2000 万条</text>
+    <text x="608" y="112" fill="#97a5bd">端侧埋点多模数据回流链路长，来源多</text>
+    <text x="608" y="136" fill="#97a5bd">需要考虑存储和算力受限的现实</text>
+  </g>
+  <text x="608" y="162" font-size="11" fill="#fb923c" font-style="italic">存储与算力受限的现实</text>
+  <rect x="608" y="230" width="508" height="46" rx="12" fill="url(#ch-sol)"/>
+  <text x="862" y="250" text-anchor="middle" font-size="12" font-weight="700" fill="#07101c">破解：向量化提取 + 缓存 + 并行（140 倍）</text>
+  <text x="862" y="267" text-anchor="middle" font-size="10.5" fill="#0b2b1c">+ 五阶段质检流水线（吞吐 3~10 倍）· 离线重、在线轻</text>
+
+  <!-- 难点 ③ "好query"没标准答案 -->
+  <rect x="24" y="332" width="548" height="286" rx="16" fill="url(#ch-c3)" stroke="rgba(167,139,250,.5)" stroke-width="1.5"/>
+  <rect x="24" y="332" width="548" height="4" rx="2" fill="#a78bfa"/>
+  <text x="44" y="368" font-size="16" font-weight="700" fill="#a78bfa">难点 ③ "好query"没标准答案</text>
+  <text x="556" y="368" text-anchor="end" font-size="10.5" fill="#97a5bd">评分失真</text>
+  <g font-size="12.5" fill="#e4eaf5">
+    <text x="44" y="400">人工设计的评分标准，在真实用户行为面前会出现失真</text>
+    <text x="44" y="424" fill="#97a5bd">随着模型能力增强，可能会出现 Reward Hacking</text>
+    <text x="44" y="448" fill="#97a5bd">评测标准也要协同进化，才能实现线上效果提升</text>
+  </g>
+  <text x="44" y="474" font-size="11" fill="#a78bfa" font-style="italic">对项目走向影响最大</text>
+  <rect x="44" y="542" width="508" height="46" rx="12" fill="url(#ch-sol)"/>
+  <text x="298" y="562" text-anchor="middle" font-size="12" font-weight="700" fill="#07101c">破解：真实点击当裁判——以点击校准评分（EXP-001/002）</text>
+  <text x="298" y="579" text-anchor="middle" font-size="10.5" fill="#0b2b1c">V8 五维 Judge · 16 路 judge 池 · 每周 AUC 尺子周检</text>
+
+  <!-- 难点 ④ 迭代速度等不起 -->
+  <rect x="588" y="332" width="548" height="286" rx="16" fill="url(#ch-c4)" stroke="rgba(45,212,238,.5)" stroke-width="1.5"/>
+  <rect x="588" y="332" width="548" height="4" rx="2" fill="#2dd4ee"/>
+  <text x="608" y="368" font-size="16" font-weight="700" fill="#2dd4ee">难点 ④ 迭代速度等不起</text>
+  <text x="1120" y="368" text-anchor="end" font-size="10.5" fill="#97a5bd">交付节奏</text>
+  <g font-size="12.5" fill="#e4eaf5">
+    <text x="608" y="400">单轮七个环节：提取→质检→合成→构建→训练→评测→归因</text>
+    <text x="608" y="424" fill="#97a5bd">人工方式单轮以周计</text>
+    <text x="608" y="448" fill="#97a5bd">业务交付要快速迭代，上线验证闭环</text>
+  </g>
+  <text x="608" y="474" font-size="11" fill="#2dd4ee" font-style="italic">速度本身就是竞争力</text>
+  <rect x="608" y="542" width="508" height="46" rx="12" fill="url(#ch-sol)"/>
+  <text x="862" y="562" text-anchor="middle" font-size="12" font-weight="700" fill="#07101c">破解：AgenticRecSys 自进化闭环（propose→probe→盲选→冻结）</text>
+  <text x="862" y="579" text-anchor="middle" font-size="10.5" fill="#0b2b1c">无人值守流水线 · 训练时长 −1/3 · 千条评测 14 分钟</text>
+</svg>

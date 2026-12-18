@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" style="font-family:-apple-system,'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC',sans-serif" viewBox="0 0 920 470" role="img" aria-label="训练与评测流水线时序">
+  <defs>
+    <linearGradient id="tr-sft" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="rgba(76,141,255,.4)"/><stop offset="1" stop-color="rgba(76,141,255,.15)"/>
+    </linearGradient>
+    <linearGradient id="tr-rl" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="rgba(45,212,238,.4)"/><stop offset="1" stop-color="rgba(45,212,238,.15)"/>
+    </linearGradient>
+    <linearGradient id="tr-ev" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="rgba(61,220,151,.35)"/><stop offset="1" stop-color="rgba(61,220,151,.12)"/>
+    </linearGradient>
+    <linearGradient id="tr-judge" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="rgba(167,139,250,.4)"/><stop offset="1" stop-color="rgba(167,139,250,.15)"/>
+    </linearGradient>
+    <filter id="tr-glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="3.5" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <marker id="tr-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#5d6f8d"/>
+    </marker>
+  </defs>
+
+  <!-- 节点行标签 -->
+  <g font-size="12" font-weight="600">
+    <text x="24" y="66" fill="#7dd7ee">GPU 4-7</text>
+    <text x="24" y="196" fill="#d6ccff">GPU 0-3</text>
+    <text x="24" y="330" fill="#97a5bd">产物</text>
+  </g>
+  <line x1="100" y1="40" x2="100" y2="360" stroke="#27395c" stroke-width="1"/>
+
+  <!-- 时间轴 -->
+  <line x1="100" y1="392" x2="896" y2="392" stroke="#27395c" stroke-width="1.5" marker-end="url(#tr-ar)"/>
+  <g font-size="10.5" fill="#5d6f8d" text-anchor="middle">
+    <text x="220" y="410">阶段 1</text><text x="470" y="410">阶段 2</text><text x="700" y="410">阶段 3</text><text x="830" y="410">阶段 4</text>
+  </g>
+
+  <!-- 阶段1：SFT + judge 冷启动 -->
+  <rect x="110" y="40" width="220" height="52" rx="9" fill="url(#tr-sft)" stroke="rgba(76,141,255,.5)"/>
+  <text x="220" y="62" text-anchor="middle" font-size="12.5" font-weight="700" fill="#e4eaf5">监督微调（两节点 16 rank）</text>
+  <text x="220" y="80" text-anchor="middle" font-size="10.5" fill="#97a5bd">自动定位最优检查点</text>
+
+  <rect x="110" y="170" width="220" height="52" rx="9" fill="url(#tr-judge)" stroke="rgba(167,139,250,.5)"/>
+  <text x="220" y="192" text-anchor="middle" font-size="12.5" font-weight="700" fill="#e4eaf5">裁判服务冷启动 ×4</text>
+  <text x="220" y="210" text-anchor="middle" font-size="10.5" fill="#97a5bd">进程存活即等（不设固定超时）</text>
+
+  <!-- 阶段2：基线评测 -->
+  <rect x="360" y="170" width="220" height="52" rx="9" fill="url(#tr-ev)" stroke="rgba(61,220,151,.5)"/>
+  <text x="470" y="192" text-anchor="middle" font-size="12.5" font-weight="700" fill="#e4eaf5">基线评测（两节点对称分工）</text>
+  <text x="470" y="210" text-anchor="middle" font-size="10.5" fill="#97a5bd">节点 0 评新模型 · 节点 1 评线上基线</text>
+
+  <!-- 阶段3：RL -->
+  <rect x="610" y="40" width="130" height="52" rx="9" fill="url(#tr-rl)" stroke="rgba(45,212,238,.5)"/>
+  <text x="675" y="62" text-anchor="middle" font-size="12.5" font-weight="700" fill="#e4eaf5">强化学习</text>
+  <text x="675" y="80" text-anchor="middle" font-size="10.5" fill="#97a5bd">评分作奖励信号</text>
+
+  <!-- 阶段3：分片评测 -->
+  <rect x="610" y="170" width="130" height="52" rx="9" fill="url(#tr-ev)" stroke="rgba(61,220,151,.5)"/>
+  <text x="675" y="192" text-anchor="middle" font-size="12" font-weight="700" fill="#e4eaf5">分片评测</text>
+  <text x="675" y="210" text-anchor="middle" font-size="10.5" fill="#97a5bd">两节点并行分片</text>
+
+  <!-- 阶段4：合并 diff -->
+  <rect x="770" y="170" width="110" height="52" rx="9" fill="url(#tr-ev)" stroke="rgba(61,220,151,.5)" filter="url(#tr-glow)"/>
+  <text x="825" y="192" text-anchor="middle" font-size="12" font-weight="700" fill="#e4eaf5">合并 + diff</text>
+  <text x="825" y="210" text-anchor="middle" font-size="10.5" fill="#97a5bd">自动报告</text>
+
+  <!-- 连接箭头 -->
+  <path d="M 330 66 H 610" stroke="#5d6f8d" stroke-width="1.6" marker-end="url(#tr-ar)"/>
+  <path d="M 330 196 H 360" stroke="#5d6f8d" stroke-width="1.6" marker-end="url(#tr-ar)"/>
+  <path d="M 580 196 H 610" stroke="#5d6f8d" stroke-width="1.6" marker-end="url(#tr-ar)"/>
+  <path d="M 740 196 H 770" stroke="#5d6f8d" stroke-width="1.6" marker-end="url(#tr-ar)"/>
+  <!-- RL 用 judge -->
+  <path d="M 675 170 V 92" stroke="rgba(167,139,250,.5)" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#tr-ar)"/>
+  <text x="688" y="130" font-size="10.5" fill="#d6ccff">实时调裁判打分</text>
+
+  <!-- 产物行 -->
+  <g font-size="11" fill="#97a5bd">
+    <rect x="110" y="304" width="220" height="40" rx="8" fill="rgba(14,21,36,.7)" stroke="#1c2940"/>
+    <text x="220" y="322" text-anchor="middle" fill="#e4eaf5">微调检查点（最优损失定位）</text>
+    <text x="220" y="337" text-anchor="middle" font-size="10" fill="#5d6f8d">基线评测明细</text>
+    <rect x="610" y="304" width="270" height="40" rx="8" fill="rgba(14,21,36,.7)" stroke="#1c2940"/>
+    <text x="745" y="322" text-anchor="middle" fill="#e4eaf5">强化学习检查点 + 评测明细</text>
+    <text x="745" y="337" text-anchor="middle" font-size="10" fill="#5d6f8d">diff 报告：决策翻转 / 五维分数对比</text>
+  </g>
+  <path d="M 220 222 V 304" stroke="#27395c" stroke-width="1.2" stroke-dasharray="3 3"/>
+  <path d="M 825 222 V 304" stroke="#27395c" stroke-width="1.2" stroke-dasharray="3 3"/>
+
+  <!-- 底部要点 -->
+  <rect x="24" y="424" width="872" height="34" rx="8" fill="rgba(45,212,238,.07)" stroke="rgba(45,212,238,.3)"/>
+  <text x="460" y="446" text-anchor="middle" font-size="12" fill="#7dd7ee" font-weight="600">训练结束自动接评测，全程无人值守 · 训练总时长 -1/3 · 失败可断点续跑</text>
+</svg>
