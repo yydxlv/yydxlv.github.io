@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" style="font-family:-apple-system,'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC',sans-serif" viewBox="0 0 920 640" role="img" aria-label="Agentic Recommendation 的 RSI：三级自进化飞轮">
+  <defs>
+    <linearGradient id="rsi-l1" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#4c8dff"/><stop offset="1" stop-color="#2dd4ee"/>
+    </linearGradient>
+    <linearGradient id="rsi-l2" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#2dd4ee"/><stop offset="1" stop-color="#3ddc97"/>
+    </linearGradient>
+    <linearGradient id="rsi-l3" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#3ddc97"/><stop offset="1" stop-color="#a78bfa"/>
+    </linearGradient>
+    <linearGradient id="rsi-core" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#2dd4ee"/><stop offset=".5" stop-color="#4c8dff"/><stop offset="1" stop-color="#3ddc97"/>
+    </linearGradient>
+    <filter id="rsi-glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="4" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <marker id="rsi-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#7dd7ee"/>
+    </marker>
+    <marker id="rsi-arG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#3ddc97"/>
+    </marker>
+    <marker id="rsi-arP" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#a78bfa"/>
+    </marker>
+  </defs>
+
+  <!-- ═══ 顶部：RSI 概念定义 ═══ -->
+  <rect x="24" y="20" width="872" height="64" rx="12" fill="rgba(45,212,238,.07)" stroke="rgba(45,212,238,.3)"/>
+  <text x="44" y="46" font-size="13" font-weight="700" fill="#7dd7ee">RSI（Recursive Self-Improvement · 递归自我改进）</text>
+  <text x="44" y="70" font-size="12" fill="#97a5bd">系统产出的改进能力反哺改进过程本身——每一轮迭代让下一轮迭代更快更好。智能体推荐（Agentic Rec）天然具备 RSI 结构：推荐系统的每个环节都能被智能体改进，改进产物又成为智能体的养料。</text>
+
+  <!-- ═══ 三级飞轮 ═══ -->
+  <!-- Level 1：模型进化（已实现） -->
+  <rect x="24" y="108" width="872" height="150" rx="14" fill="rgba(76,141,255,.08)" stroke="rgba(76,141,255,.45)" stroke-width="1.5"/>
+  <rect x="24" y="108" width="200" height="34" rx="8" fill="url(#rsi-l1)" filter="url(#rsi-glow)"/>
+  <text x="124" y="131" text-anchor="middle" font-size="13" font-weight="700" fill="#07101c">L1 · 模型进化（已实现）</text>
+  <text x="876" y="131" text-anchor="end" font-size="10.5" fill="#97a5bd">本报告第 2-4 章</text>
+
+  <g font-size="11.5">
+    <rect x="44" y="156" width="180" height="80" rx="10" fill="rgba(14,21,36,.7)" stroke="#1c2940"/>
+    <text x="58" y="180" fill="#e4eaf5" font-weight="600">改进对象：模型</text>
+    <text x="58" y="202" fill="#97a5bd">数据回流 → 提示词校准</text>
+    <text x="58" y="220" fill="#97a5bd">→ 评分/奖励对齐 → 训练</text>
+    <rect x="244" y="156" width="180" height="80" rx="10" fill="rgba(14,21,36,.7)" stroke="#1c2940"/>
+    <text x="258" y="180" fill="#e4eaf5" font-weight="600">改进者：四 Agent 环</text>
+    <text x="258" y="202" fill="#97a5bd">人工审核决策</text>
+    <text x="258" y="220" fill="#97a5bd">AI 执行 + 产出证据链</text>
+    <rect x="444" y="156" width="180" height="80" rx="10" fill="rgba(14,21,36,.7)" stroke="#1c2940"/>
+    <text x="458" y="188" fill="#97a5bd">一条命令跑完闭环</text>
+    <text x="458" y="210" fill="#97a5bd">点击率累计翻倍</text>
+    <rect x="664" y="156" width="212" height="80" rx="10" fill="rgba(61,220,151,.1)" stroke="rgba(61,220,151,.4)"/>
+    <text x="678" y="180" fill="#3ddc97" font-weight="600">反哺：改进产物 = 数据</text>
+    <text x="678" y="202" fill="#97a5bd">新模型上线 → 新行为日志</text>
+    <text x="678" y="220" fill="#97a5bd">→ 更好的下一轮数据</text>
+  </g>
+  <path d="M 134 236 v 0" stroke="none"/>
+
+  <!-- L1 → L2 递进箭头 -->
+  <path d="M 460 258 v 22" stroke="#3ddc97" stroke-width="2.5" marker-end="url(#rsi-arG)" filter="url(#rsi-glow)"/>
+  <text x="478" y="276" font-size="11" fill="#3ddc97" font-weight="600">改进对象升级：从"模型"到"改进过程本身"</text>
+
+  <!-- Level 2：流程进化（部分实现） -->
+  <rect x="24" y="284" width="872" height="150" rx="14" fill="rgba(45,212,238,.08)" stroke="rgba(45,212,238,.45)" stroke-width="1.5"/>
+  <rect x="24" y="284" width="200" height="34" rx="8" fill="url(#rsi-l2)" filter="url(#rsi-glow)"/>
+  <text x="124" y="307" text-anchor="middle" font-size="13" font-weight="700" fill="#07101c">L2 · 流程进化（部分实现）</text>
+
+  <g font-size="11.5">
+    <rect x="44" y="332" width="180" height="80" rx="10" fill="rgba(14,21,36,.7)" stroke="#1c2940"/>
+    <text x="58" y="356" fill="#e4eaf5" font-weight="600">改进对象：研发流程</text>
+    <text x="58" y="378" fill="#97a5bd">实验台账 → 方法论设施</text>
+    <text x="58" y="396" fill="#97a5bd">踩坑 → 知识库 → 防复发</text>
+    <rect x="244" y="332" width="180" height="80" rx="10" fill="rgba(14,21,36,.7)" stroke="#1c2940"/>
+    <text x="258" y="356" fill="#e4eaf5" font-weight="600">改进者：AI 结对 + 编排</text>
+    <text x="258" y="378" fill="#97a5bd">AI 起草提案 + 复盘报告</text>
+    <text x="258" y="396" fill="#97a5bd">AI 编排 AI 批量执行</text>
+    <rect x="444" y="332" width="180" height="80" rx="10" fill="rgba(14,21,36,.7)" stroke="#1c2940"/>
+    <text x="458" y="364" fill="#97a5bd">同类错误零复发</text>
+    <text x="458" y="386" fill="#97a5bd">20+ 工具持续沉淀</text>
+    <rect x="664" y="332" width="212" height="80" rx="10" fill="rgba(61,220,151,.1)" stroke="rgba(61,220,151,.4)"/>
+    <text x="678" y="356" fill="#3ddc97" font-weight="600">反哺：改进产物 = 能力</text>
+    <text x="678" y="378" fill="#97a5bd">技能库 / 语义记忆（规划中）</text>
+    <text x="678" y="396" fill="#97a5bd">→ 每轮研发起点更高</text>
+  </g>
+
+  <!-- L2 → L3 递进箭头 -->
+  <path d="M 460 434 v 22" stroke="#a78bfa" stroke-width="2.5" marker-end="url(#rsi-arP)" filter="url(#rsi-glow)"/>
+  <text x="478" y="452" font-size="11" fill="#a78bfa" font-weight="600">改进对象再升级：从"流程"到"系统自身的自治级别"</text>
+
+  <!-- Level 3：系统进化（近期，虚线） -->
+  <rect x="24" y="460" width="872" height="150" rx="14" fill="none" stroke="rgba(167,139,250,.5)" stroke-width="1.5" stroke-dasharray="8 5"/>
+  <rect x="24" y="460" width="200" height="34" rx="8" fill="url(#rsi-l3)" filter="url(#rsi-glow)"/>
+  <text x="124" y="483" text-anchor="middle" font-size="13" font-weight="700" fill="#07101c">L3 · 系统进化（近期）</text>
+  <text x="876" y="483" text-anchor="end" font-size="10.5" fill="#97a5bd">自治级别 L4–L6</text>
+
+  <g font-size="11.5">
+    <rect x="44" y="508" width="180" height="80" rx="10" fill="rgba(14,21,36,.7)" stroke="#1c2940"/>
+    <text x="58" y="532" fill="#e4eaf5" font-weight="600">改进对象：自治级别</text>
+    <text x="58" y="554" fill="#97a5bd">Plan-Act-Verify 闭环</text>
+    <text x="58" y="572" fill="#97a5bd">提案自动验证（L4）</text>
+    <rect x="244" y="508" width="180" height="80" rx="10" fill="rgba(14,21,36,.7)" stroke="#1c2940"/>
+    <text x="258" y="532" fill="#e4eaf5" font-weight="600">改进者：系统自身</text>
+    <text x="258" y="554" fill="#97a5bd">语义记忆驱动自反思</text>
+    <text x="258" y="572" fill="#97a5bd">用户模拟器自压测（L5）</text>
+    <rect x="444" y="508" width="180" height="80" rx="10" fill="rgba(14,21,36,.7)" stroke="#1c2940"/>
+    <text x="458" y="540" fill="#97a5bd">高置信提案自动落地</text>
+    <text x="458" y="562" fill="#97a5bd">人工只审低置信</text>
+    <rect x="664" y="508" width="212" height="80" rx="10" fill="rgba(167,139,250,.12)" stroke="rgba(167,139,250,.45)"/>
+    <text x="678" y="532" fill="#a78bfa" font-weight="600">反哺：改进产物 = 自治权</text>
+    <text x="678" y="554" fill="#97a5bd">验证通过率越高 →</text>
+    <text x="678" y="572" fill="#97a5bd">系统获得越大的自主决策边界</text>
+  </g>
+
+  <!-- 底部结论 -->
+  <text x="460" y="632" text-anchor="middle" font-size="12" fill="#7dd7ee" font-weight="600">三级飞轮的本质：改进的产物（数据 → 能力 → 自治权）逐级成为下一轮改进的燃料 —— 这就是智能体推荐的 RSI 阶梯</text>
+</svg>

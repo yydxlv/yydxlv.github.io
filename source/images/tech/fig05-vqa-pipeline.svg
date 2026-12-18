@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" style="font-family:-apple-system,'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC',sans-serif" viewBox="0 0 1160 496" role="img" aria-label="VQA 质检流水线">
+  <defs>
+    <linearGradient id="vq-hl" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="rgba(45,212,238,.18)"/><stop offset="1" stop-color="rgba(76,141,255,.08)"/>
+    </linearGradient>
+    <linearGradient id="vq-ok" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#3ddc97"/><stop offset="1" stop-color="#2dd4ee"/>
+    </linearGradient>
+    <linearGradient id="vq-new" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="rgba(167,139,250,.22)"/><stop offset="1" stop-color="rgba(76,141,255,.08)"/>
+    </linearGradient>
+    <filter id="vq-glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="4" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <marker id="vq-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#5d6f8d"/>
+    </marker>
+  </defs>
+
+  <!-- ===== 第一行：原始输入 → Stage 3 ===== -->
+  <rect x="24" y="24" width="200" height="78" rx="12" fill="url(#vq-hl)" stroke="rgba(167,139,250,.45)"/>
+  <text x="124" y="54" text-anchor="middle" font-size="12.5" font-weight="700" fill="#d6ccff">原始输入</text>
+  <text x="124" y="74" text-anchor="middle" font-size="10.5" fill="#97a5bd">用户语音提问（ASR 转写）</text>
+  <text x="124" y="90" text-anchor="middle" font-size="10.5" fill="#97a5bd">+ 屏幕截图</text>
+
+  <rect x="252" y="24" width="200" height="78" rx="12" fill="url(#vq-hl)" stroke="rgba(45,212,238,.45)"/>
+  <text x="352" y="54" text-anchor="middle" font-size="12.5" font-weight="700" fill="#7dd7ee">Stage 0 · 关联</text>
+  <text x="352" y="74" text-anchor="middle" font-size="10.5" fill="#97a5bd">提问记录 ↔ 图片</text>
+  <text x="352" y="90" text-anchor="middle" font-size="10.5" fill="#97a5bd">DuckDB JOIN · 会话+轮次</text>
+
+  <rect x="480" y="24" width="200" height="78" rx="12" fill="url(#vq-hl)" stroke="rgba(45,212,238,.45)"/>
+  <text x="580" y="54" text-anchor="middle" font-size="12.5" font-weight="700" fill="#7dd7ee">Stage 1 · 判定</text>
+  <text x="580" y="74" text-anchor="middle" font-size="10.5" fill="#97a5bd">错字 / 语音误识修正</text>
+  <text x="580" y="90" text-anchor="middle" font-size="10.5" fill="#97a5bd">四维评分 → ACCEPT</text>
+
+  <rect x="708" y="24" width="200" height="78" rx="12" fill="url(#vq-hl)" stroke="rgba(45,212,238,.45)"/>
+  <text x="808" y="54" text-anchor="middle" font-size="12.5" font-weight="700" fill="#7dd7ee">Stage 2 · 验证</text>
+  <text x="808" y="74" text-anchor="middle" font-size="10.5" fill="#97a5bd">图片有效性 · 信息一致</text>
+  <text x="808" y="90" text-anchor="middle" font-size="10.5" fill="#97a5bd">三类形态区分</text>
+
+  <rect x="936" y="24" width="200" height="78" rx="12" fill="url(#vq-hl)" stroke="rgba(45,212,238,.45)"/>
+  <text x="1036" y="54" text-anchor="middle" font-size="12.5" font-weight="700" fill="#7dd7ee">Stage 3 · 改写</text>
+  <text x="1036" y="74" text-anchor="middle" font-size="10.5" fill="#97a5bd">口语 → 点击风格</text>
+  <text x="1036" y="90" text-anchor="middle" font-size="10.5" fill="#97a5bd">保留思考链推理</text>
+
+  <path d="M 226 63 h 22" stroke="#5d6f8d" stroke-width="2" marker-end="url(#vq-ar)"/>
+  <path d="M 454 63 h 22" stroke="#5d6f8d" stroke-width="2" marker-end="url(#vq-ar)"/>
+  <path d="M 682 63 h 22" stroke="#5d6f8d" stroke-width="2" marker-end="url(#vq-ar)"/>
+  <path d="M 910 63 h 22" stroke="#5d6f8d" stroke-width="2" marker-end="url(#vq-ar)"/>
+
+  <!-- 换行连接：Stage 3 → Stage 4 -->
+  <path d="M 1036 102 V 126 H 124 V 146" fill="none" stroke="#5d6f8d" stroke-width="2" marker-end="url(#vq-ar)"/>
+
+  <!-- ===== 第二行：Stage 4 → 产出 ===== -->
+  <rect x="24" y="150" width="200" height="78" rx="12" fill="url(#vq-hl)" stroke="rgba(45,212,238,.45)"/>
+  <text x="124" y="180" text-anchor="middle" font-size="12.5" font-weight="700" fill="#7dd7ee">Stage 4 · 搜索价值</text>
+  <text x="124" y="200" text-anchor="middle" font-size="10.5" fill="#97a5bd">动机关联 + 搜索必要性</text>
+  <text x="124" y="216" text-anchor="middle" font-size="10.5" fill="#97a5bd">双条件 · 实体错位过滤</text>
+
+  <rect x="252" y="150" width="200" height="78" rx="12" fill="url(#vq-hl)" stroke="rgba(45,212,238,.45)"/>
+  <text x="352" y="180" text-anchor="middle" font-size="12.5" font-weight="700" fill="#7dd7ee">Stage 5 · 清洗</text>
+  <text x="352" y="200" text-anchor="middle" font-size="10.5" fill="#97a5bd">纯 CPU 五步去噪</text>
+  <text x="352" y="216" text-anchor="middle" font-size="10.5" fill="#97a5bd">截断 · 聚类去重 · 配额</text>
+
+  <rect x="480" y="150" width="200" height="78" rx="12" fill="url(#vq-new)" stroke="rgba(167,139,250,.6)"/>
+  <text x="580" y="180" text-anchor="middle" font-size="12.5" font-weight="700" fill="#c4b5fd">Stage 6 · 扩展</text>
+  <text x="580" y="200" text-anchor="middle" font-size="10.5" fill="#97a5bd">一次生成 3 条互补 list</text>
+  <text x="580" y="216" text-anchor="middle" font-size="10.5" fill="#97a5bd">rank-1 锚定 · judge 过滤</text>
+
+  <rect x="708" y="150" width="200" height="78" rx="12" fill="url(#vq-hl)" stroke="rgba(45,212,238,.45)"/>
+  <text x="808" y="180" text-anchor="middle" font-size="12.5" font-weight="700" fill="#7dd7ee">Stage 7 · 本地化</text>
+  <text x="808" y="200" text-anchor="middle" font-size="10.5" fill="#97a5bd">硬链接优先 · .enc 解密</text>
+  <text x="808" y="216" text-anchor="middle" font-size="10.5" fill="#97a5bd">只本地化 list 引用的图片</text>
+
+  <path d="M 226 189 h 22" stroke="#5d6f8d" stroke-width="2" marker-end="url(#vq-ar)"/>
+  <path d="M 454 189 h 22" stroke="#5d6f8d" stroke-width="2" marker-end="url(#vq-ar)"/>
+  <path d="M 682 189 h 22" stroke="#5d6f8d" stroke-width="2" marker-end="url(#vq-ar)"/>
+  <path d="M 910 189 h 22" stroke="#5d6f8d" stroke-width="2" marker-end="url(#vq-ar)"/>
+
+  <rect x="936" y="150" width="200" height="78" rx="12" fill="url(#vq-ok)" filter="url(#vq-glow)"/>
+  <text x="1036" y="180" text-anchor="middle" font-size="12.5" font-weight="700" fill="#07101c">产出 · 训练 list</text>
+  <text x="1036" y="200" text-anchor="middle" font-size="10.5" fill="#0b2b1c">rank-1 真实 query + ≤2 互补</text>
+  <text x="1036" y="216" text-anchor="middle" font-size="10.5" fill="#0b2b1c">进入训练数据融合</text>
+
+  <!-- ===== 质检漏斗 ===== -->
+  <text x="24" y="268" font-size="14" font-weight="700" fill="#e4eaf5">质检漏斗</text>
+  <text x="1136" y="268" text-anchor="end" font-size="12" fill="#97a5bd">全链路保留 10.3%</text>
+
+  <g font-size="11.5">
+    <text x="24" y="303" fill="#e4eaf5">原始语音提问（非教育子集）</text>
+    <rect x="250" y="288" width="800" height="20" rx="5" fill="rgba(167,139,250,.20)"/>
+    <text x="1060" y="303" fill="#e4eaf5">100%</text>
+
+    <text x="24" y="332" fill="#97a5bd">Stage 1 · 判定</text>
+    <rect x="250" y="317" width="278" height="20" rx="5" fill="rgba(45,212,238,.18)"/>
+    <text x="538" y="332" fill="#e4eaf5">34.8%</text>
+
+    <text x="24" y="361" fill="#97a5bd">Stage 2 · 验证</text>
+    <rect x="250" y="346" width="215" height="20" rx="5" fill="rgba(45,212,238,.22)"/>
+    <text x="475" y="361" fill="#e4eaf5">26.9%</text>
+
+    <text x="24" y="390" fill="#97a5bd">Stage 3 · 改写</text>
+    <rect x="250" y="375" width="213" height="20" rx="5" fill="rgba(45,212,238,.26)"/>
+    <text x="473" y="390" fill="#e4eaf5">26.6%</text>
+
+    <text x="24" y="419" fill="#97a5bd">Stage 4 · 搜索价值</text>
+    <rect x="250" y="404" width="191" height="20" rx="5" fill="rgba(45,212,238,.30)"/>
+    <text x="451" y="419" fill="#e4eaf5">23.9%</text>
+
+    <text x="24" y="448" fill="#97a5bd">Stage 5 · 清洗</text>
+    <rect x="250" y="433" width="82" height="20" rx="5" fill="rgba(61,220,151,.22)"/>
+    <text x="342" y="448" fill="#e4eaf5">10.3%</text>
+
+    <text x="24" y="477" fill="#d6ccff">Stage 6 · 扩展</text>
+    <rect x="250" y="462" width="82" height="20" rx="5" fill="url(#vq-ok)"/>
+    <text x="342" y="477" fill="#e4eaf5">10.3%</text>
+  </g>
+</svg>

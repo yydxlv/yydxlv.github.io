@@ -1,0 +1,160 @@
+<svg xmlns="http://www.w3.org/2000/svg" style="font-family:-apple-system,'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC',sans-serif" viewBox="0 0 920 640" role="img" aria-label="多智能体自进化协作架构">
+  <defs>
+    <linearGradient id="ag-data" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="rgba(167,139,250,.30)"/><stop offset="1" stop-color="rgba(167,139,250,.10)"/>
+    </linearGradient>
+    <linearGradient id="ag-train" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="rgba(76,141,255,.30)"/><stop offset="1" stop-color="rgba(76,141,255,.10)"/>
+    </linearGradient>
+    <linearGradient id="ag-eval" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="rgba(61,220,151,.28)"/><stop offset="1" stop-color="rgba(61,220,151,.08)"/>
+    </linearGradient>
+    <linearGradient id="ag-prompt" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="rgba(45,212,238,.30)"/><stop offset="1" stop-color="rgba(45,212,238,.10)"/>
+    </linearGradient>
+    <linearGradient id="ag-human" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#fbbf24"/><stop offset="1" stop-color="#fb923c"/>
+    </linearGradient>
+    <filter id="ag-glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="4" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <marker id="ag-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#7dd7ee"/>
+    </marker>
+    <marker id="ag-arF" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#5d6f8d"/>
+    </marker>
+  </defs>
+
+  <!-- ═══ 左侧：四 Agent 协作环（已实现，实线）═══ -->
+  <text x="24" y="30" font-size="13.5" font-weight="700" fill="#7dd7ee" letter-spacing="1">已实现 · 四 Agent 协作环（范式 A：智能体辅助）</text>
+
+  <!-- 数据 Agent（左上） -->
+  <rect x="40" y="52" width="250" height="128" rx="12" fill="url(#ag-data)" stroke="rgba(167,139,250,.55)" stroke-width="1.5"/>
+  <text x="58" y="80" font-size="14.5" font-weight="700" fill="#d6ccff">数据 Agent</text>
+  <text x="272" y="80" font-size="10.5" text-anchor="end" fill="#97a5bd">自治级别 L3</text>
+  <g font-size="11" fill="#97a5bd">
+    <text x="58" y="102" fill="#e4eaf5">三源提取 · 合成标注 · 融合清洗</text>
+    <text x="58" y="122">交接：训练/评测集（7 文件）</text>
+    <text x="58" y="142">验收：复述剔除率 ~0.3%</text>
+    <text x="58" y="160">　　fallback 率 / 通过率达标</text>
+  </g>
+
+  <!-- 训练 Agent（右上） -->
+  <rect x="380" y="52" width="250" height="128" rx="12" fill="url(#ag-train)" stroke="rgba(76,141,255,.55)" stroke-width="1.5"/>
+  <text x="398" y="80" font-size="14.5" font-weight="700" fill="#b9d4ff">训练 Agent</text>
+  <text x="612" y="80" font-size="10.5" text-anchor="end" fill="#97a5bd">自治级别 L3</text>
+  <g font-size="11" fill="#97a5bd">
+    <text x="398" y="102" fill="#e4eaf5">微调 → 强化学习 · 奖励插件</text>
+    <text x="398" y="122">交接：checkpoint + 训练日志</text>
+    <text x="398" y="142">验收：奖励与点击率不背离</text>
+    <text x="398" y="160">　　词表命中形态语义正确</text>
+  </g>
+
+  <!-- 评测 Agent（右下） -->
+  <rect x="380" y="330" width="250" height="128" rx="12" fill="url(#ag-eval)" stroke="rgba(61,220,151,.55)" stroke-width="1.5"/>
+  <text x="398" y="358" font-size="14.5" font-weight="700" fill="#a9e9c4">评测 Agent</text>
+  <text x="612" y="358" font-size="10.5" text-anchor="end" fill="#97a5bd">L3 → L4 过渡</text>
+  <g font-size="11" fill="#97a5bd">
+    <text x="398" y="380" fill="#e4eaf5">质量评测 · 画像消融 · 点击率归因</text>
+    <text x="398" y="400">交接：评测明细 + 台账条目</text>
+    <text x="398" y="420">验收：分桶单调 · 画像驱动率 &gt; 0</text>
+    <text x="398" y="438">铁律：先登记后执行 · 分段复盘</text>
+  </g>
+
+  <!-- Prompt Agent（左下） -->
+  <rect x="40" y="330" width="250" height="128" rx="12" fill="url(#ag-prompt)" stroke="rgba(45,212,238,.55)" stroke-width="1.5"/>
+  <text x="58" y="358" font-size="14.5" font-weight="700" fill="#7dd7ee">Prompt Agent</text>
+  <text x="272" y="358" font-size="10.5" text-anchor="end" fill="#97a5bd">L3 → L4 过渡</text>
+  <g font-size="11" fill="#97a5bd">
+    <text x="58" y="380" fill="#e4eaf5">生成/评分提示词迭代演进</text>
+    <text x="58" y="400">交接：提示词 diff + 回归报告</text>
+    <text x="58" y="420">验收：分桶单调 · 高点击低分 = 0</text>
+    <text x="58" y="438">铁律：每轮改动登记演进台账</text>
+  </g>
+
+  <!-- 环形箭头 -->
+  <!-- 数据 → 训练（上边） -->
+  <path d="M 290 116 H 380" fill="none" stroke="#7dd7ee" stroke-width="2" marker-end="url(#ag-ar)" filter="url(#ag-glow)"/>
+  <text x="335" y="106" text-anchor="middle" font-size="10.5" fill="#7dd7ee">训练/评测集</text>
+  <!-- 训练 → 评测（右边下行） -->
+  <path d="M 505 180 V 330" fill="none" stroke="#7dd7ee" stroke-width="2" marker-end="url(#ag-ar)" filter="url(#ag-glow)"/>
+  <text x="518" y="250" font-size="10.5" fill="#7dd7ee">checkpoint</text>
+  <!-- 评测 → Prompt（下边） -->
+  <path d="M 380 394 H 290" fill="none" stroke="#7dd7ee" stroke-width="2" marker-end="url(#ag-ar)" filter="url(#ag-glow)"/>
+  <text x="335" y="384" text-anchor="middle" font-size="10.5" fill="#7dd7ee">通过率 / 点击率</text>
+  <!-- Prompt → 数据（左边上行，经人工审核） -->
+  <path d="M 165 330 V 240" fill="none" stroke="#7dd7ee" stroke-width="2" marker-end="url(#ag-ar)" filter="url(#ag-glow)"/>
+  <text x="152" y="290" text-anchor="end" font-size="10.5" fill="#7dd7ee">校准提案</text>
+
+  <!-- 人工审核节点（环中心） -->
+  <rect x="205" y="222" width="200" height="72" rx="36" fill="url(#ag-human)" filter="url(#ag-glow)"/>
+  <text x="305" y="252" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1c0e04">人工审核</text>
+  <text x="305" y="274" text-anchor="middle" font-size="10.5" fill="#3d2508">提示词 diff · 奖励词表 · 上线决策</text>
+  <path d="M 305 294 V 330" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <text x="318" y="316" font-size="10" fill="#fbbf24">确认后落地</text>
+
+  <!-- 协作协议注 -->
+  <rect x="40" y="486" width="590" height="128" rx="12" fill="rgba(14,21,36,.7)" stroke="#1c2940"/>
+  <text x="58" y="514" font-size="12.5" font-weight="700" fill="#e4eaf5">协作协议（四条铁律）</text>
+  <g font-size="11" fill="#97a5bd">
+    <text x="58" y="538">· 交接物只认产物不认口头——下游启动前校验上游产物完整性</text>
+    <text x="58" y="558">· 单一实现源清单跨 Agent 共享（特征模板 / 评分口径 / 生成规则），修改需提案 + 人工确认</text>
+    <text x="58" y="578">· 台账先行——实验性改动先登记（假设→改动→指标→结论），禁止无记录改动</text>
+    <text x="58" y="598">· 上游验收指标 = 下游输入质量，指标异常按各 Agent 归因路径回溯</text>
+  </g>
+
+  <!-- ═══ 右侧：规划中组件（虚线框，下次实现）═══ -->
+  <text x="662" y="30" font-size="13.5" font-weight="700" fill="#fbbf24" letter-spacing="1">规划中 · 下一次实现</text>
+
+  <!-- 语义记忆库 -->
+  <rect x="662" y="52" width="234" height="128" rx="12" fill="none" stroke="#5d6f8d" stroke-width="1.5" stroke-dasharray="7 5"/>
+  <text x="678" y="78" font-size="12.5" font-weight="700" fill="#97a5bd">语义记忆库</text>
+  <rect x="838" y="64" width="46" height="17" rx="8" fill="rgba(251,191,36,.15)" stroke="rgba(251,191,36,.4)"/>
+  <text x="861" y="76" text-anchor="middle" font-size="9.5" fill="#fbbf24">规划中</text>
+  <g font-size="10.5" fill="#5d6f8d">
+    <text x="678" y="100">历史策略 → 可检索键值</text>
+    <text x="678" y="118">（哪次改动带来多少提升）</text>
+    <text x="678" y="140" fill="#97a5bd">提案时自动注入历史相似案例</text>
+    <text x="678" y="158" fill="#3ddc97">✓ 数据已有：演进台账</text>
+  </g>
+  <path d="M 290 440 C 420 560, 560 480, 662 140" fill="none" stroke="#5d6f8d" stroke-width="1.2" stroke-dasharray="5 4" marker-end="url(#ag-arF)"/>
+
+  <!-- 证据校验器 -->
+  <rect x="662" y="204" width="234" height="118" rx="12" fill="none" stroke="#5d6f8d" stroke-width="1.5" stroke-dasharray="7 5"/>
+  <text x="678" y="230" font-size="12.5" font-weight="700" fill="#97a5bd">证据校验器</text>
+  <rect x="838" y="216" width="46" height="17" rx="8" fill="rgba(251,191,36,.15)" stroke="rgba(251,191,36,.4)"/>
+  <text x="861" y="228" text-anchor="middle" font-size="9.5" fill="#fbbf24">第一优先</text>
+  <g font-size="10.5" fill="#5d6f8d">
+    <text x="678" y="252">评分证据 ↔ 图片逐条对齐</text>
+    <text x="678" y="272">（反幻觉，补轨迹评估第 4 维）</text>
+    <text x="678" y="294" fill="#3ddc97">✓ 数据已有：证据字段 + 图片</text>
+  </g>
+  <path d="M 630 394 C 650 380, 655 340, 662 322" fill="none" stroke="#5d6f8d" stroke-width="1.2" stroke-dasharray="5 4" marker-end="url(#ag-arF)"/>
+
+  <!-- 用户模拟器 -->
+  <rect x="662" y="346" width="234" height="128" rx="12" fill="none" stroke="#5d6f8d" stroke-width="1.5" stroke-dasharray="7 5"/>
+  <text x="678" y="372" font-size="12.5" font-weight="700" fill="#97a5bd">用户模拟器</text>
+  <rect x="838" y="358" width="46" height="17" rx="8" fill="rgba(251,191,36,.15)" stroke="rgba(251,191,36,.4)"/>
+  <text x="861" y="370" text-anchor="middle" font-size="9.5" fill="#fbbf24">远期</text>
+  <g font-size="10.5" fill="#5d6f8d">
+    <text x="678" y="394">模拟点击做离线沙盒压测</text>
+    <text x="678" y="412">强化学习热启动（范式 C）</text>
+    <text x="678" y="434" fill="#fb923c">✗ 缺：成对偏好数据</text>
+    <text x="678" y="452" fill="#fb923c">（看到 A vs B 会点哪个）</text>
+  </g>
+  <path d="M 630 420 C 645 420, 650 415, 662 410" fill="none" stroke="#5d6f8d" stroke-width="1.2" stroke-dasharray="5 4" marker-end="url(#ag-arF)"/>
+
+  <!-- 动态编排中枢 -->
+  <rect x="662" y="498" width="234" height="118" rx="12" fill="none" stroke="#5d6f8d" stroke-width="1.5" stroke-dasharray="7 5"/>
+  <text x="678" y="524" font-size="12.5" font-weight="700" fill="#97a5bd">动态编排中枢</text>
+  <rect x="838" y="510" width="46" height="17" rx="8" fill="rgba(251,191,36,.15)" stroke="rgba(251,191,36,.4)"/>
+  <text x="861" y="522" text-anchor="middle" font-size="9.5" fill="#fbbf24">L5 远期</text>
+  <g font-size="10.5" fill="#5d6f8d">
+    <text x="678" y="546">按任务复杂度派发 Agent</text>
+    <text x="678" y="564">专家 / 校验者 / 安全哨兵分化</text>
+    <text x="678" y="586" fill="#fb923c">✗ 当前是流水线分工，</text>
+    <text x="678" y="604" fill="#fb923c">非运行时编排</text>
+  </g>
+</svg>

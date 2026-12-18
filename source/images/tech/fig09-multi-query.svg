@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" style="font-family:-apple-system,'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC',sans-serif" viewBox="0 0 960 520" role="img" aria-label="多兴趣Query推荐：一图三推">
+  <defs>
+    <linearGradient id="mq-up" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#3ddc97"/><stop offset="1" stop-color="#2dd4ee"/>
+    </linearGradient>
+    <linearGradient id="mq-card" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="rgba(45,212,238,.14)"/><stop offset="1" stop-color="rgba(76,141,255,.05)"/>
+    </linearGradient>
+    <linearGradient id="mq-prompt" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="rgba(167,139,250,.12)"/><stop offset="1" stop-color="rgba(76,141,255,.04)"/>
+    </linearGradient>
+    <filter id="mq-glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="3.5" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <marker id="mq-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#5d6f8d"/>
+    </marker>
+    <marker id="mq-ar-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#3ddc97"/>
+    </marker>
+  </defs>
+
+  <!-- 标题 -->
+  <text x="480" y="34" text-anchor="middle" font-size="15" font-weight="700" fill="#e4eaf5">多兴趣 Query 推荐：一张图，不同用户，各推 3 条互补 Query</text>
+
+  <!-- ====== 左侧：美食视频截图 ====== -->
+  <rect x="30" y="60" width="150" height="200" rx="12" fill="#16203a" stroke="#27395c" stroke-width="1.5"/>
+  <rect x="40" y="70" width="130" height="110" rx="8" fill="#1a2a1a" stroke="#2a3a2a"/>
+  <circle cx="105" cy="125" r="20" fill="rgba(61,220,151,.15)" stroke="#3ddc97" stroke-width="1.5"/>
+  <path d="M 97 113 L 97 137 L 119 125 Z" fill="#3ddc97"/>
+  <text x="105" y="158" text-anchor="middle" font-size="11" fill="#5d6f8d">家常菜制作过程</text>
+  <text x="105" y="200" text-anchor="middle" font-size="12" fill="#97a5bd">美食视频截图</text>
+  <text x="105" y="220" text-anchor="middle" font-size="10.5" fill="#5d6f8d">（同一张图 · 输入）</text>
+  <text x="105" y="240" text-anchor="middle" font-size="10.5" fill="#5d6f8d">画面：红烧肉烹饪</text>
+
+  <!-- 箭头：截图 → 引擎 -->
+  <path d="M 180 160 h 40" stroke="#3ddc97" stroke-width="2.5" marker-end="url(#mq-ar-green)"/>
+
+  <!-- ====== 中间：多兴趣推荐引擎 ====== -->
+  <rect x="230" y="90" width="220" height="140" rx="16" fill="url(#mq-card)" stroke="rgba(45,212,238,.5)" stroke-width="1.5"/>
+  <rect x="230" y="90" width="220" height="4" rx="2" fill="#a78bfa"/>
+  <text x="340" y="124" text-anchor="middle" font-size="15" font-weight="700" fill="#a78bfa">多兴趣推荐引擎</text>
+  <text x="340" y="148" text-anchor="middle" font-size="12" font-weight="600" fill="#e4eaf5">生成 3 条互补 Query</text>
+  <text x="340" y="170" text-anchor="middle" font-size="10.5" fill="#97a5bd">多样性约束：同图去重 + 兴趣分散</text>
+  <text x="340" y="190" text-anchor="middle" font-size="10.5" fill="#97a5bd">列表级排序：CTR × 多样性 × 探索</text>
+  <text x="340" y="212" text-anchor="middle" font-size="10" fill="#5d6f8d">一图多画像 · 机制已验证</text>
+
+  <!-- ====== 右侧上：用户 A 分支 ====== -->
+  <path d="M 450 130 H 490 V 80 H 510" stroke="#5d6f8d" stroke-width="2" fill="none" marker-end="url(#mq-ar)"/>
+  <rect x="512" y="46" width="180" height="68" rx="10" fill="url(#mq-card)" stroke="rgba(45,212,238,.4)" stroke-width="1.5"/>
+  <text x="528" y="70" font-size="12" font-weight="700" fill="#7dd7ee">用户 A · 健身偏好</text>
+  <text x="528" y="90" font-size="10.5" fill="#97a5bd">画像：健身饮食 · 晚九点</text>
+  <text x="528" y="106" font-size="10.5" fill="#97a5bd">场景：识屏 · 来源短视频</text>
+
+  <!-- 用户A的3条Query -->
+  <path d="M 692 80 h 20" stroke="#5d6f8d" stroke-width="2" marker-end="url(#mq-ar)"/>
+  <rect x="716" y="38" width="230" height="24" rx="12" fill="url(#mq-up)" filter="url(#mq-glow)"/>
+  <text x="730" y="55" font-size="10" fill="#07101c" opacity="0.5">①</text>
+  <text x="831" y="55" text-anchor="middle" font-size="11" font-weight="700" fill="#07101c">这份菜热量多少</text>
+
+  <rect x="716" y="68" width="230" height="24" rx="12" fill="url(#mq-up)" filter="url(#mq-glow)"/>
+  <text x="730" y="85" font-size="10" fill="#07101c" opacity="0.5">②</text>
+  <text x="831" y="85" text-anchor="middle" font-size="11" font-weight="700" fill="#07101c">适合减脂期吃吗</text>
+
+  <rect x="716" y="98" width="230" height="24" rx="12" fill="url(#mq-up)" filter="url(#mq-glow)"/>
+  <text x="730" y="115" font-size="10" fill="#07101c" opacity="0.5">③</text>
+  <text x="831" y="115" text-anchor="middle" font-size="11" font-weight="700" fill="#07101c">蛋白质含量高吗</text>
+
+  <!-- ====== 右侧下：用户 B 分支 ====== -->
+  <path d="M 450 190 H 490 V 280 H 510" stroke="#5d6f8d" stroke-width="2" fill="none" marker-end="url(#mq-ar)"/>
+  <rect x="512" y="246" width="180" height="68" rx="10" fill="url(#mq-card)" stroke="rgba(45,212,238,.4)" stroke-width="1.5"/>
+  <text x="528" y="270" font-size="12" font-weight="700" fill="#7dd7ee">用户 B · 中年 · 理财偏好</text>
+  <text x="528" y="290" font-size="10.5" fill="#97a5bd">画像：年龄中年 · APP偏好理财</text>
+  <text x="528" y="306" font-size="10.5" fill="#97a5bd">场景：识屏 · 来源短视频</text>
+
+  <!-- 用户B的3条Query -->
+  <path d="M 692 280 h 20" stroke="#5d6f8d" stroke-width="2" marker-end="url(#mq-ar)"/>
+  <rect x="716" y="238" width="230" height="24" rx="12" fill="url(#mq-up)" filter="url(#mq-glow)"/>
+  <text x="730" y="255" font-size="10" fill="#07101c" opacity="0.5">①</text>
+  <text x="831" y="255" text-anchor="middle" font-size="11" font-weight="700" fill="#07101c">这道菜如何做才好吃</text>
+
+  <rect x="716" y="268" width="230" height="24" rx="12" fill="url(#mq-up)" filter="url(#mq-glow)"/>
+  <text x="730" y="285" font-size="10" fill="#07101c" opacity="0.5">②</text>
+  <text x="831" y="285" text-anchor="middle" font-size="11" font-weight="700" fill="#07101c">这食材在哪里买</text>
+
+  <rect x="716" y="298" width="230" height="24" rx="12" fill="url(#mq-up)" filter="url(#mq-glow)"/>
+  <text x="730" y="315" font-size="10" fill="#07101c" opacity="0.5">③</text>
+  <text x="831" y="315" text-anchor="middle" font-size="11" font-weight="700" fill="#07101c">这顿饭花多少钱</text>
+
+  <!-- 底部竞品对比 -->
+  <text x="480" y="370" text-anchor="middle" font-size="13" font-weight="600" fill="#e4eaf5">竞品对标</text>
+  <g font-size="11">
+    <rect x="80" y="386" width="240" height="40" rx="8" fill="rgba(45,212,238,.06)" stroke="rgba(45,212,238,.25)"/>
+    <text x="200" y="404" text-anchor="middle" fill="#7dd7ee">OPPO</text>
+    <text x="200" y="420" text-anchor="middle" fill="#97a5bd" font-size="10">固定问答 + 2 个动态推荐位</text>
+    <rect x="360" y="386" width="240" height="40" rx="8" fill="rgba(167,139,250,.06)" stroke="rgba(167,139,250,.25)"/>
+    <text x="480" y="404" text-anchor="middle" fill="#a78bfa">小米</text>
+    <text x="480" y="420" text-anchor="middle" fill="#97a5bd" font-size="10">纯模型推荐 3 条</text>
+    <rect x="640" y="386" width="240" height="40" rx="8" fill="rgba(61,220,151,.06)" stroke="rgba(61,220,151,.25)"/>
+    <text x="760" y="404" text-anchor="middle" fill="#3ddc97">荣耀三期目标</text>
+    <text x="760" y="420" text-anchor="middle" fill="#97a5bd" font-size="10">3 条 + 个性化优势</text>
+  </g>
+
+  <!-- 底部注释 -->
+  <text x="480" y="460" text-anchor="middle" font-size="11" fill="#5d6f8d">同一张图 · 不同画像用户 · 各 3 条互补 Query · 覆盖多兴趣点</text>
+  <text x="480" y="480" text-anchor="middle" font-size="10.5" fill="#5d6f8d">成本控制通过应用黑名单降低约 60%</text>
+</svg>
