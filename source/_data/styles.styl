@@ -535,3 +535,13 @@ body:has(#no-heading-num) .post-toc .nav-number {
     line-height: 1.8;
   }
 }
+
+// ================= 深色底 SVG 的亮色主题衬底 =================
+// 这篇汇报的 16 张 SVG 是为深色主题设计的（透明底 + 浅色字 #e4eaf5 / #97a5bd），
+// 在白色主题下几乎看不清。给 SVG 图加一块深色衬底 + 留白，
+// 底色用 SVG 自身渐变端点用过的 #0e1524，两种主题下观感统一。
+.post-body img[src$=".svg"] {
+  background: #0e1524;
+  padding: 14px;
+  border-radius: 10px;
+}
