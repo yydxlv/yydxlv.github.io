@@ -33,8 +33,10 @@ tags: ["推荐系统", "多模态", "数据回流", "自进化"]
 
 **功能**：用户AI识屏/拍照后，推荐模型基于屏幕内容生成 1 条推荐 Query，展示在底部 Chips 位置。
 
-![推荐Chips真实截图A](/images/tech/fig02a-chips-real.webp)
-![推荐Chips真实截图B](/images/tech/fig02b-chips-real.webp)
+<div style="display:flex;gap:24px;justify-content:center;flex-wrap:wrap;align-items:flex-end">
+<img src="/images/tech/fig02a-chips-real.webp" alt="推荐Chips真实截图A" style="max-width:220px;width:100%;border-radius:12px">
+<img src="/images/tech/fig02b-chips-real.webp" alt="推荐Chips真实截图B" style="max-width:220px;width:100%;border-radius:12px">
+</div>
 
 <p class="fig-caption"><span class="fig-no">图 2</span>真实推荐 Chips 效果展示</p>
 
