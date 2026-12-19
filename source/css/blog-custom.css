@@ -1,0 +1,126 @@
+/* 迁移到 Butterfly 后保留原有文章结构样式 */
+
+.post-content .fig-caption {
+  margin: 12px 0 32px;
+  color: var(--text-color, #c9d1d9);
+  font-size: 13px;
+  line-height: 1.75;
+  text-align: center;
+  opacity: .8;
+}
+.post-content .fig-caption .fig-no {
+  display: inline-block;
+  margin-right: 8px;
+  padding: 0 9px;
+  border: 1px solid var(--theme-color, #6ea8d8);
+  border-radius: 999px;
+  color: var(--theme-color, #6ea8d8);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.7;
+  vertical-align: 1px;
+}
+.post-content .fig-block {
+  margin: 28px 0 34px;
+  text-align: center;
+}
+.post-content .fig-block img {
+  display: block;
+  margin: 0 auto;
+  max-width: 100%;
+  border-radius: 10px;
+}
+.post-content .fig-block .fig-sub {
+  margin: 10px auto 0;
+  font-size: 12.5px;
+  line-height: 1.7;
+  opacity: .72;
+}
+.post-content .math-block {
+  margin: 22px 0;
+  overflow-x: auto;
+  text-align: center;
+}
+.post-content img[src$=".svg"] {
+  background: #0e1524;
+  padding: 14px;
+  border-radius: 10px;
+}
+
+.post-content .difficulty-list {
+  margin: 24px 0 28px;
+}
+.post-content .difficulty-list ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: diff;
+}
+.post-content .difficulty-list ol > li {
+  position: relative;
+  margin-bottom: 20px;
+  padding-left: 42px;
+  counter-increment: diff;
+}
+.post-content .difficulty-list ol > li:last-child {
+  margin-bottom: 0;
+}
+.post-content .difficulty-list ol > li::before {
+  content: counter(diff);
+  position: absolute;
+  left: 0;
+  top: 1px;
+  width: 26px;
+  height: 26px;
+  border: 1px solid var(--theme-color, #6ea8d8);
+  border-radius: 50%;
+  color: var(--theme-color, #6ea8d8);
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 24px;
+  text-align: center;
+}
+.post-content .difficulty-list strong {
+  display: block;
+  margin-bottom: 4px;
+}
+.post-content .difficulty-list p {
+  margin: 0;
+}
+
+/* 正文标题编号，与原 NexT 主题保持一致 */
+.post-content {
+  counter-reset: sec2;
+}
+.post-content > h2 {
+  counter-increment: sec2;
+  counter-reset: sec3;
+}
+.post-content > h2::before {
+  content: counter(sec2) ". ";
+  color: var(--theme-color, #6ea8d8);
+  font-weight: 600;
+}
+.post-content > h3 {
+  counter-increment: sec3;
+  counter-reset: sec4;
+}
+.post-content > h3::before {
+  content: counter(sec2) "." counter(sec3) ". ";
+  color: var(--theme-color, #6ea8d8);
+  font-weight: 600;
+}
+.post-content > h4 {
+  counter-increment: sec4;
+}
+.post-content > h4::before {
+  content: counter(sec2) "." counter(sec3) "." counter(sec4) ". ";
+  color: var(--theme-color, #6ea8d8);
+  font-weight: 600;
+}
+.post-content:has(#no-heading-num) > h2::before,
+.post-content:has(#no-heading-num) > h3::before,
+.post-content:has(#no-heading-num) > h4::before {
+  content: none;
+}
