@@ -123,3 +123,8 @@
 .post-content:has(#no-heading-num) > h4::before {
   content: none;
 }
+
+/* 首页 banner 只保留背景图，隐藏中间的大标题（导航栏站名不受影响） */
+#page-header.full_page #site-info {
+  display: none;
+}
