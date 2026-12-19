@@ -129,13 +129,15 @@
   display: none;
 }
 
-/* 首页 banner 改为横幅：固定矮高度，关闭视差固定背景 */
+/* 首页 banner 改为横幅：按 4:1 比例自适应，完整显示全图不裁切 */
 #page-header.full_page {
-  height: 360px;
+  height: auto;
+  aspect-ratio: 4 / 1;
   background-attachment: scroll;
 }
 @media screen and (max-width: 768px) {
   #page-header.full_page {
-    height: 240px;
+    height: auto;
+    aspect-ratio: 4 / 1;
   }
 }
