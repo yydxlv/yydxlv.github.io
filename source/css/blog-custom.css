@@ -141,3 +141,16 @@
     aspect-ratio: 4 / 1;
   }
 }
+
+/* 中等宽度下收起导航，避免菜单文字压住横幅中央的月亮 */
+@media screen and (min-width: 769px) and (max-width: 1024px) {
+  #nav #toggle-menu {
+    display: inline-block !important;
+  }
+  #nav .menus_items {
+    display: none !important;
+  }
+  #nav #search-button span:not(.site-page) {
+    display: none;
+  }
+}
