@@ -128,3 +128,14 @@
 #page-header.full_page #site-info {
   display: none;
 }
+
+/* 首页 banner 改为横幅：固定矮高度，关闭视差固定背景 */
+#page-header.full_page {
+  height: 360px;
+  background-attachment: scroll;
+}
+@media screen and (max-width: 768px) {
+  #page-header.full_page {
+    height: 240px;
+  }
+}
