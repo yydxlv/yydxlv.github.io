@@ -2,11 +2,10 @@
 
 .post-content .fig-caption {
   margin: 12px 0 32px;
-  color: var(--text-color, #c9d1d9);
+  color: var(--font-color, #4c4948);
   font-size: 13px;
   line-height: 1.75;
   text-align: center;
-  opacity: .8;
 }
 .post-content .fig-caption .fig-no {
   display: inline-block;
@@ -32,9 +31,9 @@
 }
 .post-content .fig-block .fig-sub {
   margin: 10px auto 0;
+  color: var(--font-color, #4c4948);
   font-size: 12.5px;
   line-height: 1.7;
-  opacity: .72;
 }
 .post-content .math-block {
   margin: 22px 0;
