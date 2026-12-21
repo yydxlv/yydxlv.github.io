@@ -45,6 +45,11 @@
   padding: 14px;
   border-radius: 10px;
 }
+/* Agentic RecSys 图 3 是浅色矢量图，不要 svg 通用规则里的深色底框 */
+.post-content img[src$="agentic-recsys/fig-3.svg"] {
+  background: transparent;
+  padding: 0;
+}
 
 .post-content .difficulty-list {
   margin: 24px 0 28px;

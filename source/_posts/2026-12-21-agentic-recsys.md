@@ -169,7 +169,7 @@ $$
 本章我们将深入论文的技术细节，对构成 ARS 系统的五个核心技术模块进行全方位的架构拆解。
 
 
-![智能体内部系统架构：画像、记忆、工作流控制器、工具箱与自适应优化](/images/agentic-recsys/fig-3.webp)
+![智能体内部系统架构：画像、记忆、工作流控制器、工具箱与自适应优化](/images/agentic-recsys/fig-3.svg)
 
 <p class="fig-caption"><span class="fig-no">图 3</span>智能体内部系统架构：画像、记忆、工作流控制器、工具箱与自适应优化</p>
 
