@@ -56,8 +56,9 @@
   padding: 14px;
   border-radius: 10px;
 }
-/* Agentic RecSys 文章插图均为浅色矢量图，不要 svg 通用规则里的深色底框 */
-.post-content img[src*="agentic-recsys/"] {
+/* Agentic RecSys 与优化器文章的插图均为浅色矢量图，不要 svg 通用规则里的深色底框 */
+.post-content img[src*="agentic-recsys/"],
+.post-content img[src*="optimizer/"] {
   background: transparent;
   padding: 0;
 }
