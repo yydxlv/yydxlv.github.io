@@ -218,3 +218,6 @@ body:has(#no-heading-num) #card-toc .toc-number {
 .post-content .algo-ind .algo-body {
   padding-left: 2em;
 }
+.post-content .algo-ind2 .algo-body {
+  padding-left: 4em;
+}
