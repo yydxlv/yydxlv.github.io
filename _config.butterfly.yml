@@ -1105,7 +1105,8 @@ CDN:
     # artalk_css:
     # artalk_js:
     # blueimp_md5:
-    # busuanzi:
+    # 不蒜子官方计数接口长期 502，改用兼容其 span 标签的 Vercount。
+    busuanzi: https://cn.vercount.one/js
     # canvas_fluttering_ribbon:
     # canvas_nest:
     # canvas_ribbon:
