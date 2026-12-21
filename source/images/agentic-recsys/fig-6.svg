@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="394" viewBox="0 0 960 440" font-family="'Microsoft YaHei','PingFang SC','Hiragino Sans GB','Noto Sans CJK SC',sans-serif" role="img" aria-label="文献统计趋势：自治级别分布与智能体角色分布（2024 → 2026.03）">
+  <title>文献统计趋势：自治级别分布与智能体角色分布（2024 → 2026.03）</title>
+  <rect width="960" height="440" fill="#ffffff"/>
+
+  <text x="480" y="40" text-anchor="middle" font-size="23" font-weight="700" fill="#1a2a55">文献统计趋势（2024 → 2026.03）</text>
+
+  <!-- 图例 -->
+  <rect x="366" y="58" width="16" height="16" rx="3" fill="#9aa5b1"/>
+  <text x="388" y="72" font-size="15" fill="#555c66">2024</text>
+  <rect x="460" y="58" width="16" height="16" rx="3" fill="#2f7f8c"/>
+  <text x="482" y="72" font-size="15" fill="#555c66">2026.03</text>
+
+  <line x1="480" y1="96" x2="480" y2="424" stroke="#dfe3e8" stroke-width="1.5"/>
+
+  <!-- 左：自治级别分布 -->
+  <text x="60" y="116" font-size="17" font-weight="700" fill="#333a46">自治级别分布（%）</text>
+
+  <g font-size="16" font-weight="700" fill="#333a46" text-anchor="end">
+    <text x="98" y="160">L2</text>
+    <text x="98" y="238">L3</text>
+    <text x="98" y="316">L4</text>
+    <text x="98" y="394">L5</text>
+  </g>
+  <g>
+    <rect x="112" y="140" width="120" height="16" rx="3" fill="#9aa5b1"/>
+    <text x="238" y="154" font-size="14" fill="#555c66">20%</text>
+    <rect x="112" y="162" width="60" height="16" rx="3" fill="#2f7f8c"/>
+    <text x="178" y="176" font-size="14" fill="#555c66">10%</text>
+
+    <rect x="112" y="218" width="240" height="16" rx="3" fill="#9aa5b1"/>
+    <text x="358" y="232" font-size="14" fill="#555c66">40%</text>
+    <rect x="112" y="240" width="120" height="16" rx="3" fill="#2f7f8c"/>
+    <text x="238" y="254" font-size="14" fill="#555c66">20%</text>
+
+    <rect x="112" y="296" width="240" height="16" rx="3" fill="#9aa5b1"/>
+    <text x="358" y="310" font-size="14" fill="#555c66">40%</text>
+    <rect x="112" y="318" width="240" height="16" rx="3" fill="#2f7f8c"/>
+    <text x="358" y="332" font-size="14" fill="#555c66">40%</text>
+
+    <rect x="112" y="374" width="133.2" height="16" rx="3" fill="#9aa5b1"/>
+    <text x="251" y="388" font-size="14" fill="#555c66">22.2%</text>
+    <rect x="112" y="396" width="171.6" height="16" rx="3" fill="#2f7f8c"/>
+    <text x="290" y="410" font-size="14" fill="#555c66">28.6%</text>
+  </g>
+
+  <!-- 右：智能体角色分布 -->
+  <text x="520" y="116" font-size="17" font-weight="700" fill="#333a46">智能体角色分布（%）</text>
+
+  <g font-size="14.5" fill="#333a46" text-anchor="end">
+    <text x="628" y="160">Agent-assisted</text>
+    <text x="628" y="238">Agent-as-Rec</text>
+    <text x="628" y="316">Agent-as-Sim</text>
+  </g>
+  <g>
+    <rect x="640" y="140" width="220" height="16" rx="3" fill="#9aa5b1"/>
+    <text x="866" y="154" font-size="14" fill="#555c66">50%</text>
+    <rect x="640" y="162" width="88" height="16" rx="3" fill="#2f7f8c"/>
+    <text x="734" y="176" font-size="14" fill="#555c66">20%</text>
+
+    <rect x="640" y="218" width="132" height="16" rx="3" fill="#9aa5b1"/>
+    <text x="778" y="232" font-size="14" fill="#555c66">30%</text>
+    <rect x="640" y="240" width="239.8" height="16" rx="3" fill="#2f7f8c"/>
+    <text x="886" y="254" font-size="14" fill="#555c66">54.5%</text>
+
+    <rect x="640" y="296" width="58.5" height="16" rx="3" fill="#9aa5b1"/>
+    <text x="704" y="310" font-size="14" fill="#555c66">13.3%</text>
+    <rect x="640" y="318" width="110" height="16" rx="3" fill="#2f7f8c"/>
+    <text x="756" y="332" font-size="14" fill="#555c66">25.0%</text>
+  </g>
+
+  <text x="60" y="432" font-size="12.5" fill="#8a93a3">注：示意性统计，数值取自原文正文与图示描述。</text>
+</svg>

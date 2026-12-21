@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="564" viewBox="0 0 960 630" font-family="'Microsoft YaHei','PingFang SC','Hiragino Sans GB','Noto Sans CJK SC',sans-serif" role="img" aria-label="智能体推荐系统（ARS）的形式化体系">
+  <title>智能体推荐系统（ARS）的形式化体系</title>
+  <rect width="960" height="630" fill="#ffffff"/>
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#5b646f"/>
+    </marker>
+    <marker id="ah2" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#5b646f"/>
+    </marker>
+  </defs>
+
+  <text x="480" y="42" text-anchor="middle" font-size="26" font-weight="700" fill="#1a2a55">智能体推荐系统形式化体系（ARS）</text>
+
+  <!-- 用户集合 U -->
+  <rect x="320" y="62" width="320" height="56" rx="10" fill="#e8eef9" stroke="#4a6aa5" stroke-width="3"/>
+  <text x="480" y="98" text-anchor="middle" font-size="20" font-weight="700" fill="#1f3466">用户集合 <tspan font-style="italic">U</tspan></text>
+
+  <line x1="480" y1="118" x2="480" y2="140" stroke="#5b646f" stroke-width="3"/>
+  <polygon points="480,152 472,140 488,140" fill="#3f4650"/>
+  <text x="492" y="139" font-size="16" fill="#555c66">（输入 <tspan font-style="italic">u</tspan><tspan font-size="12" dy="4">t</tspan><tspan dy="-4">）</tspan></text>
+
+  <!-- 推荐智能体集合 A -->
+  <rect x="60" y="152" width="840" height="356" rx="16" fill="#f5f8f3" stroke="#74885a" stroke-width="3.5"/>
+  <text x="480" y="190" text-anchor="middle" font-size="20" font-weight="700" fill="#2f4a1f">推荐智能体集合 <tspan font-style="italic">A</tspan> = {<tspan font-style="italic">A</tspan><tspan font-size="13" dy="4">1</tspan><tspan dy="-4">, …, </tspan><tspan font-style="italic">A</tspan><tspan font-size="13" dy="4">n</tspan><tspan dy="-4">}</tspan></text>
+
+  <!-- 第一行：引擎 / 控制器 / 画像 -->
+  <rect x="90" y="210" width="240" height="58" rx="10" fill="#f0edfa" stroke="#6c63a1" stroke-width="3"/>
+  <text x="210" y="246" text-anchor="middle" font-size="19" font-weight="700" fill="#4a3b7c">推理引擎 <tspan font-style="italic">L</tspan><tspan font-size="13" dy="4">θ</tspan><tspan dy="-4"> </tspan></text>
+
+  <rect x="370" y="210" width="220" height="58" rx="10" fill="#fdf7eb" stroke="#cb9756" stroke-width="3"/>
+  <text x="480" y="246" text-anchor="middle" font-size="19" font-weight="700" fill="#a8692f">控制控制器 π</text>
+
+  <rect x="630" y="210" width="240" height="58" rx="10" fill="#e8eef9" stroke="#4a6aa5" stroke-width="3"/>
+  <text x="750" y="246" text-anchor="middle" font-size="19" font-weight="700" fill="#1f3466">显式画像模块 <tspan font-style="italic">P</tspan></text>
+
+  <line x1="336" y1="239" x2="364" y2="239" stroke="#5b646f" stroke-width="3" marker-start="url(#ah)" marker-end="url(#ah2)"/>
+  <line x1="596" y1="239" x2="624" y2="239" stroke="#5b646f" stroke-width="3" marker-start="url(#ah)" marker-end="url(#ah2)"/>
+
+  <!-- 第二行：记忆 / 工具 -->
+  <rect x="90" y="316" width="330" height="154" rx="12" fill="#f5f3fb" stroke="#6c63a1" stroke-width="3"/>
+  <text x="106" y="344" font-size="18" font-weight="700" fill="#4a3b7c">记忆模块 <tspan font-style="italic">M</tspan></text>
+  <rect x="104" y="358" width="150" height="96" rx="8" fill="#ffffff" stroke="#a89fce" stroke-width="1.8"/>
+  <text x="179" y="402" text-anchor="middle" font-size="15.5" fill="#333333">工作记忆</text>
+  <text x="179" y="426" text-anchor="middle" font-size="13" fill="#7a71a5">(Working)</text>
+  <rect x="262" y="358" width="146" height="96" rx="8" fill="#ffffff" stroke="#a89fce" stroke-width="1.8"/>
+  <text x="335" y="402" text-anchor="middle" font-size="15.5" fill="#333333">情节记忆</text>
+  <text x="335" y="426" text-anchor="middle" font-size="13" fill="#7a71a5">(Episodic)</text>
+
+  <rect x="430" y="316" width="440" height="154" rx="12" fill="#fdf7eb" stroke="#cb9756" stroke-width="3"/>
+  <text x="446" y="344" font-size="18" font-weight="700" fill="#a8692f">调用工具集 <tspan font-style="italic">T</tspan></text>
+  <rect x="444" y="368" width="97" height="60" rx="8" fill="#ffffff" stroke="#e0b983" stroke-width="1.8"/>
+  <text x="492" y="403" text-anchor="middle" font-size="15" fill="#333333">检索工具</text>
+  <rect x="549" y="368" width="97" height="60" rx="8" fill="#ffffff" stroke="#e0b983" stroke-width="1.8"/>
+  <text x="597" y="403" text-anchor="middle" font-size="15" fill="#333333">天气 API</text>
+  <rect x="654" y="368" width="97" height="60" rx="8" fill="#ffffff" stroke="#e0b983" stroke-width="1.8"/>
+  <text x="702" y="403" text-anchor="middle" font-size="15" fill="#333333">数据库</text>
+  <rect x="759" y="368" width="97" height="60" rx="8" fill="#ffffff" stroke="#e0b983" stroke-width="1.8"/>
+  <text x="807" y="403" text-anchor="middle" font-size="15" fill="#333333">更多工具</text>
+
+  <!-- 纵向双向箭头 -->
+  <line x1="210" y1="272" x2="210" y2="310" stroke="#5b646f" stroke-width="3" marker-start="url(#ah)" marker-end="url(#ah2)"/>
+  <line x1="480" y1="272" x2="480" y2="310" stroke="#5b646f" stroke-width="3" marker-start="url(#ah)" marker-end="url(#ah2)"/>
+
+  <!-- 执行动作 a_t -->
+  <line x1="480" y1="508" x2="480" y2="540" stroke="#5b646f" stroke-width="3"/>
+  <polygon points="480,554 472,542 488,542" fill="#3f4650"/>
+  <text x="492" y="540" font-size="16" fill="#555c66">（执行动作 <tspan font-style="italic">a</tspan><tspan font-size="12" dy="4">t</tspan><tspan dy="-4">）</tspan></text>
+
+  <!-- 底部：环境 / 传统引擎 / 物品空间 -->
+  <rect x="60" y="556" width="240" height="54" rx="10" fill="#f0edfa" stroke="#6c63a1" stroke-width="3"/>
+  <text x="180" y="591" text-anchor="middle" font-size="19" font-weight="700" fill="#4a3b7c">外部环境 <tspan font-style="italic">E</tspan></text>
+  <rect x="360" y="556" width="240" height="54" rx="10" fill="#e8eef9" stroke="#4a6aa5" stroke-width="3"/>
+  <text x="480" y="591" text-anchor="middle" font-size="19" font-weight="700" fill="#1f3466">传统推荐引擎 <tspan font-style="italic">R</tspan></text>
+  <rect x="660" y="556" width="240" height="54" rx="10" fill="#f5f8f3" stroke="#74885a" stroke-width="3"/>
+  <text x="780" y="591" text-anchor="middle" font-size="19" font-weight="700" fill="#2f4a1f">物品空间 <tspan font-style="italic">I</tspan></text>
+
+  <line x1="306" y1="583" x2="354" y2="583" stroke="#5b646f" stroke-width="3" marker-start="url(#ah)" marker-end="url(#ah2)"/>
+  <line x1="606" y1="583" x2="654" y2="583" stroke="#5b646f" stroke-width="3" marker-start="url(#ah)" marker-end="url(#ah2)"/>
+</svg>

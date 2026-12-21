@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="556" viewBox="0 0 960 620" font-family="'Microsoft YaHei','PingFang SC','Hiragino Sans GB','Noto Sans CJK SC',sans-serif" role="img" aria-label="从传统推荐系统到智能体推荐系统（Agentic RS）的范式转移">
+  <title>从传统推荐系统到智能体推荐系统（Agentic RS）的范式转移</title>
+  <rect width="960" height="620" fill="#ffffff"/>
+
+  <!-- 传统推荐范式 -->
+  <rect x="40" y="30" width="290" height="80" rx="12" fill="#f1f3f7" stroke="#5b6577" stroke-width="3"/>
+  <text x="185" y="66" text-anchor="middle" font-size="22" font-weight="700" fill="#333a46">传统推荐系统</text>
+  <text x="185" y="92" text-anchor="middle" font-size="15" fill="#6b7380">静态映射 · 打分排序</text>
+
+  <line x1="334" y1="70" x2="614" y2="70" stroke="#5b6577" stroke-width="2.5" stroke-dasharray="8 6"/>
+  <polygon points="622,70 608,63 608,77" fill="#5b6577"/>
+  <text x="478" y="56" text-anchor="middle" font-size="16" fill="#5b6577">单向 · 静态列表</text>
+
+  <rect x="630" y="30" width="290" height="80" rx="12" fill="#f1f3f7" stroke="#5b6577" stroke-width="3"/>
+  <text x="775" y="66" text-anchor="middle" font-size="22" font-weight="700" fill="#333a46">用户</text>
+  <text x="775" y="92" text-anchor="middle" font-size="15" fill="#6b7380">被动接受 · 点击</text>
+
+  <!-- 范式转移 -->
+  <line x1="185" y1="110" x2="185" y2="178" stroke="#74885a" stroke-width="3.5"/>
+  <polygon points="185,190 176,175 194,175" fill="#74885a"/>
+  <text x="204" y="158" font-size="17" fill="#4a6e36">范式转移：升级为目标决策支持与多轮主动交互</text>
+
+  <!-- 智能体推荐系统 -->
+  <rect x="40" y="190" width="880" height="400" rx="18" fill="#f3f8f3" stroke="#74885a" stroke-width="3.5"/>
+
+  <g transform="translate(-48.8,186) scale(0.62)">
+    <line x1="240" y1="51" x2="240" y2="62" stroke="#4b66a4" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="240" cy="47" r="4.5" fill="#4b66a4"/>
+    <rect x="215" y="62" width="50" height="38" rx="10" fill="#ffffff" stroke="#4b66a4" stroke-width="4.5"/>
+    <line x1="206" y1="72" x2="206" y2="90" stroke="#4b66a4" stroke-width="5.5" stroke-linecap="round"/>
+    <line x1="274" y1="72" x2="274" y2="90" stroke="#4b66a4" stroke-width="5.5" stroke-linecap="round"/>
+    <circle cx="229" cy="79" r="4.2" fill="#4b66a4"/>
+    <circle cx="251" cy="79" r="4.2" fill="#4b66a4"/>
+    <path d="M233 91 h14" stroke="#4b66a4" stroke-width="3.5" stroke-linecap="round"/>
+  </g>
+  <text x="136" y="242" font-size="26" font-weight="700" fill="#2f4a1f">智能体推荐系统（Agentic RS）</text>
+
+  <!-- LLM 内核 -->
+  <rect x="80" y="258" width="800" height="60" rx="10" fill="#e8eef9" stroke="#4a6aa5" stroke-width="3"/>
+  <g transform="translate(-86.1,123.4) scale(0.62)" stroke="#4a6aa5" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M320 247 c-4-7-14-8-19-2 c-8-1-13 6-11 13 c-7 4-7 14 0 18 c-2 8 6 14 13 11 c3 5 12 5 17 0 z"/>
+    <path d="M320 247 c4-7 14-8 19-2 c8-1 13 6 11 13 c7 4 7 14 0 18 c2 8-6 14-13 11 c-3 5-12 5-17 0 z"/>
+    <path d="M320 249 v44"/>
+    <path d="M304 256 c4 3 4 8 0 11 M336 256 c-4 3-4 8 0 11 M303 276 c4 3 4 8 0 11 M337 276 c-4 3-4 8 0 11"/>
+  </g>
+  <text x="480" y="296" text-anchor="middle" font-size="22" font-weight="700" fill="#1f3466">大语言模型内核（LLM Engine）</text>
+
+  <!-- 连接到三个模块 -->
+  <path d="M480 318 V336 M200 336 H760 M200 336 V350 M480 336 V350 M760 336 V350" stroke="#5b646f" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+  <g fill="#3f4650">
+    <polygon points="200,358 192,346 208,346"/>
+    <polygon points="480,358 472,346 488,346"/>
+    <polygon points="760,358 752,346 768,346"/>
+  </g>
+
+  <!-- 画像模块 -->
+  <rect x="80" y="358" width="240" height="190" rx="12" fill="#fdf7eb" stroke="#cb9756" stroke-width="3"/>
+  <g transform="translate(81.5,198) scale(0.75)">
+    <circle cx="46" cy="252.5" r="12.5" fill="#c98a3c"/>
+    <path d="M27 288 C27 277 35 268 46 268 C57 268 65 277 65 288 Z" fill="#c98a3c"/>
+  </g>
+  <text x="142" y="403" font-size="20" font-weight="700" fill="#a8692f">画像 Profile</text>
+  <line x1="96" y1="426" x2="304" y2="426" stroke="#cb9756" stroke-width="2"/>
+  <text x="96" y="462" font-size="16.5" fill="#333333">Like / Dislike / Expect</text>
+  <text x="96" y="494" font-size="16.5" fill="#333333">动态更新 · 显式维护</text>
+
+  <!-- 记忆模块 -->
+  <rect x="360" y="358" width="240" height="190" rx="12" fill="#f5f3fb" stroke="#6c63a1" stroke-width="3"/>
+  <g transform="translate(197.9,231.4) scale(0.62)" stroke="#5d4f8f" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M320 247 c-4-7-14-8-19-2 c-8-1-13 6-11 13 c-7 4-7 14 0 18 c-2 8 6 14 13 11 c3 5 12 5 17 0 z"/>
+    <path d="M320 247 c4-7 14-8 19-2 c8-1 13 6 11 13 c7 4 7 14 0 18 c2 8-6 14-13 11 c-3 5-12 5-17 0 z"/>
+    <path d="M320 249 v44"/>
+    <path d="M304 256 c4 3 4 8 0 11 M336 256 c-4 3-4 8 0 11 M303 276 c4 3 4 8 0 11 M337 276 c-4 3-4 8 0 11"/>
+  </g>
+  <text x="422" y="403" font-size="20" font-weight="700" fill="#4a3b7c">记忆 Memory</text>
+  <line x1="376" y1="426" x2="584" y2="426" stroke="#6c63a1" stroke-width="2"/>
+  <text x="376" y="462" font-size="16.5" fill="#333333">Working / Episodic</text>
+  <text x="376" y="494" font-size="16.5" fill="#333333">语义知识 · 长效记忆</text>
+
+  <!-- 工具箱 -->
+  <rect x="640" y="358" width="240" height="190" rx="12" fill="#f1f8f8" stroke="#4a7c88" stroke-width="3"/>
+  <g transform="translate(469,-230.5) scale(0.85)">
+    <line x1="235" y1="746" x2="248" y2="733" stroke="#3f66a8" stroke-width="7.5" stroke-linecap="round"/>
+    <circle cx="251.5" cy="729.5" r="9.5" fill="#3f66a8"/>
+    <polygon points="253.3,732.7 263.9,722.1 258.9,717.1 248.3,727.7" fill="#f1f8f8"/>
+    <circle cx="236" cy="745" r="2.2" fill="#f1f8f8"/>
+  </g>
+  <text x="702" y="403" font-size="20" font-weight="700" fill="#2e6a73">工具箱 Tool Set</text>
+  <line x1="656" y1="426" x2="864" y2="426" stroke="#4a7c88" stroke-width="2"/>
+  <text x="656" y="462" font-size="16.5" fill="#333333">检索 · 天气 API · 数据库</text>
+  <text x="656" y="494" font-size="16.5" fill="#333333">调用与结果验证机制</text>
+</svg>

@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="378" viewBox="0 0 960 422" font-family="'Microsoft YaHei','PingFang SC','Hiragino Sans GB','Noto Sans CJK SC',sans-serif" role="img" aria-label="三级阶梯式记忆架构">
+  <title>三级阶梯式记忆架构</title>
+  <rect width="960" height="422" fill="#ffffff"/>
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#5b646f"/>
+    </marker>
+  </defs>
+
+  <text x="480" y="40" text-anchor="middle" font-size="24" font-weight="700" fill="#1a2a55">三级阶梯式记忆架构（Memory Module）</text>
+
+  <!-- 行 1：工作记忆 -->
+  <circle cx="48" cy="106" r="14" fill="#6c63a1"/>
+  <text x="48" y="112" text-anchor="middle" font-size="16" font-weight="700" fill="#ffffff">1</text>
+  <rect x="72" y="58" width="272" height="96" rx="10" fill="#f5f3fb" stroke="#6c63a1" stroke-width="2.8"/>
+  <text x="88" y="102" font-size="18" font-weight="700" fill="#4a3b7c">工作记忆</text>
+  <text x="88" y="128" font-size="13.5" fill="#7a71a5">(Working Memory)</text>
+  <line x1="346" y1="106" x2="406" y2="106" stroke="#5b646f" stroke-width="3" marker-end="url(#ah)"/>
+  <rect x="420" y="58" width="480" height="96" rx="10" fill="#f7f8fa" stroke="#8a93a3" stroke-width="2.5"/>
+  <text x="438" y="100" font-size="17" font-weight="700" fill="#333a46">临时候选总线（Candidate Bus）</text>
+  <text x="438" y="128" font-size="14.5" fill="#555c66">当前轮次处理中的物品池与推理状态（与 Prompt 物理隔离）</text>
+
+  <!-- 行 2：情节记忆 -->
+  <circle cx="48" cy="214" r="14" fill="#6c63a1"/>
+  <text x="48" y="220" text-anchor="middle" font-size="16" font-weight="700" fill="#ffffff">2</text>
+  <rect x="72" y="166" width="272" height="96" rx="10" fill="#f5f3fb" stroke="#6c63a1" stroke-width="2.8"/>
+  <text x="88" y="210" font-size="18" font-weight="700" fill="#4a3b7c">情节记忆</text>
+  <text x="88" y="236" font-size="13.5" fill="#7a71a5">(Episodic Memory)</text>
+  <line x1="346" y1="214" x2="406" y2="214" stroke="#5b646f" stroke-width="3" marker-end="url(#ah)"/>
+  <rect x="420" y="166" width="480" height="96" rx="10" fill="#f7f8fa" stroke="#8a93a3" stroke-width="2.5"/>
+  <text x="438" y="208" font-size="17" font-weight="700" fill="#333a46">用户交互事件序列（Vector DB）</text>
+  <text x="438" y="236" font-size="14.5" fill="#555c66">历史反馈 · 点击轨迹 · 特定轮对话</text>
+
+  <!-- 行 3：语义与世界记忆 -->
+  <circle cx="48" cy="322" r="14" fill="#6c63a1"/>
+  <text x="48" y="328" text-anchor="middle" font-size="16" font-weight="700" fill="#ffffff">3</text>
+  <rect x="72" y="274" width="272" height="104" rx="10" fill="#f5f3fb" stroke="#6c63a1" stroke-width="2.8"/>
+  <text x="88" y="318" font-size="18" font-weight="700" fill="#4a3b7c">语义与世界记忆</text>
+  <text x="88" y="344" font-size="13.5" fill="#7a71a5">(Semantic &amp; World Memory)</text>
+  <line x1="346" y1="326" x2="406" y2="326" stroke="#5b646f" stroke-width="3" marker-end="url(#ah)"/>
+  <rect x="420" y="274" width="480" height="104" rx="10" fill="#f7f8fa" stroke="#8a93a3" stroke-width="2.5"/>
+  <text x="438" y="318" font-size="17" font-weight="700" fill="#333a46">领域常识 · 物理约束 · 百科事实</text>
+  <text x="438" y="346" font-size="14.5" fill="#555c66">常识规则 · 网络搜索结果（Web Search）</text>
+</svg>
