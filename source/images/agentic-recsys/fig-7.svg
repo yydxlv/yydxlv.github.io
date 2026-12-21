@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="537" viewBox="0 0 960 600" font-family="'Microsoft YaHei','PingFang SC','Hiragino Sans GB','Noto Sans CJK SC',sans-serif" role="img" aria-label="轨迹级评估：八维评估向量 m(τ)">
+  <title>轨迹级评估：八维评估向量 m(τ)</title>
+  <rect width="960" height="600" fill="#ffffff"/>
+  <text x="480" y="36" text-anchor="middle" font-size="23" font-weight="700" fill="#1a2a55">轨迹级评估：八维评估向量 m(τ)</text>
+
+  <!-- 1. m_rec 最终推荐效用 -->
+  <rect x="24" y="56" width="219" height="252" rx="10" fill="#fdf7eb" stroke="#cb9756" stroke-width="2.5"/>
+  <circle cx="48" cy="81" r="12" fill="#cb9756"/>
+  <text x="48" y="86" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">1</text>
+  <text x="68" y="87" font-size="17" font-weight="700" fill="#a8692f"><tspan font-style="italic">m</tspan><tspan font-size="11" dy="3">rec</tspan></text>
+  <text x="38" y="116" font-size="18.5" font-weight="700" fill="#333a46">最终推荐效用</text>
+  <text x="38" y="136" font-size="11.5" fill="#7a8598">Recommendation Outcome</text>
+  <line x1="38" y1="146" x2="229" y2="146" stroke="#cb9756" stroke-width="1.5"/>
+  <text x="38" y="168" font-size="11.5" font-weight="700" fill="#a8692f">评测核心</text>
+  <text x="38" y="187" font-size="13.5" fill="#333333">最终推荐物品的业务质量</text>
+  <text x="38" y="218" font-size="11.5" font-weight="700" fill="#a8692f">常用指标</text>
+  <text x="38" y="237" font-size="12.5" fill="#333333">NDCG · Recall · HR · CTR/CVR</text>
+
+  <!-- 2. m_int 交互质量 -->
+  <rect x="255" y="56" width="219" height="252" rx="10" fill="#e8eef9" stroke="#4a6aa5" stroke-width="2.5"/>
+  <circle cx="279" cy="81" r="12" fill="#4a6aa5"/>
+  <text x="279" y="86" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">2</text>
+  <text x="299" y="87" font-size="17" font-weight="700" fill="#1f3466"><tspan font-style="italic">m</tspan><tspan font-size="11" dy="3">int</tspan></text>
+  <text x="269" y="116" font-size="18.5" font-weight="700" fill="#333a46">交互质量</text>
+  <text x="269" y="136" font-size="11.5" fill="#7a8598">Interaction Quality</text>
+  <line x1="269" y1="146" x2="460" y2="146" stroke="#4a6aa5" stroke-width="1.5"/>
+  <text x="269" y="168" font-size="11.5" font-weight="700" fill="#1f3466">评测核心</text>
+  <text x="269" y="187" font-size="13.5" fill="#333333">多轮偏好激发的顺畅度</text>
+  <text x="269" y="218" font-size="11.5" font-weight="700" fill="#1f3466">常用指标</text>
+  <text x="269" y="237" font-size="12.5" fill="#333333">平均交互轮数 · 任务完结率</text>
+  <text x="269" y="255" font-size="12.5" fill="#333333">留存率 · 满意度</text>
+
+  <!-- 3. m_gen 文本生成质量 -->
+  <rect x="486" y="56" width="219" height="252" rx="10" fill="#f5f3fb" stroke="#6c63a1" stroke-width="2.5"/>
+  <circle cx="510" cy="81" r="12" fill="#6c63a1"/>
+  <text x="510" y="86" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">3</text>
+  <text x="530" y="87" font-size="17" font-weight="700" fill="#4a3b7c"><tspan font-style="italic">m</tspan><tspan font-size="11" dy="3">gen</tspan></text>
+  <text x="500" y="116" font-size="18.5" font-weight="700" fill="#333a46">文本生成质量</text>
+  <text x="500" y="136" font-size="11.5" fill="#7a8598">Generated Output Quality</text>
+  <line x1="500" y1="146" x2="691" y2="146" stroke="#6c63a1" stroke-width="1.5"/>
+  <text x="500" y="168" font-size="11.5" font-weight="700" fill="#4a3b7c">评测核心</text>
+  <text x="500" y="187" font-size="13.5" fill="#333333">推荐理由与澄清问题的表达质量</text>
+  <text x="500" y="218" font-size="11.5" font-weight="700" fill="#4a3b7c">常用指标</text>
+  <text x="500" y="237" font-size="12.5" fill="#333333">Clarity · Relevance · Helpfulness</text>
+  <text x="500" y="255" font-size="12.5" fill="#333333">BLEU/ROUGE 仅作辅助</text>
+
+  <!-- 4. m_ground 事实依据度 -->
+  <rect x="717" y="56" width="219" height="252" rx="10" fill="#f1f8f8" stroke="#4a7c88" stroke-width="2.5"/>
+  <circle cx="741" cy="81" r="12" fill="#4a7c88"/>
+  <text x="741" y="86" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">4</text>
+  <text x="761" y="87" font-size="17" font-weight="700" fill="#2e6a73"><tspan font-style="italic">m</tspan><tspan font-size="11" dy="3">ground</tspan></text>
+  <text x="731" y="116" font-size="18.5" font-weight="700" fill="#333a46">事实依据度</text>
+  <text x="731" y="136" font-size="11.5" fill="#7a8598">Grounding &amp; Faithfulness</text>
+  <line x1="731" y1="146" x2="922" y2="146" stroke="#4a7c88" stroke-width="1.5"/>
+  <text x="731" y="168" font-size="11.5" font-weight="700" fill="#2e6a73">评测核心</text>
+  <text x="731" y="187" font-size="13.5" fill="#333333">是否锚定在检索到的证据上</text>
+  <text x="731" y="218" font-size="11.5" font-weight="700" fill="#2e6a73">常用指标</text>
+  <text x="731" y="237" font-size="12.5" fill="#333333">声称级引用准确率 · 忠实度</text>
+  <text x="731" y="255" font-size="12.5" fill="#333333">幻觉率</text>
+
+  <!-- 5. m_tool 工具与规划行为 -->
+  <rect x="24" y="322" width="219" height="252" rx="10" fill="#e8eef9" stroke="#4a6aa5" stroke-width="2.5"/>
+  <circle cx="48" cy="347" r="12" fill="#4a6aa5"/>
+  <text x="48" y="352" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">5</text>
+  <text x="68" y="353" font-size="17" font-weight="700" fill="#1f3466"><tspan font-style="italic">m</tspan><tspan font-size="11" dy="3">tool</tspan></text>
+  <text x="38" y="382" font-size="18.5" font-weight="700" fill="#333a46">工具与规划行为</text>
+  <text x="38" y="402" font-size="11.5" fill="#7a8598">Tool &amp; Planning Trace</text>
+  <line x1="38" y1="412" x2="229" y2="412" stroke="#4a6aa5" stroke-width="1.5"/>
+  <text x="38" y="434" font-size="11.5" font-weight="700" fill="#1f3466">评测核心</text>
+  <text x="38" y="453" font-size="13.5" fill="#333333">外部 API 调用路径是否合理</text>
+  <text x="38" y="484" font-size="11.5" font-weight="700" fill="#1f3466">常用指标</text>
+  <text x="38" y="503" font-size="12.5" fill="#333333">工具选对率 · 参数合规率</text>
+  <text x="38" y="521" font-size="12.5" fill="#333333">报错恢复率 · 死循环检测</text>
+
+  <!-- 6. m_mem 记忆读写一致性 -->
+  <rect x="255" y="322" width="219" height="252" rx="10" fill="#f5f3fb" stroke="#6c63a1" stroke-width="2.5"/>
+  <circle cx="279" cy="347" r="12" fill="#6c63a1"/>
+  <text x="279" y="352" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">6</text>
+  <text x="299" y="353" font-size="17" font-weight="700" fill="#4a3b7c"><tspan font-style="italic">m</tspan><tspan font-size="11" dy="3">mem</tspan></text>
+  <text x="269" y="382" font-size="18.5" font-weight="700" fill="#333a46">记忆读写一致性</text>
+  <text x="269" y="402" font-size="11.5" fill="#7a8598">Memory Dynamics</text>
+  <line x1="269" y1="412" x2="460" y2="412" stroke="#6c63a1" stroke-width="1.5"/>
+  <text x="269" y="434" font-size="11.5" font-weight="700" fill="#4a3b7c">评测核心</text>
+  <text x="269" y="453" font-size="13.5" fill="#333333">记忆读写是否自我矛盾</text>
+  <text x="269" y="484" font-size="11.5" font-weight="700" fill="#4a3b7c">常用指标</text>
+  <text x="269" y="503" font-size="12.5" fill="#333333">检索精准度 · 矛盾率</text>
+  <text x="269" y="521" font-size="12.5" fill="#333333">陈旧记忆清洗延迟</text>
+
+  <!-- 7. m_safe 安全性与稳健度 -->
+  <rect x="486" y="322" width="219" height="252" rx="10" fill="#f3f8f3" stroke="#74885a" stroke-width="2.5"/>
+  <circle cx="510" cy="347" r="12" fill="#74885a"/>
+  <text x="510" y="352" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">7</text>
+  <text x="530" y="353" font-size="17" font-weight="700" fill="#2f4a1f"><tspan font-style="italic">m</tspan><tspan font-size="11" dy="3">safe</tspan></text>
+  <text x="500" y="382" font-size="18.5" font-weight="700" fill="#333a46">安全性与稳健度</text>
+  <text x="500" y="402" font-size="11.5" fill="#7a8598">Safety, Privacy &amp; Trustworthiness</text>
+  <line x1="500" y1="412" x2="691" y2="412" stroke="#74885a" stroke-width="1.5"/>
+  <text x="500" y="434" font-size="11.5" font-weight="700" fill="#2f4a1f">评测核心</text>
+  <text x="500" y="453" font-size="13.5" fill="#333333">抵御对抗攻击与保护隐私</text>
+  <text x="500" y="484" font-size="11.5" font-weight="700" fill="#2f4a1f">常用指标</text>
+  <text x="500" y="503" font-size="12.5" fill="#333333">越狱防守率 · 敏感数据泄露率</text>
+  <text x="500" y="521" font-size="12.5" fill="#333333">毒性过滤率</text>
+
+  <!-- 8. m_cost 部署性价比 -->
+  <rect x="717" y="322" width="219" height="252" rx="10" fill="#f1f8f8" stroke="#4a7c88" stroke-width="2.5"/>
+  <circle cx="741" cy="347" r="12" fill="#4a7c88"/>
+  <text x="741" y="352" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">8</text>
+  <text x="761" y="353" font-size="17" font-weight="700" fill="#2e6a73"><tspan font-style="italic">m</tspan><tspan font-size="11" dy="3">cost</tspan></text>
+  <text x="731" y="382" font-size="18.5" font-weight="700" fill="#333a46">部署性价比</text>
+  <text x="731" y="402" font-size="11.5" fill="#7a8598">Deployment Cost</text>
+  <line x1="731" y1="412" x2="922" y2="412" stroke="#4a7c88" stroke-width="1.5"/>
+  <text x="731" y="434" font-size="11.5" font-weight="700" fill="#2e6a73">评测核心</text>
+  <text x="731" y="453" font-size="13.5" fill="#333333">工程上能否真正承载</text>
+  <text x="731" y="484" font-size="11.5" font-weight="700" fill="#2e6a73">常用指标</text>
+  <text x="731" y="503" font-size="12.5" fill="#333333">平均延迟 · P99 延迟 · Token / 算力成本</text>
+</svg>

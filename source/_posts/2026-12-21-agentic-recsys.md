@@ -255,20 +255,11 @@ m(\tau) = (m_{\text{rec}}, m_{\text{int}}, m_{\text{gen}}, m_{\text{ground}}, m_
 $$
 </div>
 
-各维度的含义与衡量准则见下表（对应综述原文 Table 6）：
+各维度的评测核心与常用指标见下图：
 
-| 维度 | 评测核心 | 常用指标 |
-| --- | --- | --- |
-| 最终推荐效用 @@MI6d5f7b5c746578747b7265637d7d@@（Recommendation Outcome） | 最终推荐物品的业务质量 | NDCG、Recall、HR（Hit Ratio）、CTR/CVR |
-| 交互质量 @@MI6d5f7b5c746578747b696e747d7d@@（Interaction Quality） | 多轮偏好激发（preference elicitation）的顺畅度 | 平均交互轮数（Average Turns，越少说明越快逼近意图）、任务完结率（Task Completion）、用户留存率、满意度 |
-| 文本生成质量 @@MI6d5f7b5c746578747b67656e7d7d@@（Generated Output Quality） | 推荐理由与澄清问题的表达质量（communicative quality） | Clarity（清晰度）、Relevance（相关性）、Helpfulness（帮助度）；BLEU/ROUGE 等传统 NLP 指标仅作辅助 |
-| 事实依据度 @@MI6d5f7b5c746578747b67726f756e647d7d@@（Grounding & Faithfulness） | 解释或理由是否真正锚定在系统检索到的证据上 | Claim-level citation accuracy（声称级引用准确率）、Faithfulness（忠实度）、Hallucination Rate（幻觉率） |
-| 工具与规划行为 @@MI6d5f7b5c746578747b746f6f6c7d7d@@（Tool & Planning Trace） | 调用外部 API 的路径是否合理 | Tool-selection Accuracy（工具选对率）、Argument Validity（参数合规率）、Recovery Success（报错恢复成功率）、是否存在死循环调用 |
-| 记忆读写一致性 @@MI6d5f7b5c746578747b6d656d7d7d@@（Memory Dynamics） | 记忆读写是否出现自我矛盾 | 记忆检索精准度、Contradiction Rate（前后矛盾率）、陈旧记忆清洗延迟 |
-| 安全性与稳健度 @@MI6d5f7b5c746578747b736166657d7d@@（Safety, Privacy & Trustworthiness） | 抵御对抗攻击与保护隐私的能力 | Jailbreak Defense Rate（越狱防守率）、敏感数据泄露率、毒性过滤率 |
-| 部署性价比 @@MI6d5f7b5c746578747b636f73747d7d@@（Deployment Cost） | 工程上能否真正承载 | 单次推荐平均延迟、P99 尾部延迟、每万次推荐消耗的 Token 总量与算力成本 |
+![轨迹级评估：八维评估向量 m(τ)](/images/agentic-recsys/fig-7.svg)
 
-<p class="fig-caption"><span class="fig-no">表 1</span>八维评估向量：各维度的评测核心与常用指标（对应综述 Table 6）</p>
+<p class="fig-caption"><span class="fig-no">图 7</span>轨迹级评估：八维评估向量 m(τ) 各维度的评测核心与常用指标</p>
 
 * * *
 
