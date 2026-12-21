@@ -181,3 +181,40 @@ body:has(#no-heading-num) #card-toc .toc-number {
 #card-toc .toc-level-4 {
   display: none;
 }
+
+/* 算法伪代码块：标题条 + 行号 + 循环缩进（论文算法框风格） */
+.post-content .algo-block {
+  margin: 20px 0 26px;
+  padding: 12px 18px 10px;
+  border: 1px solid rgba(127, 127, 127, 0.35);
+  border-left: 3px solid var(--theme-color, #6ea8d8);
+  border-radius: 8px;
+  background: rgba(127, 127, 127, 0.06);
+  line-height: 1.95;
+}
+.post-content .algo-title {
+  font-weight: 700;
+  padding-bottom: 5px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid rgba(127, 127, 127, 0.25);
+}
+.post-content .algo-line {
+  display: flex;
+  align-items: baseline;
+}
+.post-content .algo-no {
+  flex: 0 0 2.2em;
+  padding-right: 0.7em;
+  text-align: right;
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 0.82em;
+  color: #9aa4b2;
+  user-select: none;
+}
+.post-content .algo-body {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.post-content .algo-ind .algo-body {
+  padding-left: 2em;
+}

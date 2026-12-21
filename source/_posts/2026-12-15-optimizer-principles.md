@@ -101,17 +101,16 @@ $$
 
 ### 1.1 预备知识
 
-**算法 1.1 Adam**
-
-| 步骤 | 内容 |
-| --- | --- |
-| 1 | 初始化 @@MI6d5f302c5c20765f302c5c205c74686574615f31@@。 |
-| 2 | 对 @@MI6b203d2031205c746f205c696e667479@@ 执行： |
-| 3 | 从 @@MI5c7b302c20312c205c646f74732c206e2d315c7d@@ 中均匀采样 @@MI5c7461755f6b@@ |
-| 4 | @@MI6d5f6b203d205c626574615f31206d5f7b6b2d317d202b202831202d205c626574615f31295c6e61626c61205c656c6c5f7b5c7461755f6b7d285c74686574615f6b29@@ |
-| 5 | @@MI765f6b203d205c626574615f3220765f7b6b2d317d202b202831202d205c626574615f32295c6e61626c61205c656c6c5f7b5c7461755f6b7d285c74686574615f6b29205c63697263205c6e61626c61205c656c6c5f7b5c7461755f6b7d285c74686574615f6b29@@ |
-| 6 | @@MI5c74686574615f7b6b2b317d203d205c74686574615f6b202d205c64667261637b5c6574615f6b7d7b5c737172747b765f6b7d202b205c657073696c6f6e7d205c63697263206d5f6b@@ |
-| 7 | 结束循环（end for） |
+<div class="algo-block">
+<div class="algo-title">算法 1.1 · Adam</div>
+<div class="algo-line"><span class="algo-no">1</span><span class="algo-body">初始化 @@MI6d5f302c5c20765f302c5c205c74686574615f31@@。</span></div>
+<div class="algo-line"><span class="algo-no">2</span><span class="algo-body"><b>for</b> @@MI6b203d2031205c746f205c696e667479@@ <b>do</b></span></div>
+<div class="algo-line algo-ind"><span class="algo-no">3</span><span class="algo-body">从 @@MI5c7b302c20312c205c646f74732c206e2d315c7d@@ 中均匀采样 @@MI5c7461755f6b@@</span></div>
+<div class="algo-line algo-ind"><span class="algo-no">4</span><span class="algo-body">@@MI6d5f6b203d205c626574615f31206d5f7b6b2d317d202b202831202d205c626574615f31295c6e61626c61205c656c6c5f7b5c7461755f6b7d285c74686574615f6b29@@</span></div>
+<div class="algo-line algo-ind"><span class="algo-no">5</span><span class="algo-body">@@MI765f6b203d205c626574615f3220765f7b6b2d317d202b202831202d205c626574615f32295c6e61626c61205c656c6c5f7b5c7461755f6b7d285c74686574615f6b29205c63697263205c6e61626c61205c656c6c5f7b5c7461755f6b7d285c74686574615f6b29@@</span></div>
+<div class="algo-line algo-ind"><span class="algo-no">6</span><span class="algo-body">@@MI5c74686574615f7b6b2b317d203d205c74686574615f6b202d205c64667261637b5c6574615f6b7d7b5c737172747b765f6b7d202b205c657073696c6f6e7d205c63697263206d5f6b@@</span></div>
+<div class="algo-line"><span class="algo-no">7</span><span class="algo-body"><b>end for</b></span></div>
+</div>
 
 **记号（Notations）。** 在全文中，我们考虑问题 (1.1)。我们用 @@MI5c7468657461@@ 表示优化变量，在深度学习场景中它指的是 NN 参数。我们用 @@MI5c6e61626c61205c656c6c5f69@@ 表示 @@MI5c656c6c5f69@@ 的梯度。Adam 的更新规则见算法 1.1。其中，@@MI6d@@ 与 @@MI76@@ 分别表示一阶动量与二阶动量，分别由超参数 @@MI5c626574615f312c205c626574615f32205c696e205b302c20315d@@ 控制。乘积 @@MI5c63697263@@、除法以及平方根运算符都是按分量（component-wise）作用的。
 
@@ -979,17 +978,16 @@ $$
 
 **动机（Motivation）.** Adam 需要为其"优化器状态"（optimizer states）占用显存：一阶与二阶动量 @@MI6d@@ 和 @@MI76@@。二者合计至少占用模型大小 2 倍的显存。这一显存消耗给 LLM 训练带来负担：训练一个 13B 模型，仅 Adam 的 @@MI6d@@ 和 @@MI76@@ 就需要约 104 GB。这对高端显卡（例如 A100-80GB）而言十分昂贵。为了支撑训练，实践中必须使用 CPU-offload 与优化器状态分片（optimizer state sharding）[Rajbhandari et al., 2020]，但这会不幸地增加延迟、拖慢训练 [Rajbhandari et al., 2021]。
 
-### 算法 4.1 · Adam-mini 的一步
-
-| 步骤 | 内容 |
-| --- | --- |
-| 1 | 按 Hessian 结构把 params 划分为 param_blocks（参数块） |
-| 2 | 对每个 param_block 循环执行： |
-| 3 | @@MI67@@ = 取出该参数块的梯度 |
-| 4 | @@MI6d203d2028312d5c626574615f31295c2c67202b205c626574615f315c2c6d@@　（一阶动量更新） |
-| 5 | @@MI765f7b5c6d617468726d7b6d65616e7d7d203d2028312d5c626574615f32295c2c5c6d617468726d7b6d65616e7d28675c6f646f74206729202b205c626574615f325c2c76@@　（二阶动量更新，块内取均值） |
-| 6 | @@MI5c6d617468726d7b706172616d7d203d205c6d617468726d7b706172616d7d202d205c6574615c2c5c64667261637b6d7d7b5c737172747b765f7b5c6d617468726d7b6d65616e7d7d7d2b5c657073696c6f6e7d@@　（参数更新） |
-| 7 | 结束循环 |
+<div class="algo-block">
+<div class="algo-title">算法 4.1 · Adam-mini 的一步</div>
+<div class="algo-line"><span class="algo-no">1</span><span class="algo-body">按 Hessian 结构把 params 划分为 param_blocks（参数块）</span></div>
+<div class="algo-line"><span class="algo-no">2</span><span class="algo-body"><b>for</b> 每个 param_block <b>do</b></span></div>
+<div class="algo-line algo-ind"><span class="algo-no">3</span><span class="algo-body">@@MI67@@ = 取出该参数块的梯度</span></div>
+<div class="algo-line algo-ind"><span class="algo-no">4</span><span class="algo-body">@@MI6d203d2028312d5c626574615f31295c2c67202b205c626574615f315c2c6d@@　（一阶动量更新）</span></div>
+<div class="algo-line algo-ind"><span class="algo-no">5</span><span class="algo-body">@@MI765f7b5c6d617468726d7b6d65616e7d7d203d2028312d5c626574615f32295c2c5c6d617468726d7b6d65616e7d28675c6f646f74206729202b205c626574615f325c2c76@@　（二阶动量更新，块内取均值）</span></div>
+<div class="algo-line algo-ind"><span class="algo-no">6</span><span class="algo-body">@@MI5c6d617468726d7b706172616d7d203d205c6d617468726d7b706172616d7d202d205c6574615c2c5c64667261637b6d7d7b5c737172747b765f7b5c6d617468726d7b6d65616e7d7d7d2b5c657073696c6f6e7d@@　（参数更新）</span></div>
+<div class="algo-line"><span class="algo-no">7</span><span class="algo-body"><b>end for</b></span></div>
+</div>
 
 <figure class="fig-block">
 <img src="/images/optimizer/fig_4_1.webp" alt="图 4.1" loading="lazy">
