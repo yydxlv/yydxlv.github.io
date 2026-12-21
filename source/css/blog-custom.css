@@ -45,8 +45,8 @@
   padding: 14px;
   border-radius: 10px;
 }
-/* Agentic RecSys 图 3 是浅色矢量图，不要 svg 通用规则里的深色底框 */
-.post-content img[src$="agentic-recsys/fig-3.svg"] {
+/* Agentic RecSys 文章插图均为浅色矢量图，不要 svg 通用规则里的深色底框 */
+.post-content img[src*="agentic-recsys/"] {
   background: transparent;
   padding: 0;
 }
@@ -162,5 +162,10 @@
 
 /* 有 no-heading-num 标记的文章：目录也隐藏自动编号，避免与标题自带编号（一、/1.1）重复 */
 body:has(#no-heading-num) #card-toc .toc-number {
+  display: none;
+}
+
+/* 文章目录只展示到二级（h2/h3），h4 小节不进入目录 */
+#card-toc .toc-level-4 {
   display: none;
 }
