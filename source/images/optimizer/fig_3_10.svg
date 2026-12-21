@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="394" viewBox="0 0 960 440" font-family="'Microsoft YaHei','PingFang SC','Hiragino Sans GB','Noto Sans CJK SC',sans-serif" role="img" aria-label="块异质二次目标上 GD 与 Adam 的轨迹（动态示意）">
+  <title>块异质二次目标上 GD 与 Adam 的轨迹（动态示意）</title>
+  <rect width="960" height="440" fill="#ffffff"/>
+  <text x="480" y="32" text-anchor="middle" font-size="22" font-weight="700" fill="#1a2a55">块异质二次目标：GD 与 Adam 的轨迹（动态示意）</text>
+  <rect x="40" y="50" width="420" height="344" rx="14" fill="#f7f9fc" stroke="#9aa9c0" stroke-width="2"/>
+  <text x="250" y="80" text-anchor="middle" font-size="17" font-weight="700" fill="#9a4034">GD：陡方向来回震荡，平坦方向几乎不动</text>
+  <ellipse cx="250" cy="252" rx="145.0" ry="24.7" fill="none" stroke="#b7c3d6" stroke-width="1.5"/>
+  <ellipse cx="250" cy="252" rx="107.3" ry="18.2" fill="none" stroke="#b7c3d6" stroke-width="1.5"/>
+  <ellipse cx="250" cy="252" rx="69.6" ry="11.8" fill="none" stroke="#b7c3d6" stroke-width="1.5"/>
+  <ellipse cx="250" cy="252" rx="34.8" ry="5.9" fill="none" stroke="#b7c3d6" stroke-width="1.5"/>
+  <path d="M 126.8 208.5 L 127.3 293.8 L 127.8 211.9 L 128.3 290.5 L 128.8 215.1 L 129.3 287.5 L 129.8 218.0 L 130.3 284.7 L 130.8 220.6 L 131.3 282.1 L 131.8 223.1 L 132.3 279.8 L 132.8 225.3 L 133.3 277.6 L 133.9 227.4 L 134.4 275.6 L 134.9 229.4 L 135.4 273.7 L 135.9 231.1 L 136.4 272.0 L 136.9 232.8 L 137.4 270.5 L 137.9 234.3 L 138.4 269.0 L 138.9 235.7 L 139.4 267.7" fill="none" stroke="#c76a5c" stroke-width="1.6" opacity="0.75"/>
+  <circle cx="250" cy="252" r="4" fill="#333a46"/>
+  <circle r="7" fill="#c0392b">
+    <animateMotion path="M 126.8 208.5 L 127.3 293.8 L 127.8 211.9 L 128.3 290.5 L 128.8 215.1 L 129.3 287.5 L 129.8 218.0 L 130.3 284.7 L 130.8 220.6 L 131.3 282.1 L 131.8 223.1 L 132.3 279.8 L 132.8 225.3 L 133.3 277.6 L 133.9 227.4 L 134.4 275.6 L 134.9 229.4 L 135.4 273.7 L 135.9 231.1 L 136.4 272.0 L 136.9 232.8 L 137.4 270.5 L 137.9 234.3 L 138.4 269.0 L 138.9 235.7 L 139.4 267.7" dur="7s" repeatCount="indefinite"/>
+  </circle>
+  <text x="250" y="380" text-anchor="middle" font-size="12.5" fill="#7a8598">红点 = 迭代位置；步长取 η = 1.9/λ_max</text>
+  <rect x="500" y="50" width="420" height="344" rx="14" fill="#f7f9fc" stroke="#9aa9c0" stroke-width="2"/>
+  <text x="710" y="80" text-anchor="middle" font-size="17" font-weight="700" fill="#2f6a44">Adam：逐坐标归一化，直接走向最优点</text>
+  <ellipse cx="710" cy="252" rx="145.0" ry="24.7" fill="none" stroke="#b7c3d6" stroke-width="1.5"/>
+  <ellipse cx="710" cy="252" rx="107.3" ry="18.2" fill="none" stroke="#b7c3d6" stroke-width="1.5"/>
+  <ellipse cx="710" cy="252" rx="69.6" ry="11.8" fill="none" stroke="#b7c3d6" stroke-width="1.5"/>
+  <ellipse cx="710" cy="252" rx="34.8" ry="5.9" fill="none" stroke="#b7c3d6" stroke-width="1.5"/>
+  <path d="M 586.8 208.5 L 710 252" fill="none" stroke="#5b86c5" stroke-width="1.8" stroke-dasharray="5 4"/>
+  <circle cx="710" cy="252" r="4" fill="#333a46"/>
+  <circle r="7" fill="#1f4f9c">
+    <animateMotion path="M 586.8 208.5 L 710 252" dur="2.6s" repeatCount="indefinite"/>
+  </circle>
+  <text x="710" y="380" text-anchor="middle" font-size="12.5" fill="#7a8598">蓝点 = 迭代位置；两个坐标各自归一到同一尺度</text>
+  <text x="480" y="428" text-anchor="middle" font-size="12.5" fill="#7a8598">示意（非按比例）：f(x, y) = ½(λ₁·y² + λ₂·x²)，λ₁ ≫ λ₂；GD 的收敛率看 κ = λ₁/λ₂，Adam 的收敛率看块内条件数。</text>
+</svg>

@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="376" viewBox="0 0 960 420" font-family="'Microsoft YaHei','PingFang SC','Hiragino Sans GB','Noto Sans CJK SC',sans-serif" role="img" aria-label="β₂ 与 Adam 的更新方向（动态示意）">
+  <title>β₂ 与 Adam 的更新方向（动态示意）</title>
+  <rect width="960" height="420" fill="#ffffff"/>
+  <defs>
+    <marker id="ag" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L10 10 z" fill="#2f6a44"/></marker>
+    <marker id="ab" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L10 10 z" fill="#1f4f9c"/></marker>
+  </defs>
+  <text x="480" y="34" text-anchor="middle" font-size="22" font-weight="700" fill="#1a2a55">β₂ 与 Adam 的更新方向（动态示意）</text>
+
+  <rect x="40" y="54" width="420" height="330" rx="14" fill="#f7f9fc" stroke="#9aa9c0" stroke-width="2"/>
+  <text x="250" y="86" text-anchor="middle" font-size="18" font-weight="700" fill="#9a4034">β₂ 较小：方向可能翻到反侧</text>
+  <circle cx="230" cy="250" r="90" fill="none" stroke="#c9d2e0" stroke-width="1.5" stroke-dasharray="6 5"/>
+  <line x1="230" y1="250" x2="356" y2="250" stroke="#2f6a44" stroke-width="4" marker-end="url(#ag)"/>
+  <text x="364" y="244" font-size="13.5" fill="#2f6a44">−∇ℓ</text>
+  <g transform="rotate(0 230 250)">
+    <line x1="230" y1="250" x2="334" y2="250" stroke="#1f4f9c" stroke-width="4" marker-end="url(#ab)"/>
+    <animateTransform attributeName="transform" type="rotate" values="0 230 250; 150 230 250; 0 230 250" dur="5s" repeatCount="indefinite"/>
+  </g>
+  <circle cx="230" cy="250" r="5" fill="#333a46"/>
+  <text x="250" y="348" text-anchor="middle" font-size="14" fill="#555c66">更新方向转到 90° 以外 → 变成上升方向</text>
+  <text x="250" y="368" text-anchor="middle" font-size="12.5" fill="#7a8598">绿 = −∇ℓ 梯度方向；蓝 = Adam 更新方向 −m/√v；虚线圆为 90° 边界</text>
+
+  <rect x="500" y="54" width="420" height="330" rx="14" fill="#f7f9fc" stroke="#9aa9c0" stroke-width="2"/>
+  <text x="710" y="86" text-anchor="middle" font-size="18" font-weight="700" fill="#2f6a44">β₂ 较大：方向贴近梯度</text>
+  <circle cx="700" cy="250" r="90" fill="none" stroke="#c9d2e0" stroke-width="1.5" stroke-dasharray="6 5"/>
+  <line x1="700" y1="250" x2="826" y2="250" stroke="#2f6a44" stroke-width="4" marker-end="url(#ag)"/>
+  <text x="834" y="244" font-size="13.5" fill="#2f6a44">−∇ℓ</text>
+  <g transform="rotate(0 700 250)">
+    <line x1="700" y1="250" x2="804" y2="250" stroke="#1f4f9c" stroke-width="4" marker-end="url(#ab)"/>
+    <animateTransform attributeName="transform" type="rotate" values="-10 700 250; 10 700 250; -10 700 250" dur="3s" repeatCount="indefinite"/>
+  </g>
+  <circle cx="700" cy="250" r="5" fill="#333a46"/>
+  <text x="710" y="348" text-anchor="middle" font-size="14" fill="#555c66">v 变化慢 → 方向被钉在梯度附近</text>
+  <text x="710" y="368" text-anchor="middle" font-size="12.5" fill="#7a8598">小幅摆动</text>
+
+  <text x="480" y="408" text-anchor="middle" font-size="12.5" fill="#7a8598">注：β₂ 大时 v 由历史梯度平均而来、变化慢，1/√v 集中在 1/√E[v] 附近，更新方向贴近梯度；β₂ 小时 v 紧跟当前梯度，方向可偏离乃至反向（§2.4 有推导）。</text>
+</svg>
