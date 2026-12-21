@@ -1,5 +1,5 @@
 ---
-title: "智能体推荐系统（Agentic RecSys）演进路线与五大核心架构深剖"
+title: "智能体推荐系统（Agentic RecSys）演进路线与架构深剖"
 date: 2026-12-21 09:00:00
 categories: ["论文精读"]
 tags: ["推荐系统", "Agentic RecSys", "智能体", "综述"]
