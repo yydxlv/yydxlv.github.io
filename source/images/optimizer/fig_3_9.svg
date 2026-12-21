@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="296" viewBox="0 0 960 330" font-family="'Microsoft YaHei','PingFang SC','Hiragino Sans GB','Noto Sans CJK SC',sans-serif" role="img" aria-label="定理 3.1 的证明：Lindeberg 解耦四步">
+  <title>定理 3.1 的证明：Lindeberg 解耦四步</title>
+  <rect width="960" height="330" fill="#ffffff"/>
+  <defs><marker id="ah" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#5b646f"/></marker></defs>
+  <text x="480" y="36" text-anchor="middle" font-size="22" font-weight="700" fill="#1a2a55">定理 3.1 的证明：Lindeberg 解耦四步</text>
+  <rect x="30" y="60" width="210" height="212" rx="10" fill="#f5f3fb" stroke="#6c63a1" stroke-width="2.5"/>
+  <circle cx="54" cy="84" r="12" fill="#6c63a1"/>
+  <text x="54" y="89" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">1</text>
+  <text x="44" y="116" font-size="16.5" font-weight="700" fill="#4a3b7c">Step 1 · 解耦矩阵</text>
+  <text x="44" y="150" font-size="13" fill="#333333">用 X 的独立副本 X̃</text>
+  <text x="44" y="180" font-size="13" fill="#333333">构造解耦矩阵 H̃</text>
+  <text x="44" y="210" font-size="13" fill="#333333">目标：E[s_H − s_H̃] → 0</text>
+  <line x1="244" y1="166" x2="262" y2="166" stroke="#5b646f" stroke-width="3" marker-end="url(#ah)"/>
+  <rect x="260" y="60" width="210" height="212" rx="10" fill="#e8eef9" stroke="#4a6aa5" stroke-width="2.5"/>
+  <circle cx="284" cy="84" r="12" fill="#4a6aa5"/>
+  <text x="284" y="89" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">2</text>
+  <text x="274" y="116" font-size="16.5" font-weight="700" fill="#1f3466">Step 2 · 插值路径</text>
+  <text x="274" y="150" font-size="13" fill="#333333">X(t) = √t·X + √(1−t)·X̃</text>
+  <text x="274" y="180" font-size="13" fill="#333333">t ∈ [0, 1]</text>
+  <text x="274" y="210" font-size="13" fill="#333333">差值写成 0→1 的积分</text>
+  <line x1="474" y1="166" x2="492" y2="166" stroke="#5b646f" stroke-width="3" marker-end="url(#ah)"/>
+  <rect x="490" y="60" width="210" height="212" rx="10" fill="#fdf7eb" stroke="#cb9756" stroke-width="2.5"/>
+  <circle cx="514" cy="84" r="12" fill="#cb9756"/>
+  <text x="514" y="89" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">3</text>
+  <text x="504" y="116" font-size="16.5" font-weight="700" fill="#a8692f">Step 3 · Stein 引理</text>
+  <text x="504" y="150" font-size="13" fill="#333333">E[Z·f(Z)] = E[f′(Z)]</text>
+  <text x="504" y="180" font-size="13" fill="#333333">被积项以 O(1/√N)</text>
+  <text x="504" y="210" font-size="13" fill="#333333">衰减到 0 并消去相依</text>
+  <line x1="704" y1="166" x2="722" y2="166" stroke="#5b646f" stroke-width="3" marker-end="url(#ah)"/>
+  <rect x="720" y="60" width="210" height="212" rx="10" fill="#f1f8f8" stroke="#4a7c88" stroke-width="2.5"/>
+  <circle cx="744" cy="84" r="12" fill="#4a7c88"/>
+  <text x="744" y="89" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">4</text>
+  <text x="734" y="116" font-size="16.5" font-weight="700" fill="#2e6a73">Step 4 · GMP 律</text>
+  <text x="734" y="150" font-size="13" fill="#333333">解耦后 Λ̃ 与 X 独立</text>
+  <text x="734" y="180" font-size="13" fill="#333333">广义 MP 律求极限谱</text>
+  <text x="734" y="210" font-size="13" fill="#333333">Taylor 展开得极限二阶矩</text>
+  <text x="480" y="304" text-anchor="middle" font-size="13.5" fill="#555c66">前提：渐近独立性（ReLU 与 CE 带来的相依性随 C → ∞ 减弱）；无此前提 Step 3 失效</text>
+</svg>

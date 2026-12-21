@@ -1,5 +1,5 @@
 ---
-title: "论文精读：论神经网络优化器背后的原理"
+title: "神经网络优化器背后的原理"
 date: 2026-12-15 03:30:00
 categories: ["论文精读"]
 tags: ["优化器", "Adam", "Hessian", "深度学习理论"]
@@ -9,15 +9,14 @@ mathjax: true
 <!--more-->
 <span id="no-heading-num" hidden></span>
 
-
 > **On the Principles Behind Neural Network Optimizers**
 > Yushun Zhang（张宇顺）· 香港中文大学（深圳）数据科学学院
 > 导师：Zhi-Quan Luo（罗智泉）· 委员会主席：Ruoyu Sun（孙若愚）
 > arXiv:2608.16760v2 [cs.LG]，2026-11-29
-> 2026 INFORMS George B. Dantzig 博士论文奖竞赛参赛稿（同名博士论文的 24 页摘要版，证明均省略、相关工作综述大幅压缩）
-> 学位于 2026-03-31 授予
 
 ---
+
+## 导读
 
 ### 一句话结论
 
@@ -34,7 +33,7 @@ Adam 的安全性与有效性都不取决于算法本身，而取决于它与问
 
 ### 阅读路线
 
-- **只看结论**：读第 2 章的 Fig 2.1 相图与备注 2、3（调参准则），第 3 章的观察 1、2 与 Fig 3.4/3.7，第 4 章的 Algorithm 4.1。
+- **只看结论**：读第 2 章的 图 2.1 相图与备注 2、3（调参准则），第 3 章的观察 1、2 与 图 3.4/3.7，第 4 章的算法 4.1。
 - **做优化理论**：重点是 2.3 节的 Lemma 2.1（预条件子集中性）与 3.1 节的 Lindeberg 解耦四步。
 - **做工程**：第 4 章 + 3.2 节的 Muon 段落。head-wise Muon 已被 DeepSeek V4.1 Flash 与 Kimi K3 采用。
 - **做审稿/找研究点**：直接跳到本文末尾的「深度解读」环节 9–12 与「Review」。
@@ -49,8 +48,8 @@ Adam 的安全性与有效性都不取决于算法本身，而取决于它与问
 | @@MI31202d204f5c6c656674285c667261637b312d5c626574615f315e6e7d7b6e5e357d5c726967687429@@ | 定理 2.2 | @@MI5c626574615f32@@ 的收敛阈值。批越小（@@MI6e@@ 越大）要求越大的 @@MI5c626574615f32@@ |
 | @@MI4f28312f4329@@、@@MI4f28312f435e3229@@ | 定理 3.1 | 输出维度 @@MI43@@ 越大，Hessian 的块对角性越干净 |
 | @@MI725c63646f745c6d61785f6c205c6b617070615f6c205c6c652031303030@@ vs @@MI5c6b61707061203d2035303030@@ | 3.2 节 | 块异质下 Adam 比 GD 快约 5 倍（1000 次随机试验，概率 @@MI5c676520322f33@@） |
-| 8 + 500 块 | Fig 3.3 | 1 隐层网络（@@MI6d3d382c20643d433d353030@@）Hessian 的块数 |
-| 256 块 | Fig 3.8 | 词表 256 的小 Transformer，一个块对应一个 token |
+| 8 + 500 块 | 图 3.3 | 1 隐层网络（@@MI6d3d382c20643d433d353030@@）Hessian 的块数 |
+| 256 块 | 图 3.8 | 词表 256 的小 Transformer，一个块对应一个 token |
 | 400+ star / 3000+ 月下载 | 第 4 章 | Adam-mini 的开源采用度 |
 
 ## 摘要
@@ -75,13 +74,13 @@ $$
 
 进一步地，当不顾风险而部署时，Adam 的经验行为通常落在现有理论的范围之外，因此依然难以预测。例如，它在简单的随机高斯二次目标上表现不如 GD，
 
-但在更复杂的 Transformer 训练上却始终优于 SGD（见后文第 3 节），而现有理论并不能很好地解释这两种相互对照的情形。所有这些都为在真实 AI 系统中部署优化器带来了实质性的不确定性与担忧。现代训练动辄数百万美元的规模，更是把这种担忧急剧放大——在这样的规模下，由未知因素造成的哪怕很小的风险，在财务上都是无法承受的。
+但在更复杂的 Transformer 训练上却始终优于 SGD（见后文第 3 节），而现有理论并不能很好地解释这两种相互对照的情形。所有这些都为在真实 AI 系统中部署优化器带来了实质性的不确定性与担忧。现代训练动辄数百万美元的规模，更是把这种担忧急剧放大：在这样的规模下，由未知因素造成的哪怕很小的风险，在财务上都是无法承受的。
 
 本文旨在为当前的 NN 优化器发展出理论根基与有原则的基础。我们主要聚焦于 Adam，同时也对 (1.1) 中 @@MI5c656c6c285c746865746129@@ 在某些类别的 NN 中所涌现的特殊 Hessian 结构给出新的理论洞见。我们的发现具有超越 Adam 的更广泛意义。例如，它们揭示了基于矩阵的非凸问题中的新局部结构；它们也有助于改进近期的 NN 优化器，例如 Muon [Jordan et al., 2024]。
 
 <figure class="fig-block">
-<img src="/images/optimizer/fig_1_1.webp" alt="Fig. 1.1" loading="lazy">
-<figcaption class="fig-caption"><span class="fig-no">Fig. 1.1</span>论文总览。我们从一般的非凸目标出发，然后逐步收窄到在 NN 中发现的特殊结构。</figcaption>
+<img src="/images/optimizer/fig_1_1.webp" alt="图 1.1" loading="lazy">
+<figcaption class="fig-caption"><span class="fig-no">图 1.1</span>论文总览。我们从一般的非凸目标出发，然后逐步收窄到在 NN 中发现的特殊结构。</figcaption>
 </figure>
 
 本文分四个阶段展开：首先重新审视 Adam 在 (1.1) 的一般非凸 @@MI5c656c6c285c746865746129@@ 上的基本收敛性保证；接着通过将 Adam 与 (1.1) 在某些类别 NN 中涌现的特殊 Hessian 结构相联系，来理解 Adam 的经验行为；再深入挖掘这种特殊结构在单隐层（1-hidden-layer）NN 上何时以及为何出现；最终，把这些洞见转化为新的优化器设计。具体而言，本文聚焦于四个问题：
@@ -94,7 +93,7 @@ $$
 
 (iv) **设计原则（Design principles）**：我们能否利用 NN 特有的问题结构来构建更好的优化器？
 
-通过从经验与理论两方面研究这些问题，本文使得更安全的部署、更可靠的调参、以及对当前优化器与 NN 问题结构的更深刻理解成为可能。这些结果为当前的 NN 优化器建立了理论根基与有原则的基础。我们还汇集这些洞见，提出了一个具有原则性设计的新优化器。本文的一个可借鉴的教训是：优化器的行为通常与 NN 的某种特殊内在结构相关联——而这是经典理论未能充分刻画的因素。
+通过从经验与理论两方面研究这些问题，本文使得更安全的部署、更可靠的调参、以及对当前优化器与 NN 问题结构的更深刻理解成为可能。这些结果为当前的 NN 优化器建立了理论根基与有原则的基础。我们还汇集这些洞见，提出了一个具有原则性设计的新优化器。本文的一个可借鉴的教训是：优化器的行为通常与 NN 的某种特殊内在结构相关联；而这是经典理论未能充分刻画的因素。
 
 在技术层面，我们为 Adam 的收敛性结果发展了新的集中不等式工具（concentration tools），并为 Hessian 结构分析发展了随机矩阵理论中新的解耦方法（decoupling methods），这些方法本身可能也具有独立的研究价值。
 
@@ -116,14 +115,11 @@ $$
 
 我们用 @@MI5c74686574615f6b2c206d5f6b2c20765f6b205c696e205c6d61746862627b527d5e64@@ 分别表示第 @@MI6b@@ 次迭代时 @@MI5c74686574612c206d2c2076@@ 的取值。在实践中，@@MI5c657073696c6f6e@@ 用于保证数值稳定，通常取为 @@MI31305e7b2d387d@@。在我们的理论中，我们允许 @@MI5c657073696c6f6e@@ 是任意非负常数，包括 0。
 
-**Adam 的流行度（Popularity of Adam）。** 在深度学习中，Adam [Kingma and Ba, 2014] 是求解 (1.1) 最流行的算法之一。它已被应用于诸多机器学习领域，例如自然语言处理（NLP）与计算机视觉（CV）（例如 [Vaswani et al., 2017; Dosovitskiy et al., 2021]）。其影响力也可由超过 250,000 次引用得到佐证，并且这一数字仍在快速增长 [Scholar, 2025]。此外，随着 ChatGPT [OpenAI, 2022] 的兴起，Adam 已成为训练大语言模型（LLM）的关键算法。据报道，Adam 被用于训练主流 LLM，包括 Llama 系列 [Touvron et al., 2023]、Qwen 系列 [Bai et al., 2023] 以及 DeepSeek 系列 [Liu et al., 2024] 等。Adam 显然是推动 AI 进步的一支主要动力。它的影响力最近也获得了认可——它获得了 ICLR 2025 Test-of-Time Award [ICLR, 2025]。
+**Adam 的流行度（Popularity of Adam）。** 在深度学习中，Adam [Kingma and Ba, 2014] 是求解 (1.1) 最流行的算法之一。它已被应用于诸多机器学习领域，例如自然语言处理（NLP）与计算机视觉（CV）（例如 [Vaswani et al., 2017; Dosovitskiy et al., 2021]）。其影响力也可由超过 250,000 次引用得到佐证，并且这一数字仍在快速增长 [Scholar, 2025]。此外，随着 ChatGPT [OpenAI, 2022] 的兴起，Adam 已成为训练大语言模型（LLM）的关键算法。据报道，Adam 被用于训练主流 LLM，包括 Llama 系列 [Touvron et al., 2023]、Qwen 系列 [Bai et al., 2023] 以及 DeepSeek 系列 [Liu et al., 2024] 等。Adam 显然是推动 AI 进步的一支主要动力。它的影响力最近也获得了认可：ICLR 2025 Test-of-Time Award [ICLR, 2025]。
 
 然而，尽管 Adam 在工业界无处不在，它却建立在一个出人意料地脆弱的基础之上，其实际行为依然鲜被理解。我们将在后续章节中回顾主要的理论批评，并呈现新的结果与洞见。
 
-**论文组织（Organization of the thesis）。** 第 2 节重新审视 Adam 的发散—收敛之争，并在依赖于问题的超参数下给出 Adam 的收敛性保证。第 3 节研究 Adam 何时有效，将 Transformer 上的 Adam–SGD 差距与 Hessian 块结构及块异质性联系起来，并进一步解释这种结构在简化的神经网络中从何而来。第 4 节把这些结构性洞见转化为 Adam-mini——一个在保持类 Adam 性能的同时降低 Adam 显存占用的新优化器，最后一节给出总结。
-
-<!-- 原文 L164–L508 -->
-
+**论文组织（Organization of the thesis）。** 第 2 节重新审视 Adam 的发散—收敛之争，并在依赖于问题的超参数下给出 Adam 的收敛性保证。第 3 节研究 Adam 何时有效，将 Transformer 上的 Adam–SGD 差距与 Hessian 块结构及块异质性联系起来，并进一步解释这种结构在简化的神经网络中从何而来。第 4 节把这些结构性洞见转化为 Adam-mini，一个在保持类 Adam 性能的同时降低 Adam 显存占用的新优化器；最后一节给出总结。
 
 ## 2. 发散还是收敛？Adam 的故事
 
@@ -141,21 +137,21 @@ $$
 
 > **[Reddi et al., 2018]**：对任意满足 @@MI30205c6c65205c626574615f31203c205c737172747b5c626574615f327d203c2031@@ 的 @@MI5c626574615f312c205c626574615f32@@，存在一个问题使得 Adam 发散。
 
-发散区域可视化于 Figure 2.1 (a)。这一发现对 Adam 在 AI 模型训练中的部署提出了严重关切，因为发散可能引发不可预测训练失败的警报。此后，许多新的变体被设计出来。例如，AMSGrad [Reddi et al., 2018] 强制 @@MI765f6b@@（稍后在 Algorithm 1.1 中定义）单调不减；AdaBound [Luo et al., 2018] 施加约束 @@MI765f6b205c696e205b435f6c2c20435f755d@@，以保证有效步长（effective stepsize）的有界性。
+发散区域可视化于 图 2.1 (a)。这一结果直接动摇了 Adam 的默认地位：一旦发散，训练可能以难以预期的方式失败。此后，许多新的变体被设计出来。例如，AMSGrad [Reddi et al., 2018] 强制 @@MI765f6b@@（稍后在 Algorithm 1.1 中定义）单调不减；AdaBound [Luo et al., 2018] 施加约束 @@MI765f6b205c696e205b435f6c2c20435f755d@@，以保证有效步长（effective stepsize）的有界性。
 
 另一方面，与直觉相反，原版 Adam（vanilla Adam）仍然极其流行。在不对其更新规则做任何修改的情况下，Adam 在实践中表现良好。鉴于发散理论的存在，这一点相当令人惊讶。更神秘的是，我们发现常被报告的
 
 <figure class="fig-block">
-<img src="/images/optimizer/fig_2_1.webp" alt="Fig. 2.1" loading="lazy">
-<div class="fig-sub">*(a) [Reddi et al., 2018] 声称的发散区域　(b) 我们的贡献　(c) MNIST　(d) CIFAR-10*</div>
-<figcaption class="fig-caption"><span class="fig-no">Fig. 2.1</span>(a)：[Reddi et al., 2018] 声称的 Adam 发散区域。他们先固定 @@MI285c626574615f312c205c626574615f3229@@，然后再挑选一个问题来构造发散例子。(b)：我们在 @@MI285c626574615f312c205c626574615f3229@@ 相图（phase diagram）中的贡献示意。我们先固定问题，再挑选 @@MI285c626574615f312c205c626574615f3229@@。注意这与 (a) 是不同的设定，因此并不矛盾。**红色区域与蓝色区域的两条边界都依赖于批大小（batch size）（稍后给出）。**该区域的形状遵循我们解析条件的解。虚线满足 @@MI5c626574615f31203d205c737172747b5c626574615f327d@@。(c), (d)：在 MNIST 和 CIFAR-10 上，对 @@MI5c626574615f31@@ 与 @@MI5c626574615f32@@ 做大规模扫描时的训练损失。Adam 的表现与我们 (b) 中的理论刻画相吻合。</figcaption>
+<img src="/images/optimizer/fig_2_1.webp" alt="图 2.1" loading="lazy">
+<div class="fig-sub">(a) [Reddi et al., 2018] 声称的发散区域　(b) 我们的贡献　(c) MNIST　(d) CIFAR-10</div>
+<figcaption class="fig-caption"><span class="fig-no">图 2.1</span>(a)：[Reddi et al., 2018] 声称的 Adam 发散区域。他们先固定 @@MI285c626574615f312c205c626574615f3229@@，然后再挑选一个问题来构造发散例子。(b)：我们在 @@MI285c626574615f312c205c626574615f3229@@ 相图（phase diagram）中的贡献示意。我们先固定问题，再挑选 @@MI285c626574615f312c205c626574615f3229@@。注意这与 (a) 是不同的设定，因此并不矛盾。红色区域与蓝色区域的两条边界都依赖于批大小（batch size）（稍后给出）。该区域的形状遵循我们解析条件的解。虚线满足 @@MI5c626574615f31203d205c737172747b5c626574615f327d@@。(c), (d)：在 MNIST 和 CIFAR-10 上，对 @@MI5c626574615f31@@ 与 @@MI5c626574615f32@@ 做大规模扫描时的训练损失。Adam 的表现与我们 (b) 中的理论刻画相吻合。</figcaption>
 </figure>
 
-超参数实际上满足前面所述的发散条件。例如，Kingma and Ba [2014] 声称 @@MI285c626574615f312c205c626574615f3229203d2028302e392c20302e39393929@@ 是"对所测试的机器学习问题的一个好选择"，而它确实是深度学习库中的默认设置。对于 GPT-3、Llama 系列、DeepSeek 系列等 LLM [Brown et al., 2020; Touvron et al., 2023; Liu et al., 2024]，@@MI285c626574615f312c205c626574615f3229@@ 被选为 @@MI28302e392c20302e393529@@。**所有这些超参数都落在发散区域 @@MI5c626574615f31203c205c737172747b5c626574615f327d@@ 之内。**令人惊讶的是，我们并没有观察到发散问题，这些超参数反而取得了良好的性能，并且它们实际上显示出收敛的迹象。
+超参数实际上满足前面所述的发散条件。例如，Kingma and Ba [2014] 声称 @@MI285c626574615f312c205c626574615f3229203d2028302e392c20302e39393929@@ 是"对所测试的机器学习问题的一个好选择"，而它确实是深度学习库中的默认设置。对于 GPT-3、Llama 系列、DeepSeek 系列等 LLM [Brown et al., 2020; Touvron et al., 2023; Liu et al., 2024]，@@MI285c626574615f312c205c626574615f3229@@ 被选为 @@MI28302e392c20302e393529@@。**所有这些超参数都落在发散区域 @@MI5c626574615f31203c205c737172747b5c626574615f327d@@ 之内**。令人惊讶的是，我们并没有观察到发散问题，这些超参数反而取得了良好的性能，并且它们实际上显示出收敛的迹象。
 
 为什么 Adam 在存在理论发散问题的情况下仍然表现良好？深度学习问题与该发散例子之间是否存在某种不匹配？我们仔细审视了这个发散例子，发现不匹配确实存在。具体而言，[Reddi et al., 2018] 是先选定 @@MI285c626574615f312c205c626574615f3229@@，再挑选问题（准确地说，是 mini-batch 的数量 @@MI6e@@）。也就是说，为了构造发散例子，他们会针对不同的 @@MI285c626574615f312c205c626574615f3229@@ 改变 @@MI6e@@。另一方面，在上面列出的 Adam 的实际应用中，从业者是在问题（或 @@MI6e@@）固定之后才去调节超参数 @@MI285c626574615f312c205c626574615f3229@@。
 
-鉴于 Adam 的经验成功，我们猜想：当问题固定时，Adam 是可以收敛的。为了验证这一猜想，我们在 MNIST 和 CIFAR-10 的分类任务上运行 Adam，如 Figure 2.1 (c) 和 (d) 所示。虽然 Adam 在红色区域中的表现不稳定，但我们发现它在 Figure 2.1 中上方的蓝色区域里总是表现良好。这似乎表明：当问题固定时，Adam 在适当调节 @@MI5c626574615f31@@ 与 @@MI5c626574615f32@@ 之后，无需任何修改即可收敛。
+鉴于 Adam 的经验成功，我们猜想：当问题固定时，Adam 是可以收敛的。为了验证这一猜想，我们在 MNIST 和 CIFAR-10 的分类任务上运行 Adam，如 图 2.1 (c) 和 (d) 所示。虽然 Adam 在红色区域中的表现不稳定，但我们发现它在 图 2.1 中上方的蓝色区域里总是表现良好。这似乎表明：当问题固定时，Adam 在适当调节 @@MI5c626574615f31@@ 与 @@MI5c626574615f32@@ 之后，无需任何修改即可收敛。
 
 在本节的其余部分，我们从理论上量化 Adam 在不同 @@MI285c626574615f312c205c626574615f3229@@ 下的不同行为。我们表明，原版 Adam 在不做任何算法修改的情况下，会表现出两种性质截然不同的区域（regime）：在 @@MI285c626574615f312c205c626574615f3229@@ 的安全区域（safe region）内，它可证明收敛到临界点（critical point）的一个邻域；而在危险区域（danger region）内，它可以发散到无穷。综合起来，这些结果揭示了 @@MI285c626574615f312c205c626574615f3229@@ 平面上的一次发散–收敛相变（phase transition）。
 
@@ -189,7 +185,7 @@ $$
 
 最后，我们强调我们没有加入有界梯度假设 @@MI5c7c5c6e61626c61205c656c6c285c7468657461295c7c205c6c652047@@，而该假设在随机梯度方法的文献中被广泛使用。这对于揭示相变至关重要：若梯度先验有界，Adam 就不可能发散，而我们证明了在某些 @@MI285c626574615f312c205c626574615f3229@@ 下发散确实可能发生。
 
-### 2.1. [Reddi et al., 2018] 简要回顾
+### 2.1 [Reddi et al., 2018] 简要回顾
 
 在陈述我们的理论结果之前，我们先复述 [Reddi et al., 2018] 的反例。他们考虑如下一维凸问题：最小化 @@MI5c667261637b317d7b6e7d5c73756d5f7b693d307d5e7b6e2d317d5c656c6c5f69285c746865746129@@，其中 @@MI5c7468657461205c696e205b2d312c20315d@@，@@MI6e205c67652033@@：
 
@@ -205,23 +201,23 @@ $$
 
 我们简要讨论该定理的发散条件。如 [Reddi et al., 2018] 的 Appendix B 中 Eq. (7) 所述，对每一组固定的 @@MI285c626574615f312c205c626574615f3229@@，他们都需要一个"依赖于 @@MI5c626574615f31@@ 和 @@MI5c626574615f32@@ 的常数 @@MI6e@@"。因此，他们需要用不同的 @@MI6e@@ 才能在不同的 @@MI285c626574615f312c205c626574615f3229@@ 下引发发散，这意味着所考虑的问题类随着 @@MI285c626574615f312c205c626574615f3229@@ 而改变。
 
-我们注意到，当用随机更新顺序替代循环顺序时，这些发散结果同样成立，这由 [Reddi et al., 2018, Theorem 3] 证明。因此，随机化并不能阻止发散。这与多块 ADMM 中经典的发散–收敛之争不同——在那种情形下，随机化可以作为一种有效的补救手段来阻止发散 [Chen et al., 2016; Sun et al., 2020]。【译者注：原文此处作 "di-convergence"，应为 "divergence–convergence"】此外，[Reddi et al., 2018] 的证明使用 @@MI5c6574615f6b205c70726f70746f205c667261637b317d7b5c737172747b6b7d7d@@，因此递减步长同样无法阻止发散。这些论断由 Figure 2.2 中的数值证据所支持。
+我们注意到，当用随机更新顺序替代循环顺序时，这些发散结果同样成立，这由 [Reddi et al., 2018, Theorem 3] 证明。因此，随机化并不能阻止发散。这与多块 ADMM 中经典的发散–收敛之争不同：在那种情形下，随机化可以作为一种有效的补救手段来阻止发散 [Chen et al., 2016; Sun et al., 2020]。【译者注：原文此处作 "di-convergence"，应为 "divergence–convergence"】此外，[Reddi et al., 2018] 的证明使用 @@MI5c6574615f6b205c70726f70746f205c667261637b317d7b5c737172747b6b7d7d@@，因此递减步长同样无法阻止发散。这些论断由 图 2.2 中的数值证据所支持。
 
 为阻止发散，Reddi et al. [2018] 建议"对每个维度使用……不同的 @@MI5c657073696c6f6e@@、@@MI5c626574615f31@@ 和 @@MI5c626574615f32@@。然而，这违背了自适应方法的初衷，因为它需要调节
 
 <figure class="fig-block">
-<img src="/images/optimizer/fig_2_2.webp" alt="Fig. 2.2" loading="lazy">
-<div class="fig-sub">*(a) 循环更新顺序（cyclic update order）　(b) 随机更新顺序（randomized update order）　(c) 递减步长（diminishing stepsize）*</div>
-<figcaption class="fig-caption"><span class="fig-no">Fig. 2.2</span>(a, b)：我们复现了 [Reddi et al., 2018] 的 Figure 1。Adam 的发散在循环更新顺序和随机更新顺序下都会发生，因此随机化无法阻止发散。由于他们考虑的是约束问题，这里的"发散"一词指的是卡在次优解 @@MI5c7468657461203d2031@@ 处。在图中，AMSGrad 是另一种方法，不是我们关注的重点。(c)：递减步长 @@MI5c6574615f6b203d205c667261637b317d7b5c737172747b6b7d7d@@ 同样无法阻止发散。</figcaption>
+<img src="/images/optimizer/fig_2_2.webp" alt="图 2.2" loading="lazy">
+<div class="fig-sub">(a) 循环更新顺序（cyclic update order）　(b) 随机更新顺序（randomized update order）　(c) 递减步长（diminishing stepsize）</div>
+<figcaption class="fig-caption"><span class="fig-no">图 2.2</span>(a, b)：我们复现了 [Reddi et al., 2018] 的 Figure 1。Adam 的发散在循环更新顺序和随机更新顺序下都会发生，因此随机化无法阻止发散。由于他们考虑的是约束问题，这里的"发散"一词指的是卡在次优解 @@MI5c7468657461203d2031@@ 处。在图中，AMSGrad 是另一种方法，不是我们关注的重点。(c)：递减步长 @@MI5c6574615f6b203d205c667261637b317d7b5c737172747b6b7d7d@@ 同样无法阻止发散。</figcaption>
 </figure>
 
-一大组参数。"下面我们将说明，在我们的设定下，这种发散可以在不改变算法、也不引入新超参数的情况下被避免。关键在于以依赖问题的方式选取 @@MI285c626574615f312c205c626574615f3229@@，尤其要依赖于 mini-batch 的数量 @@MI6e@@（等价地，批大小）。重要的是，这并不需要对 @@MI285c626574615f312c205c626574615f3229@@ 做逐坐标（per-coordinate）调节——而这正是 Reddi et al. [2018] 在讨论中提到的一个方向。
+一大组参数。"下面我们将说明，在我们的设定下，这种发散可以在不改变算法、也不引入新超参数的情况下被避免。关键在于以依赖问题的方式选取 @@MI285c626574615f312c205c626574615f3229@@，尤其要依赖于 mini-batch 的数量 @@MI6e@@（等价地，批大小）。重要的是，这并不需要对 @@MI285c626574615f312c205c626574615f3229@@ 做逐坐标（per-coordinate）调节，而这正是 Reddi et al. [2018] 在讨论中提到的一个方向。
 
-### 2.2. 主要结果
+### 2.2 主要结果
 
 首先，我们证明在适当的问题依赖超参数下 Adam 是收敛的。
 
-> **定理 2.2（大 @@MI5c626574615f32@@ 下的收敛结果）** 假设 Algorithm 1.1 满足：@@MI30205c6c65205c626574615f31203c205c737172747b5c626574615f327d203c2031@@；@@MI5c626574615f32@@ 满足 @@MI5c626574615f32205c696e205b302c203129@@，@@MI5c626574615f32205c6765205c67616d6d615f31286e29203a3d2031202d204f5c6c656674285c667261637b312d5c626574615f315e6e7d7b6e5e357d5c726967687429@@；且 @@MI5c6574615f6b203d205c667261637b5c6574615f307d7b5c737172747b6b7d7d@@。对任意 @@MI5c656c6c285c746865746129205c696e205c6d61746863616c7b467d5e7b6e2c665e2a7d5f7b4c2c445f302c445f317d285c6d61746862627b527d5e6429@@，当 @@MI54205c696e205c6d61746862627b4e7d@@ 足够大时，我们有
+> **定理 2.2（大 @@MI5c626574615f32@@ 下的收敛结果）** 假设算法 1.1 满足：@@MI30205c6c65205c626574615f31203c205c737172747b5c626574615f327d203c2031@@；@@MI5c626574615f32@@ 满足 @@MI5c626574615f32205c696e205b302c203129@@，@@MI5c626574615f32205c6765205c67616d6d615f31286e29203a3d2031202d204f5c6c656674285c667261637b312d5c626574615f315e6e7d7b6e5e357d5c726967687429@@；且 @@MI5c6574615f6b203d205c667261637b5c6574615f307d7b5c737172747b6b7d7d@@。对任意 @@MI5c656c6c285c746865746129205c696e205c6d61746863616c7b467d5e7b6e2c665e2a7d5f7b4c2c445f302c445f317d285c6d61746862627b527d5e6429@@，当 @@MI54205c696e205c6d61746862627b4e7d@@ 足够大时，我们有
 >
 > 
 
@@ -230,15 +226,12 @@ $$\min_{k\in[1,T]}\ \mathbb{E}\left[\min\left\{\frac{\|\nabla \ell(\theta_k)\|_2
 </div>
 
 <figure class="fig-block">
-<img src="/images/optimizer/fig_2_3.webp" alt="Fig. 2.3" loading="lazy">
-<div class="fig-sub">*(a) 批大小 vs. @@MI5c626574615f32@@　(b) 大 @@MI5c626574615f32@@ 且 @@MI445f30203e2030@@　(c) 大 @@MI5c626574615f32@@ 且 @@MI445f30203d2030@@*</div>
-<figcaption class="fig-caption"><span class="fig-no">Fig. 2.3</span>(a)：Adam 在 MNIST 上、不同批大小与 @@MI5c626574615f32@@ 下的训练损失。趋势与我们的理论一致：当批大小较小时，我们需要更大的 @@MI5c626574615f32@@。这里我们使用默认的 @@MI5c626574615f31203d20302e39@@。(b) (c)：大 @@MI5c626574615f32@@ 的 Adam 在 @@MI445f30203e2030@@ 时收敛到临界点的一个邻域，在 @@MI445f30203d2030@@ 时收敛到精确的临界点。我们按理论使用递减步长 @@MI5c6574615f6b203d20302e312f5c737172747b6b7d@@。(c) 中的标注表示 @@MI5b5c626574615f312c205c626574615f325d@@。</figcaption>
+<img src="/images/optimizer/fig_2_3.webp" alt="图 2.3" loading="lazy">
+<div class="fig-sub">(a) 批大小 vs. @@MI5c626574615f32@@　(b) 大 @@MI5c626574615f32@@ 且 @@MI445f30203e2030@@　(c) 大 @@MI5c626574615f32@@ 且 @@MI445f30203d2030@@</div>
+<figcaption class="fig-caption"><span class="fig-no">图 2.3</span>(a)：Adam 在 MNIST 上、不同批大小与 @@MI5c626574615f32@@ 下的训练损失。趋势与我们的理论一致：当批大小较小时，我们需要更大的 @@MI5c626574615f32@@。这里我们使用默认的 @@MI5c626574615f31203d20302e39@@。(b) (c)：大 @@MI5c626574615f32@@ 的 Adam 在 @@MI445f30203e2030@@ 时收敛到临界点的一个邻域，在 @@MI445f30203d2030@@ 时收敛到精确的临界点。我们按理论使用递减步长 @@MI5c6574615f6b203d20302e312f5c737172747b6b7d@@。(c) 中的标注表示 @@MI5b5c626574615f312c205c626574615f325d@@。</figcaption>
 </figure>
 
-定理 2.2 给出了一个正面结果：在大且依赖问题的 @@MI5c626574615f32@@ 下，Adam 是"安全"的。其次，我们证明了一个负面结果：小 @@MI5c626574615f32@@ 的 Adam 可能发散，且发散区域同样是依赖问题的。小 @@MI5c626574615f32@@ Adam 的发散表明"大 @@MI5c626574615f32@@"对于定理 2.2 是必要的。值得一提的是，Sign-SGD 是 @@MI5c626574615f31203d205c626574615f32203d2030@@ 时 Adam 的特例，因此下面的发散结果同样适用于 Sign-SGD。
-
-<!-- 原文 L509–L869 -->
-
+定理 2.2 给出了一个正面结果：在大且依赖问题的 @@MI5c626574615f32@@ 下，Adam 是"安全"的。其次，我们证明了一个负面结果：小 @@MI5c626574615f32@@ 的 Adam 可能发散，且发散区域同样是依赖问题的。小 @@MI5c626574615f32@@ Adam 的发散表明"大 @@MI5c626574615f32@@"对于定理 2.2 是必要的。另外，Sign-SGD 是 @@MI5c626574615f31203d205c626574615f32203d2030@@ 时 Adam 的特例，因此下面的发散结果同样适用于 Sign-SGD。
 
 > **定理 2.3（小 @@MI5c626574615f32@@ 下的发散结果）** 对任意满足 @@MI6e205c67652033@@、@@MI445f31205c676520326e5e32@@ 且 @@MI445f30205c67652030@@ 的问题类 @@MI5c6d61746863616c7b467d5e7b6e2c665e2a7d5f7b4c2c445f302c445f317d285c6d61746862627b527d5e6429@@，存在一个 @@MI5c656c6c285c746865746129205c696e205c6d61746863616c7b467d5e7b6e2c665e2a7d5f7b4c2c445f302c445f317d285c6d61746862627b527d5e6429@@，使得当 @@MI285c626574615f312c5c626574615f3229@@ 满足我们的解析发散条件（analytic divergence conditions）时，有
 >
@@ -251,8 +244,8 @@ $$\|x_{k,i}\|,\ \|\nabla f(x_{k,i})\|,\ |f(x_{k,i})| \to +\infty. \tag{2.5}$$
 > 该区域的大小依赖于 @@MI6e@@，并且随着 @@MI6e@@ 增长到无穷而扩张。
 
 <figure class="fig-block">
-<img src="/images/optimizer/fig_2_4.webp" alt="Fig. 2.4" loading="lazy">
-<figcaption class="fig-caption"><span class="fig-no">Fig. 2.4</span>(a)：在我们的反例上取 @@MI6e203d203230@@ 时，Adam 在着色区域内发散到无穷。该区域是通过在 NumPy 中求解我们的解析发散条件绘制出来的。蓝色曲线满足 @@MI5c626574615f31203d205c737172747b5c626574615f327d@@。(b)：当 @@MI5c626574615f32@@ 较小时，Adam 发散到无穷。(b) 中的标签表示 @@MI5b5c626574615f312c5c626574615f325d@@。(c, d)：在我们的反例上分别取 @@MI6e203d203130@@ 与 @@MI6e203d203530@@、运行 Adam 50k 次迭代之后的最优性间隙（optimality gap）@@MI7c5c7468657461202d205c74686574615e2a7c@@。</figcaption>
+<img src="/images/optimizer/fig_2_4.webp" alt="图 2.4" loading="lazy">
+<figcaption class="fig-caption"><span class="fig-no">图 2.4</span>(a)：在我们的反例上取 @@MI6e203d203230@@ 时，Adam 在着色区域内发散到无穷。该区域是通过在 NumPy 中求解我们的解析发散条件绘制出来的。蓝色曲线满足 @@MI5c626574615f31203d205c737172747b5c626574615f327d@@。(b)：当 @@MI5c626574615f32@@ 较小时，Adam 发散到无穷。(b) 中的标签表示 @@MI5b5c626574615f312c5c626574615f325d@@。(c, d)：在我们的反例上分别取 @@MI6e203d203130@@ 与 @@MI6e203d203530@@、运行 Adam 50k 次迭代之后的最优性间隙（optimality gap）@@MI7c5c7468657461202d205c74686574615e2a7c@@。</figcaption>
 </figure>
 
 我们在定理 2.3 中的反例是基于一个一维二次目标函数构造的，下面给出它的具体形式。
@@ -273,7 +266,7 @@ $$f_i(x) =
 $$f(x) = \frac{x^2}{2n}. \tag{2.7}$$
 </div>
 
-因此，对任意有限正数 @@MI61203e2030@@，@@MI66287829@@ 都属于 @@MI5c6d61746863616c7b467d5e7b6e2c665e2a7d5f7b4c2c445f302c445f317d285c6d61746862627b527d5e6429@@。例如，当 @@MI61203d20312f286e2d31295e32@@ 时，我们有 @@MI445f31203d205c667261637b31397d7b387d6e5e32@@、@@MI445f30203d2030@@，并且 @@MI66287829@@ 有下界，其最优点为 @@MI785e2a203d2030@@。进一步地，它满足假设 2.2（仿射方差条件），但不满足有界方差条件（bounded variance condition）——后者把 @@MI445f31@@ 限制为 @@MI6e@@。
+因此，对任意有限正数 @@MI61203e2030@@，@@MI66287829@@ 都属于 @@MI5c6d61746863616c7b467d5e7b6e2c665e2a7d5f7b4c2c445f302c445f317d285c6d61746862627b527d5e6429@@。例如，当 @@MI61203d20312f286e2d31295e32@@ 时，我们有 @@MI445f31203d205c667261637b31397d7b387d6e5e32@@、@@MI445f30203d2030@@，并且 @@MI66287829@@ 有下界，其最优点为 @@MI785e2a203d2030@@。进一步地，它满足假设 2.2（仿射方差条件），但不满足有界方差条件（bounded variance condition），后者把 @@MI445f31@@ 限制为 @@MI6e@@。
 
 函数 (2.6) 是在 [Reddi et al., 2018] 的基础上修改得到的，但我们允许迭代点、梯度和函数值发散到无穷。我们注意到 Sign-SGD 是 @@MI5c626574615f31203d205c626574615f32203d2030@@ 时 Adam 的特例，因此该发散结果同样适用于 Sign-SGD。
 
@@ -282,8 +275,8 @@ $$f(x) = \frac{x^2}{2n}. \tag{2.7}$$
 把正面结果（定理 2.2）与负面结果（定理 2.3）结合起来，我们确立了 Adam 在改变 @@MI285c626574615f312c5c626574615f3229@@ 组合时从发散到收敛的一个相变（phase transition）。据我们所知，这是首个针对未修改的（unmodified）Adam 的收敛性保证，也是文献中首次报道 @@MI285c626574615f312c5c626574615f3229@@ 二维平面上的相变，为 Adam 提供了严格的理论保证。
 
 <figure class="fig-block">
-<img src="/images/optimizer/fig_2_5.webp" alt="Fig. 2.5" loading="lazy">
-<figcaption class="fig-caption"><span class="fig-no">Fig. 2.5</span>(a,b,c,d)：在反例 (2.6) 上取 @@MI61203d2031@@、@@MI6e203d2033@@ 时，Adam 在不同 @@MI5c626574615f31@@ 与 @@MI5c626574615f32@@ 下的动力学。最优点为 @@MI785e2a203d2030@@。(a)：Adam 发散。(b, c, d)：Adam 收敛。当红色力压过绿色力时发生发散，这发生在 @@MI5c626574615f32@@ 较小或等于 0 的情形，即 (a) 中所示。当 @@MI5c626574615f32@@ 较大时绿色力变得占主导，如 (b) 中所示。与 (b) 相比，(c, d) 中的 @@MI5c626574615f31203d20302e35@@ 进一步帮助压缩了红色力。</figcaption>
+<img src="/images/optimizer/fig_2_5.webp" alt="图 2.5" loading="lazy">
+<figcaption class="fig-caption"><span class="fig-no">图 2.5</span>(a,b,c,d)：在反例 (2.6) 上取 @@MI61203d2031@@、@@MI6e203d2033@@ 时，Adam 在不同 @@MI5c626574615f31@@ 与 @@MI5c626574615f32@@ 下的动力学。最优点为 @@MI785e2a203d2030@@。(a)：Adam 发散。(b, c, d)：Adam 收敛。当红色力压过绿色力时发生发散，这发生在 @@MI5c626574615f32@@ 较小或等于 0 的情形，即 (a) 中所示。当 @@MI5c626574615f32@@ 较大时绿色力变得占主导，如 (b) 中所示。与 (b) 相比，(c, d) 中的 @@MI5c626574615f31203d20302e35@@ 进一步帮助压缩了红色力。</figcaption>
 </figure>
 
 > **备注 1：收敛到临界点的邻域。**
@@ -294,7 +287,12 @@ $$f(x) = \frac{x^2}{2n}. \tag{2.7}$$
 
 > **备注 2：@@MI5c626574615f32@@ 与批大小（batch size）。**
 >
-> 关于 @@MI5c626574615f32@@ 的条件 @@MI5c626574615f32205c6765205c67616d6d615f31286e29203d2031202d205c6d61746863616c7b4f7d5c6c656674285c667261637b312d5c626574615f315e6e7d7b6e5e357d5c726967687429@@ 是问题依赖的（problem-dependent），并且它随着 mini-batch 数量 @@MI6e@@ 的增大而增大。这表明当 @@MI6e@@ 较大时我们需要更大的 @@MI5c626574615f32@@，或者等价地，当批大小（batch size，即 @@MI442f6e@@）较小时我们需要更大的 @@MI5c626574615f32@@。（@@MI44@@ 表示总样本量。）这与我们在图 2.3 (a) 中的实验一致：在 MNIST 上，更小的批大小 @@MI442f6e@@（等价于更大的 @@MI6e@@）需要更大的 @@MI5c626574615f32@@ 才能达到较小的损失。注意，我们并不声称该 @@MI5c626574615f32@@ 阈值是紧的（tight）。收紧 @@MI5c626574615f32@@ 的阈值将是一个有趣的未来方向。
+> 关于 @@MI5c626574615f32@@ 的条件 @@MI5c626574615f32205c6765205c67616d6d615f31286e29203d2031202d205c6d61746863616c7b4f7d5c6c656674285c667261637b312d5c626574615f315e6e7d7b6e5e357d5c726967687429@@ 是问题依赖的（problem-dependent），并且它随着 mini-batch 数量 @@MI6e@@ 的增大而增大。这表明当 @@MI6e@@ 较大时我们需要更大的 @@MI5c626574615f32@@，或者等价地，当批大小（batch size，即 @@MI442f6e@@）较小时我们需要更大的 @@MI5c626574615f32@@。（@@MI44@@ 表示总样本量。）这与我们在图 2.3 (a) 中的实验一致：在 MNIST 上，更小的批大小 @@MI442f6e@@（等价于更大的 @@MI6e@@）需要更大的 @@MI5c626574615f32@@ 才能达到较小的损失。注意，我们并不声称该 @@MI5c626574615f32@@ 阈值是紧的（tight）。收紧 @@MI5c626574615f32@@ 的阈值将是一个有趣的未来方向。阈值随批大小的变化示意见图 2.7。
+
+<figure class="fig-block">
+<img src="/images/optimizer/fig_2_7.svg" alt="图 2.7" loading="lazy">
+<figcaption class="fig-caption"><span class="fig-no">图 2.7</span>定理 2.2–2.3 的相变阈值随批大小的变化（示意）：批越小，需要越大的 β₂ 才能进入安全区。</figcaption>
+</figure>
 
 > **备注 3：对 LLM 预训练的指导。**
 >
@@ -314,7 +312,7 @@ $$f(x) = \frac{x^2}{2n}. \tag{2.7}$$
 >
 > 定理 2.2 表明：在收敛区间 @@MI5b5c626574615f325e2a2c203129@@ 内，更大的 @@MI5c626574615f32@@ 并不一定更好。这与 LLM 中的经验观察趋势一致：当 Adam 在 @@MI5c626574615f32203d20302e3935@@ 下收敛时，更大的 @@MI5c626574615f32@@（例如 0.999）反而可能带来更差的性能 [Wortsman et al., 2023; Bai et al., 2025]。
 >
-> 在理论上，寻找最优的 @@MI5c626574615f32@@ 需要付出多得多的努力，我们把它留作未来方向。在经验上，[Marek et al., 2025] 给出了一个启发式策略，对实践者可能有帮助：从常用选择出发，例如 @@MI5c626574615f32203d20302e3935@@；如果我们要把批大小从 @@MI425f31@@ 缩放到 @@MI425f32@@，就把 @@MI5c626574615f32@@ 改为 @@MI5c626574615f325e7b425f322f425f317d@@。该策略与我们的理论一致。这一调参策略最近被 Marin——一个开放的 LLM 预训练项目——所采用 [Held, 2026]。
+> 在理论上，寻找最优的 @@MI5c626574615f32@@ 需要付出多得多的努力，我们把它留作未来方向。在经验上，[Marek et al., 2025] 给出了一个启发式策略，对实践者可能有帮助：从常用选择出发，例如 @@MI5c626574615f32203d20302e3935@@；如果我们要把批大小从 @@MI425f31@@ 缩放到 @@MI425f32@@，就把 @@MI5c626574615f32@@ 改为 @@MI5c626574615f325e7b425f322f425f317d@@。该策略与我们的理论一致。这一调参策略最近被开放的 LLM 预训练项目 Marin 采用 [Held, 2026]。
 
 > **备注 5：对 SignSGD 与 Muon 的含义。**
 >
@@ -322,19 +320,16 @@ $$f(x) = \frac{x^2}{2n}. \tag{2.7}$$
 >
 > 人们也可以很容易地用对角矩阵把反例 (2.6) 推广到矩阵变量情形。据此，我们猜想在问题依赖的 @@MI5c62657461@@ 下，Muon 也存在一个发散—收敛相变。
 >
-> 我们注意到，有界方差假设（把 @@MI445f31@@ 限制为 @@MI6e@@）把我们的反例 (2.6) 排除在所考虑的函数类之外，在那种情形下 SignSGD 会以 @@MI5c6574615f6b203d205c6574615f302f5c737172747b6b7d@@ 收敛到临界点的邻域。然而，有界方差下的分析并不能揭示 SignSGD 真实的发散行为。我们的反例满足假设 2.2（其中 @@MI445f31205c676520326e5e32@@）但不满足有界方差，这为放松该假设提供了额外的动机。一个耐人寻味的开放问题是，是否存在更多满足 @@MI445f31205c696e20286e2c20326e5e3229@@ 的反例。我们把它留作未来研究。
+> 我们注意到，有界方差假设（把 @@MI445f31@@ 限制为 @@MI6e@@）把我们的反例 (2.6) 排除在所考虑的函数类之外，在那种情形下 SignSGD 会以 @@MI5c6574615f6b203d205c6574615f302f5c737172747b6b7d@@ 收敛到临界点的邻域。然而，有界方差下的分析并不能揭示 SignSGD 真实的发散行为。我们的反例满足假设 2.2（其中 @@MI445f31205c676520326e5e32@@）但不满足有界方差，这为放松该假设提供了额外的动机。一个开放问题是，是否存在更多满足 @@MI445f31205c696e20286e2c20326e5e3229@@ 的反例。我们把它留作未来研究。
 
 **来自 Adam 作者的致谢。** 最后，我们的结果被 Adam 的作者在 [ICLR 2025 Test of Time speech] 中提及，用于 [grounding Adam theoretically]（为 Adam 奠定理论基础）。
-
-<!-- 原文 L870–L979 -->
-
 
 ### 2.3 定理 2.2 的关键引理
 
 这里，我们总结定理 2.2 背后的关键挑战。
 
 <figure class="fig-block">
-<img src="/images/optimizer/fig_2_6.webp" alt="Fig. 2.6" loading="lazy">
+<img src="/images/optimizer/fig_2_6.webp" alt="图 2.6" loading="lazy">
 <figcaption class="fig-caption"><span class="fig-no">图 2.6</span>当 @@MI5c626574615f32@@ 变化时 Adam 更新方向变化的示意图。</figcaption>
 </figure>
 
@@ -401,9 +396,6 @@ $$
 
 在技术上，该集中性结果通过两步建立：(i) 我们将 @@MI5c667261637b317d7b5c737172747b765f6b7d7d@@ 的动态映射到一列独立同分布（i.i.d.）Bernoulli 随机变量的动态上，后者天然有界，因而分析起来容易得多；(ii) 我们通过若干解耦（decoupling）步骤将动态映射回来。步骤 (i) 与 (ii) 使我们能够用有界的 Bernoulli 代理（proxy）来追踪可能无界的随机变量序列的动态。该集中性结果在引理 2.1 中给出。引理 2.1 可以作为分析 Adam 类算法的通用工具。
 
-<!-- 原文 L980–L1268 -->
-
-
 ## 3. Transformer 为什么需要 Adam：对 Hessian 的探究
 
 本节主要基于：
@@ -420,15 +412,15 @@ $$
   （@@MI5e2a@@：同等贡献。）
   International Conference on Learning Representations (ICLR), 2025.
 
-收敛性结果说明了：在依赖具体问题的调参（problem-dependent tuning）下，Adam 可以是安全的，但它并没有告诉我们 Adam 何时优于 SGD。事实上，Adam 的实际优势并非普遍存在：Adam 在 Transformer 这类复杂的现代 NN 上显著优于 SGD；在 CNN 上与 SGD 表现相当；而与此同时，在简单的随机高斯二次问题上表现劣于 GD（见 Figure 3.1）。这些现象引出了这样一个问题：Transformer 中究竟有什么特殊结构使得 Adam 有用？
+收敛性结果说明了：在依赖具体问题的调参（problem-dependent tuning）下，Adam 可以是安全的，但它并没有告诉我们 Adam 何时优于 SGD。事实上，Adam 的实际优势并非普遍存在：Adam 在 Transformer 这类复杂的现代 NN 上显著优于 SGD；在 CNN 上与 SGD 表现相当；而与此同时，在简单的随机高斯二次问题上表现劣于 GD（见 图 3.1）。这些现象引出了这样一个问题：Transformer 中究竟有什么特殊结构使得 Adam 有用？
 
 <figure class="fig-block">
-<img src="/images/optimizer/fig_3_1.webp" alt="Fig. 3.1" loading="lazy">
+<img src="/images/optimizer/fig_3_1.webp" alt="图 3.1" loading="lazy">
 <div class="fig-sub">（a）Adam 在高斯二次目标函数上的表现<br>（b）Adam 在 Transformer 上的表现</div>
-<figcaption class="fig-caption"><span class="fig-no">Fig. 3.1</span>Adam 的实际优势并非普遍存在。(a) 在简单的随机高斯二次问题上，Adam 的表现劣于 GD。(b) 在一个具有 200M 参数的 Transformer 上，Adam 显著优于 SGD。所有方法都通过大规模的超参数搜索进行了充分调优。</figcaption>
+<figcaption class="fig-caption"><span class="fig-no">图 3.1</span>Adam 的实际优势并非普遍存在。(a) 在简单的随机高斯二次问题上，Adam 的表现劣于 GD。(b) 在一个具有 200M 参数的 Transformer 上，Adam 显著优于 SGD。所有方法都通过大规模的超参数搜索进行了充分调优。</figcaption>
 </figure>
 
-**Adam 作为对角预条件子（diagonal preconditioner）。** 在本节中，我们把 Algorithm 1.1 中的 Adam 优化器解释为一种对角预条件（diagonal preconditioning）方法：
+**Adam 作为对角预条件子（diagonal preconditioner）。** 在本节中，我们把算法 1.1 中的 Adam 优化器解释为一种对角预条件（diagonal preconditioning）方法：
 
 <div class="math-block">
 $$
@@ -438,14 +430,14 @@ $$
 
 其中预条件子 @@MI445f7b5c6d617468726d7b4164616d7d7d205c696e205c6d61746862627b527d5e7b645c74696d657320647d@@ 是一个对角矩阵。
 
-在数值线性代数中，对角预条件子的效力已知依赖于 Hessian 的结构——它是对角的、三对角的、对角占优的，还是其他形态 [Forsythe and Straus, 1955; Sun and Ye, 2021; Qu et al., 2022; Das et al., 2024]。对角预条件子通常在稠密 Hessian 上表现不佳，因为它们无法刻画主导曲率的非对角耦合。Figure 3.1 (a) 中的随机高斯二次问题按其构造就具有稠密的 Hessian，我们推测这种稠密性是 Adam 在该场景下表现不佳的主要原因。
+在数值线性代数中，对角预条件子的效力已知依赖于 Hessian 的结构（对角、三对角、对角占优等）[Forsythe and Straus, 1955; Sun and Ye, 2021; Qu et al., 2022; Das et al., 2024]。对角预条件子通常在稠密 Hessian 上表现不佳，因为它们无法刻画主导曲率的非对角耦合。图 3.1 (a) 中的随机高斯二次问题按其构造就具有稠密的 Hessian，我们推测这种稠密性是 Adam 在该场景下表现不佳的主要原因。
 
-为了检验这一假设，我们在不同的高斯二次设定下，通过改变 Hessian 的结构、规模以及条件数，数值研究了 @@MI445f7b5c6d617468726d7b4164616d7d7d@@ 的有效性。Figure 3.2 中的结果揭示了一个清晰的趋势：Hessian 越接近对角，Adam 的表现就稳定地越好。这一发现进一步支持了如下观点：对角预条件子与底层 Hessian 结构之间的相互作用，是决定 Adam 表现的关键因素。
+为了检验这一假设，我们在不同的高斯二次设定下，通过改变 Hessian 的结构、规模以及条件数，数值研究了 @@MI445f7b5c6d617468726d7b4164616d7d7d@@ 的有效性。图 3.2 中的结果揭示了一个清晰的趋势：Hessian 越接近对角，Adam 的表现就稳定地越好。这一发现进一步支持了如下观点：对角预条件子与底层 Hessian 结构之间的相互作用，是决定 Adam 表现的关键因素。
 
 <figure class="fig-block">
-<img src="/images/optimizer/fig_3_2.webp" alt="Fig. 3.2" loading="lazy">
+<img src="/images/optimizer/fig_3_2.webp" alt="图 3.2" loading="lazy">
 <div class="fig-sub">（a）@@MI72@@ 随维度 @@MI64@@ 的变化（横轴：维度 @@MI64@@，Dimension @@MI64@@；纵轴：对角元与非对角元之比，Diagonal-over-off-diagonal Ratio；色标：条件数之比 @@MI72@@，Ratio of Condition Number @@MI72@@）<br>（b）@@MI72@@ 随条件数 @@MI5c6b61707061@@ 的变化（横轴：条件数，Condition Number @@MI28485f6229@@；纵轴：对角元与非对角元之比，Diagonal-over-off-diagonal Ratio；色标：条件数之比 @@MI72@@，Ratio of Condition Number @@MI72@@）</div>
-<figcaption class="fig-caption"><span class="fig-no">Fig. 3.2</span>Adam 的预条件子 @@MI445f7b5c6d617468726d7b4164616d7d7d@@ 在不同 Hessian 结构上的有效性。纵轴记作 @@MI5c746175205c696e205b302c20315d@@，用作 Hessian 对角性（diagonality）的度量；@@MI5c746175@@ 的值越小，Hessian 越接近一个对角矩阵。在热力图中，黄色对应于 @@MI445f7b5c6d617468726d7b4164616d7d7d@@ 有效降低 Hessian 条件数的情形，而蓝色表示它无效的情形。在不同的 Hessian 规模与条件数下，我们发现当 Hessian 稠密时 @@MI445f7b5c6d617468726d7b4164616d7d7d@@ 的效果更差。</figcaption>
+<figcaption class="fig-caption"><span class="fig-no">图 3.2</span>Adam 的预条件子 @@MI445f7b5c6d617468726d7b4164616d7d7d@@ 在不同 Hessian 结构上的有效性。纵轴记作 @@MI5c746175205c696e205b302c20315d@@，用作 Hessian 对角性（diagonality）的度量；@@MI5c746175@@ 的值越小，Hessian 越接近一个对角矩阵。在热力图中，黄色对应于 @@MI445f7b5c6d617468726d7b4164616d7d7d@@ 有效降低 Hessian 条件数的情形，而蓝色表示它无效的情形。在不同的 Hessian 规模与条件数下，我们发现当 Hessian 稠密时 @@MI445f7b5c6d617468726d7b4164616d7d7d@@ 的效果更差。</figcaption>
 </figure>
 
 那么，Transformer 中究竟是什么结构让 Adam 有用？接下来我们将表明，NN 与 Transformer 的 Hessian 具有特殊结构：随着训练的推进，它们趋近于近块对角（near-block-diagonal）结构。更进一步，Transformer 的 Hessian 不仅是块结构化的，而且是强烈块异质的（block-heterogeneous）。我们将从理论与实验两方面验证，正是这两个事实共同使得 Adam 优于 SGD。
@@ -460,14 +452,14 @@ $$
 
 其中 @@MI57205c696e205c6d61746862627b527d5e7b6d5c74696d657320647d@@ 是隐层权重矩阵，@@MI56205c696e205c6d61746862627b527d5e7b435c74696d6573206d7d@@ 是输出权重矩阵，@@MI5c7369676d61@@ 为 ReLU。这里 @@MI642c206d2c2043@@ 分别表示输入维度、隐层维度（即神经元个数）以及输出维度（即类别数）。输出随后被送入交叉熵（Cross-Entropy, CE）损失，我们将其记作 @@MI5c656c6c285c746865746129@@，其中 @@MI5c7468657461203d20285c6f70657261746f726e616d657b7665637d28575e5c746f70295e5c746f702c205c6f70657261746f726e616d657b7665637d28565e5c746f70295e5c746f70295e5c746f70205c696e205c6d61746862627b527d5e7b6d642b6d437d@@，即两个矩阵按行展开（row-wise flattening）后的拼接。
 
-我们现在在这个简单的 1 隐层网络上考察 Hessian @@MI5c6e61626c615e325c656c6c285c746865746129@@，其中 @@MI6d203d2038@@，@@MI64203d2043203d20353030@@。如 Figure 3.3 所示，该 Hessian 具有复合结构：
+我们现在在这个简单的 1 隐层网络上考察 Hessian @@MI5c6e61626c615e325c656c6c285c746865746129@@，其中 @@MI6d203d2038@@，@@MI64203d2043203d20353030@@。如 图 3.3 所示，该 Hessian 具有复合结构：
 
 - **结构 1：块对角（block-diagonal）。** 层内 Hessian 子矩阵呈现近块对角形态，其中一个块对应于与某一个输出神经元相连的参数，
 
 <figure class="fig-block">
-<img src="/images/optimizer/fig_3_3.webp" alt="Fig. 3.3" loading="lazy">
+<img src="/images/optimizer/fig_3_3.webp" alt="图 3.3" loading="lazy">
 <div class="fig-sub">（a）初始化时的 Hessian<br>（b）训练进行到 50% 步数时的 Hessian<br>（c）训练进行到 100% 步数时的 Hessian<br>（d）初始化时的 Hessian<br>（e）训练进行到 50% 步数时的 Hessian<br>（f）训练进行到 100% 步数时的 Hessian</div>
-<figcaption class="fig-caption"><span class="fig-no">Fig. 3.3</span>(a-c)：在高斯合成数据、CE loss 下，1 隐层网络的 Hessian。在初始化时，我们在 @@MI485f7b77767d@@ 中观察到"块循环（block-circulant）"形态，在 @@MI485f7b77777d@@ 与 @@MI485f7b76767d@@ 中观察到近块对角结构（共有 @@MI6d202b2043203d20353038@@ 个块）。我们把它称为"块循环-块对角矩阵（block-circulant-block-diagonal matrix）"。我们注意到，@@MI485f7b77767d@@ 中的"块循环"形态随训练而消失，而 @@MI485f7b77777d@@ 与 @@MI485f7b76767d@@ 中的近块对角形态则被保留下来。(d-f)：4 层网络的 Hessian。我们在远距离的层间（distant inter-layer）Hessian 中观察到额外的稠密块。其他结构与 1 隐层网络中的结构类似。</figcaption>
+<figcaption class="fig-caption"><span class="fig-no">图 3.3</span>(a-c)：在高斯合成数据、CE loss 下，1 隐层网络的 Hessian。在初始化时，我们在 @@MI485f7b77767d@@ 中观察到"块循环（block-circulant）"形态，在 @@MI485f7b77777d@@ 与 @@MI485f7b76767d@@ 中观察到近块对角结构（共有 @@MI6d202b2043203d20353038@@ 个块）。我们把它称为"块循环-块对角矩阵（block-circulant-block-diagonal matrix）"。我们注意到，@@MI485f7b77767d@@ 中的"块循环"形态随训练而消失，而 @@MI485f7b77777d@@ 与 @@MI485f7b76767d@@ 中的近块对角形态则被保留下来。(d-f)：4 层网络的 Hessian。我们在远距离的层间（distant inter-layer）Hessian 中观察到额外的稠密块。其他结构与 1 隐层网络中的结构类似。</figcaption>
 </figure>
 
   即 @@MI57205c696e205c6d61746862627b527d5e7b6d5c74696d657320647d@@ 或 @@MI56205c696e205c6d61746862627b527d5e7b435c74696d6573206d7d@@ 中的一行。该结构在训练过程中持续存在。在本例中，@@MI6d203d2038@@ 且 @@MI43203d20353030@@，因此我们在隐层与输出层分别观察到 8 个与 500 个块。
@@ -482,7 +474,7 @@ f(W, V; x) = W_4\sigma(W_3\sigma(W_2\sigma(W_1x))) \in \mathbb{R}^{C}, \tag{3.3}
 $$
 </div>
 
-其中 @@MI575f31205c696e205c6d61746862627b527d5e7b6d5c74696d657320647d@@，@@MI575f322c20575f33205c696e205c6d61746862627b527d5e7b6d5c74696d6573206d7d@@，@@MI575f34205c696e205c6d61746862627b527d5e7b435c74696d6573206d7d@@ 是权重矩阵。当 @@MI64203d206d203d2043203d20353030@@ 时，我们在 Figure 3.3 中观察到以下现象：
+其中 @@MI575f31205c696e205c6d61746862627b527d5e7b6d5c74696d657320647d@@，@@MI575f322c20575f33205c696e205c6d61746862627b527d5e7b6d5c74696d6573206d7d@@，@@MI575f34205c696e205c6d61746862627b527d5e7b435c74696d6573206d7d@@ 是权重矩阵。当 @@MI64203d206d203d2043203d20353030@@ 时，我们在 图 3.3 中观察到以下现象：
 
 - **结构 1：块对角（block-diagonal）。** 层内 Hessian 子矩阵呈现近块对角形态，其中一个块对应于与某一个输出神经元相关联的参数，即 @@MI575f69@@ 中的一行，@@MI69203d20312c205c63646f74732c2034@@。该结构在训练过程中持续存在。在本例中，@@MI6d203d2043203d20353030@@，因此我们在每一层都观察到 500 个块。
 
@@ -496,41 +488,41 @@ $$
 
 **观察 2.** 训练倾向于把这些矩阵简化向"近块对角"矩阵，其中一个块对应权重矩阵中的一行。
 
-**Transformer 的 Hessian。** 在 Figure 3.4 中，我们在 Transformer 中观察到类似的现象：对大多数模块（包括 MLP），每个 Hessian 块对应权重矩阵的一行；对 Query 与 Key 模块，每个块对应一个 head。这种按 head 划分的结构，是 head 之间固有的并行计算的直接结果。
+**Transformer 的 Hessian。** 在 图 3.4 中，我们在 Transformer 中观察到类似的现象：对大多数模块（包括 MLP），每个 Hessian 块对应权重矩阵的一行；对 Query 与 Key 模块，每个块对应一个 head。这种按 head 划分的结构，是 head 之间固有的并行计算的直接结果。
 
 <figure class="fig-block">
-<img src="/images/optimizer/fig_3_4.webp" alt="Fig. 3.4" loading="lazy">
-<figcaption class="fig-caption"><span class="fig-no">Fig. 3.4</span>(a-f)：Transformer 中不同模块的 Hessian。</figcaption>
+<img src="/images/optimizer/fig_3_4.webp" alt="图 3.4" loading="lazy">
+<figcaption class="fig-caption"><span class="fig-no">图 3.4</span>(a-f)：Transformer 中不同模块的 Hessian。</figcaption>
 </figure>
 
 **MSE loss 下线性网络的直觉。** 这里我们就"为何块结构会出现在 NN 的 Hessian 中"以及"为何一个块对应权重矩阵中的一行"给出简单的直觉。我们揭示其来源在于大矩阵变量的连续乘法（consecutive multiplication of large matrix variables）。
 
 我们从无 ReLU 激活的线性 NN 中的一层开始：@@MI79203d205778203d205b775f315e5c746f7020783b205c63646f74733b20775f6d5e5c746f7020785d@@。一个线性代数事实是：第 @@MI69@@ 个神经元 @@MI795f69@@ 的变化只依赖于 @@MI57@@ 的第 @@MI69@@ 行，即 @@MI775f695e5c746f70@@，而不依赖于其他行。这构成了块对角形态的基础：一个块对应 @@MI57@@ 的一行。
 
-上述线性代数事实也有助于解释 1 隐层线性 NN 情形下的"块循环-块对角"形态。根据矩阵乘法的定义，有些连接（links）是连通的，而有些则不是。如 Figure 3.5 所示，任意一对连通的连接会在损失中产生一个乘性关系，这进一步给出一个非零的 Hessian 元素；而未连通的一对则给出一个趋于零（vanishing）或恰好为零的 Hessian 元素。
+上述线性代数事实也有助于解释 1 隐层线性 NN 情形下的"块循环-块对角"形态。根据矩阵乘法的定义，有些连接（links）是连通的，而有些则不是。如 图 3.5 所示，任意一对连通的连接会在损失中产生一个乘性关系，这进一步给出一个非零的 Hessian 元素；而未连通的一对则给出一个趋于零（vanishing）或恰好为零的 Hessian 元素。
 
 我们可以进一步利用这一观察来预测深层线性网络的 Hessian 结构。问题于是变成："在 NN 计算图中，任意两条相距较远的连接之间是否存在一条连通的路径。"对深层线性网络，答案基本上总是肯定的。这解释了结构 3 中观察到的稠密形态。
 
 我们指出，上述讨论对建立直觉是有用的，但它并不是一个严格的论证。更进一步，它并未完全解释为何层内成分会在训练过程中消失。严格的
 
 <figure class="fig-block">
-<img src="/images/optimizer/fig_3_5.webp" alt="Fig. 3.5" loading="lazy">
-<figcaption class="fig-caption"><span class="fig-no">Fig. 3.5</span>NN 的 Hessian 结构可以通过其计算图来理解：任意一对连通的连接会在损失中产生一个乘性关系，这进一步给出一个非零的 Hessian 元素；而未连通的一对则给出一个趋于零或恰好为零的 Hessian 元素。</figcaption>
+<img src="/images/optimizer/fig_3_5.webp" alt="图 3.5" loading="lazy">
+<figcaption class="fig-caption"><span class="fig-no">图 3.5</span>NN 的 Hessian 结构可以通过其计算图来理解：任意一对连通的连接会在损失中产生一个乘性关系，这进一步给出一个非零的 Hessian 元素；而未连通的一对则给出一个趋于零或恰好为零的 Hessian 元素。</figcaption>
 </figure>
 
 理论需要推导显式的 Hessian 表达式，并在网络规模增长时分析每个 Hessian 块的渐近谱。
 
-证明中的主要技术挑战来自 ReLU 非线性与不可分离（non-separable）的交叉熵损失。在这种情况下，我们通过实验发现，矩阵规模需要足够大才能抵消非对角信号（见下文 Figure 3.6）。我们将关键洞见总结如下。
+证明中的主要技术挑战来自 ReLU 非线性与不可分离（non-separable）的交叉熵损失。在这种情况下，我们通过实验发现，矩阵规模需要足够大才能抵消非对角信号（见下文 图 3.6）。我们将关键洞见总结如下。
 
 **关键洞见.** NN 的特殊 Hessian 结构源于大矩阵变量的连续乘法。
 
 我们指出，近块对角 Hessian 最早由 [Collobert, 2004] 在一个简单的 NN 上通过实验报道，该作者将其归因于 CE loss。我们的发现挑战了这一传统观点，并表明 CE loss 并非关键所在。相反，矩阵乘积才是主要来源。
 
-### 3.1 严格理论（Rigorous Theory）
+### 3.1 严格理论
 
-我们现在就 (3.2) 中 1 隐层 NN 的 Hessian 结构给出严格的理论。主要的技术挑战来自"非线性"，即 CE loss 与 ReLU 激活。我们引入随机矩阵理论（random matrix theory）中的新方法来处理它们。我们揭示：所报道的 Hessian 结构来自两种力量的混合——一种植根于矩阵乘积定义的"静态力量（static force）"，以及一种由训练产生的"动态力量（dynamic force）"。
+我们现在就 (3.2) 中 1 隐层 NN 的 Hessian 结构给出严格的理论。主要的技术挑战来自"非线性"，即 CE loss 与 ReLU 激活。我们引入随机矩阵理论（random matrix theory）中的新方法来处理它们。我们揭示：所报道的 Hessian 结构来自两种力量的混合：一种植根于矩阵乘积定义的"静态力量（static force）"，以及一种由训练产生的"动态力量（dynamic force）"。
 
-**"静态力量"塑造层内结构。** 如上所述，静态力量源自矩阵乘法，并且在非线性 NN 中矩阵规模需要足够大。我们现在给出随机初始化下的严格结论。我们发现，块对角性的程度随输出维度 @@MI43@@ 增长。这一点在 Figure 3.6 的数值结果中也可以观察到：Hessian 中的背景噪声随 @@MI43@@ 的增大而消失。这表明较大的 @@MI43@@ 对该结构是必要的。
+**"静态力量"塑造层内结构。** 如上所述，静态力量源自矩阵乘法，并且在非线性 NN 中矩阵规模需要足够大。我们现在给出随机初始化下的严格结论。我们发现，块对角性的程度随输出维度 @@MI43@@ 增长。这一点在 图 3.6 的数值结果中也可以观察到：Hessian 中的背景噪声随 @@MI43@@ 的增大而消失。这表明较大的 @@MI43@@ 对该结构是必要的。
 
 > **定理 3.1（单隐层网络，简化版）** 考虑 (3.2) 的 Hessian。假设输入数据矩阵 @@MI58203d2028785f312c205c63646f74732c20785f4e29205c696e205c6d61746862627b527d5e7b645c74696d6573204e7d@@ 的每个元素都独立同分布地服从 @@MI4e28302c203129@@。假设 @@MI57@@ 与 @@MI56@@ 中的模型权重由 LeCun 初始化给出。那么对任意固定的 @@MI6d205c67652033@@，设 @@MI642c204e205c746f205c696e667479@@，@@MI5c667261637b647d7b4e7d205c746f205c67616d6d61205c696e2028302c202b5c696e66747929@@，则有
 >
@@ -544,16 +536,13 @@ $$
 >
 > 其中 @@MI43@@ 表示输出维度，即类别数。
 
-<!-- 原文 L1269–L1508 -->
-
-
 <figure class="fig-block">
-<img src="/images/optimizer/fig_3_6.webp" alt="Fig. 3.6" loading="lazy">
+<img src="/images/optimizer/fig_3_6.webp" alt="图 3.6" loading="lazy">
 <div class="fig-sub">(a) C = 10　(b) C = 100　(c) C = 1000</div>
-<figcaption class="fig-caption"><span class="fig-no">Fig. 3.6</span>单隐层网络的隐层 Hessian @@MI485f7b77777d@@。该网络有 8 个隐层神经元。我们观察到，随着 @@MI43@@ 增大，@@MI485f7b77777d@@ 中的块对角 Hessian 结构变得越来越清晰。</figcaption>
+<figcaption class="fig-caption"><span class="fig-no">图 3.6</span>单隐层网络的隐层 Hessian @@MI485f7b77777d@@。该网络有 8 个隐层神经元。我们观察到，随着 @@MI43@@ 增大，@@MI485f7b77777d@@ 中的块对角 Hessian 结构变得越来越清晰。</figcaption>
 </figure>
 
-#### “Dynamic force”（动态力）抹去层内分量
+#### “动态力”（Dynamic Force）抹去层内分量
 
 通过对 Hessian 表达式做直接计算可以看出，层内“块循环”（block-circulant）分量的量级与最优性间隙（optimality gap）成正比。即：
 
@@ -576,7 +565,7 @@ $$
 
 上述计算表明，跨层分量的 Hessian 与最优性间隙成正比（即 @@MI5c6d61746863616c7b4f7d285c656c6c285c7468657461292d5c656c6c5e7b2a7d29@@），而最优性间隙需要适当的训练才会消失。一旦它消失，又会反过来加速训练过程，从而形成一个正反馈回路。在经验上，近期工作 [Abreu et al., 2025] 在 LLM 预训练中比较了完整的 Gauss–Newton（GN）方法与逐层（layer-wise）GN 近似版本，发现逐层版本在最终性能上的退化可以忽略不计。这表明，当与合适的优化器配合使用时，跨层 Hessian 的影响可以被忽略。
 
-#### Theorem 3.1 的证明思路
+#### 定理 3.1 的证明思路
 
 我们重点说明证明中的一些关键技术贡献。主要挑战在于刻画*相依*（dependent）随机矩阵乘积 @@MI585c4c616d62646120585e7b5c746f707d@@ 的极限谱，其中 @@MI585c696e5c6d61746862627b527d5e7b645c74696d6573204e7d@@ 的每个元素都服从 i.i.d. Gaussian，而 @@MI5c4c616d6264615c696e5c6d61746862627b527d5e7b4e5c74696d6573204e7d@@ 是一个*相依*于 @@MI58@@ 的对角矩阵。
 
@@ -659,11 +648,14 @@ $$
 
   我们指出，如果没有来自 ReLU 激活与 CE loss 的“渐近独立性”，Step 3 将会失效。因此，我们并不处理一般的相依随机矩阵问题；我们只解决了其中一个特定情形。
 
-- **Step 4.** 将 GMP 律 [Marčenko and Pastur, 1967] 应用于解耦矩阵 @@MI5c74696c64657b487d5f7b69697d3d585c74696c64657b5c4c616d6264617d585e7b5c746f707d@@（其中 @@MI5c74696c64657b5c4c616d6264617d@@ 与 @@MI58@@ 独立），得到 @@MI5c74696c64657b487d5f7b69697d@@ 的极限特征值分布。然后我们对 GMP 律中的函数方程做 Taylor 展开，得到 @@MI5c6d755f7b5c74696c64657b487d5f7b69697d7d@@ 的极限二阶矩，它同时也是 @@MI5c7c485f7b69697d5c7c5f7b467d5e7b327d@@ 的极限。证明至此完成。
+- **Step 4.** 将 GMP 律 [Marčenko and Pastur, 1967] 应用于解耦矩阵 @@MI5c74696c64657b487d5f7b69697d3d585c74696c64657b5c4c616d6264617d585e7b5c746f707d@@（其中 @@MI5c74696c64657b5c4c616d6264617d@@ 与 @@MI58@@ 独立），得到 @@MI5c74696c64657b487d5f7b69697d@@ 的极限特征值分布。然后我们对 GMP 律中的函数方程做 Taylor 展开，得到 @@MI5c6d755f7b5c74696c64657b487d5f7b69697d7d@@ 的极限二阶矩，它同时也是 @@MI5c7c485f7b69697d5c7c5f7b467d5e7b327d@@ 的极限。证明至此完成。上述四步的流程示意见图 3.9。
 
-<!-- 原文 L1509–L1854 -->
+<figure class="fig-block">
+<img src="/images/optimizer/fig_3_9.svg" alt="图 3.9" loading="lazy">
+<figcaption class="fig-caption"><span class="fig-no">图 3.9</span>定理 3.1 的证明思路：Lindeberg 解耦四步。</figcaption>
+</figure>
 
-### 3.2. 为什么 Transformer 需要 Adam：块异质性（Block-Heterogeneity）
+### 3.2 为什么 Transformer 需要 Adam：块异质性
 
 基于以上发现，我们简要讨论为什么 Adam 在 Transformer 上是有效的。我们发现这是 Hessian 中*结构*与*特征值*共同作用的结果。
 
@@ -671,20 +663,19 @@ $$
 
 - 第二，在图 3.7 中，我们报告了 Transformer 中不同 Hessian 块具有非常不同的特征值分布（即谱），我们将这一现象称为块异质性（block-heterogeneity）。我们稍后将讨论块异质性的来源。
 
-
 <figure class="fig-block">
-<img src="/images/optimizer/fig_3_7.webp" alt="Fig. 3.7" loading="lazy">
+<img src="/images/optimizer/fig_3_7.webp" alt="图 3.7" loading="lazy">
 <div class="fig-sub">(a) ResNet18　(b) BERT　(c) GPT2-nano</div>
-<figcaption class="fig-caption">**Fig. 3.7. (a-c)：** 初始化时各块（blockwise）Hessian 谱（spectra）之间的 Jensen-Shannon (JS) distance（JS 距离）。我们发现，CNN 中块谱的 JS 距离显著小于 Transformer 中的 JS 距离。</figcaption>
+<figcaption class="fig-caption"><span class="fig-no">图 3.7</span>(a-c)：初始化时各块 Hessian 谱（spectra）之间的 Jensen-Shannon 距离（JS distance）。CNN 中块谱的 JS 距离显著小于 Transformer。</figcaption>
 </figure>
 
-通过在 Transformer、CNN、MLP 以及二次问题上开展大量实验，我们发现：在不存在块异质性（block-heterogeneity）的问题上（例如在 CNN 上），SGD 的表现可以与 Adam 相当；但当异质性存在时，SGD 的表现比 Adam 更差。直观地说，SGD 更差是因为它对所有块施加同一个学习率，这无法处理块之间的异质性。如果我们改用逐坐标（coordinate-wise）学习率——正如 @@MI445f7b5c6d617468726d7b4164616d7d7d@@ 中所设计的那样——这一局限可以得到改善。
+通过在 Transformer、CNN、MLP 以及二次问题上开展大量实验，我们发现：在不存在块异质性（block-heterogeneity）的问题上（例如在 CNN 上），SGD 的表现可以与 Adam 相当；但当异质性存在时，SGD 的表现比 Adam 更差。直观地说，SGD 更差是因为它对所有块施加同一个学习率，这无法处理块之间的异质性。如果我们改用逐坐标（coordinate-wise）学习率（正如 @@MI445f7b5c6d617468726d7b4164616d7d7d@@ 中所设计的那样），这一局限可以得到改善。
 
-#### About Adam on CNNs.（关于 Adam 在 CNN 上的表现）
+#### Adam 在 CNN 上的表现
 
-Figure 3.7 显示，CNN 中的块谱相对同质（homogeneous），这或许可以解释为什么在 CNN 上 Adam ≈ SGD。然而，严格来说，我们尚未验证 CNN 是否表现出类似的近似块对角（near-block-diagonal）Hessian 结构。事实上，在给定参数预算的情况下，CNN 中矩阵的维度通常比 Transformer 中的维度小得多，因此要观察到类似的 Hessian 结构，可能需要在更大规模上训练 CNN。该验证在计算上代价过高，我们尚未开展。因此，为什么 Adam 在 CNN 上缺乏优势，这在很大程度上仍是开放问题。两种可能的解释是：同质的谱（假设块结构确实会在大规模 CNN 中出现），或者是稠密的 Hessian（如果块结构不出现）——这两者都会削弱 @@MI445f7b5c6d617468726d7b4164616d7d7d@@ 中逐坐标学习率的作用。
+图 3.7 显示，CNN 中的块谱相对同质（homogeneous），这或许可以解释为什么在 CNN 上 Adam ≈ SGD。然而，严格来说，我们尚未验证 CNN 是否表现出类似的近似块对角（near-block-diagonal）Hessian 结构。事实上，在给定参数预算的情况下，CNN 中矩阵的维度通常比 Transformer 中的维度小得多，因此要观察到类似的 Hessian 结构，可能需要在更大规模上训练 CNN。该验证在计算上代价过高，我们尚未开展。因此，为什么 Adam 在 CNN 上缺乏优势，这在很大程度上仍是开放问题。两种可能的解释是：同质的谱（假设块结构确实会在大规模 CNN 中出现），或者是稠密的 Hessian（如果块结构不出现）；这两者都会削弱 @@MI445f7b5c6d617468726d7b4164616d7d7d@@ 中逐坐标学习率的作用。
 
-#### Initial theory on Adam vs. GD.（关于 Adam 与 GD 的初步理论）
+#### Adam 与 GD 的初步理论
 
 在二次目标上，我们证明了 Adam 的对角预条件子 @@MI445f7b5c6d617468726d7b4164616d7d7d@@ 在块异质性下是可证明有效的。我们在 Theorem 3.2 中总结关键结果。Adam 的收敛率为 @@MI5c74696c64657b4f7d5c626967285c6d61785f7b6c5c696e5b4c5d7d5c6b617070615f6c5c62696729@@，这可以快于 GD 的收敛率 @@MI5c4f6d656761285c6b6170706129@@，其中 @@MI5c6b61707061@@ 与 @@MI5c6b617070615f6c@@ 分别表示完整 Hessian 的条件数与 Hessian 中第 @@MI6c@@ 个块的条件数。
 
@@ -713,35 +704,35 @@ $$\ell\big(\theta^{k+1}_{\mathrm{GD}}\big)-\ell^{*}\ \ge\ \left(1-\frac{2}{\kapp
 
 简言之，Adam 的复杂度现在与"全局"条件数 @@MI5c6b61707061@@ 无关，而这种变化可以带来相对 GD 的可观改进。复杂度上的这种改进归因于所考虑函数类的性质：Hessian 的块对角结构，以及它异质的块谱（blockwise spectra）。我们相信这些结果可以为现代神经网络（NN）优化问题带来新的洞见。
 
-#### Limit cycle of constant-step-size Adam under @@MI5c626574615f32205c6c742031@@.（@@MI5c626574615f32205c6c742031@@ 时常数步长 Adam 的极限环）
+#### 常数步长 Adam 在 @@MI5c626574615f32205c6c742031@@ 时的极限环
 
-Theorem 3.2 考虑的是 @@MI5c626574615f323d31@@。因此，它在任意步 @@MI6b3e30@@ 都使用 @@MI765f30@@（即初始梯度）作为固定的预条件子。我们注意到，@@MI5c626574615f323d31@@ 对于分析常数步长 Adam 的收敛率是必要的，因为任何 @@MI5c626574615f32205c6c742031@@ 都会在二次目标上导致不收敛并出现极限环（limit cycle）[Da Silva and Gazeau, 2020; Bai et al., 2026]。这种不收敛是由常数步长导致的，它与我们第 2 节中的收敛结果并不矛盾——第 2 节考虑的是递减步长（diminishing step size）。
+Theorem 3.2 考虑的是 @@MI5c626574615f323d31@@。因此，它在任意步 @@MI6b3e30@@ 都使用 @@MI765f30@@（即初始梯度）作为固定的预条件子。我们注意到，@@MI5c626574615f323d31@@ 对于分析常数步长 Adam 的收敛率是必要的，因为任何 @@MI5c626574615f32205c6c742031@@ 都会在二次目标上导致不收敛并出现极限环（limit cycle）[Da Silva and Gazeau, 2020; Bai et al., 2026]。这种不收敛是由常数步长导致的，它与我们第 2 节中的收敛结果并不矛盾：第 2 节考虑的是递减步长（diminishing step size）。
 
-#### Source of block-heterogeneity.（块异质性的来源）
+#### 块异质性的来源
 
 块异质性的来源后来被部分归因于：(i) 不平衡数据（imbalanced data）[Kunstner et al., 2024]，它在输出层的 Hessian 中带来块异质性（见 [Kunstner et al., 2024] 中的 Figure 8 与 Proposition 2）；以及 (ii) 架构中的 softmax 算子 [Ormaniec et al., 2024]，它在 Attention 模块的 Hessian 中带来块异质性。
 
-在 Figure 3.8 中，我们为上述论点 (i) 提供了更多经验性证据。我们在一个小型 Transformer 上，跟踪了其在服从 Zipf 定律（Zipf's law）[Zipf, 1949] 的标签不平衡数据上的 Hessian。我们将词表大小（vocabulary size）设为 256。我们在下方总结经验发现，并把更多理论探讨留作未来方向。
+在 图 3.8 中，我们为上述论点 (i) 提供了更多经验性证据。我们在一个小型 Transformer 上，跟踪了其在服从 Zipf 定律（Zipf's law）[Zipf, 1949] 的标签不平衡数据上的 Hessian。我们将词表大小（vocabulary size）设为 256。我们在下方总结经验发现，并把更多理论探讨留作未来方向。
 
 - embedding 层与输出层的 Hessian 都近似块对角，其中一个块对应一个 token embedding。块的数量为 256，等于词表大小。
 - embedding 层的 Hessian 在初始化时以及整个训练过程中都表现出块异质性。每个块（即 token）的量级与该 token 在数据集中的频率相关。与此同时，输出层的 Hessian 在初始化时表现出同质性（homogeneity），而异质性在训练过程中出现。
 
-#### Broader implications and Muon.（更广泛的含义与 Muon）
+#### 更广泛的含义：与 Muon 的联系
 
 我们相信我们的结果具有广泛的含义。
 
-**First: matrix optimization.（第一：矩阵优化）** 除了神经网络之外，我们的洞见还可以应用于一大类带有连续矩阵乘积的非凸优化，例如矩阵分解（matrix factorization）/ 补全（matrix completion）。这一联系在近期关于矩阵分解的理论工作 [Ma et al., 2026] 中有所讨论。
+**第一：矩阵优化** 除了神经网络之外，我们的洞见还可以应用于一大类带有连续矩阵乘积的非凸优化，例如矩阵分解（matrix factorization）/ 补全（matrix completion）。这一联系在近期关于矩阵分解的理论工作 [Ma et al., 2026] 中有所讨论。
 
-**Second: why Muon.（第二：为什么是 Muon）** 我们的结果也有助于理解为什么 Muon [Jordan et al., 2024] 在神经网络上表现良好。给定权重矩阵 @@MI575c696e5c6d61746862627b527d5e7b6d5c74696d6573206e7d@@ 及其在第 @@MI6b@@ 步的动量（momentum）矩阵 @@MI4d5f6b5c696e5c6d61746862627b527d5e7b6d5c74696d6573206e7d@@，Muon 的更新规则如下：
+**第二：为什么是 Muon** 我们的结果也有助于理解为什么 Muon [Jordan et al., 2024] 在神经网络上表现良好。给定权重矩阵 @@MI575c696e5c6d61746862627b527d5e7b6d5c74696d6573206e7d@@ 及其在第 @@MI6b@@ 步的动量（momentum）矩阵 @@MI4d5f6b5c696e5c6d61746862627b527d5e7b6d5c74696d6573206e7d@@，Muon 的更新规则如下：
 
 <div class="math-block">
 $$W_{k+1}=W_k-\eta_k\big(M_k M_k^{\top}\big)^{-\frac{1}{2}}M_k=W_k-\eta_k I_m M_k\big(M_k^{\top}M_k\big)^{-\frac{1}{2}} \tag{3.12}$$
 </div>
 
 <figure class="fig-block">
-<img src="/images/optimizer/fig_3_8.webp" alt="Fig. 3.8" loading="lazy">
+<img src="/images/optimizer/fig_3_8.webp" alt="图 3.8" loading="lazy">
 <div class="fig-sub">(a) 初始化时 embedding 层的 Hessian　(b) 训练 50% 步时 embedding 层的 Hessian　(c) 训练 100% 步时 embedding 层的 Hessian<br>(d) 初始化时输出层的 Hessian　(e) 训练 50% 步时输出层的 Hessian　(f) 训练 100% 步时输出层的 Hessian</div>
-<figcaption class="fig-caption"><span class="fig-no">Fig. 3.8</span>一个小 Transformer 在标签不平衡数据上 (a-c) embedding 层与 (d-f) 输出层的 Hessian。红色用于表示数值超出色标（color bar）上限的像素。在每个图中，一个块对应一个 token。块的总数为 256，等于词表大小。除 (d) 之外的所有图中，每个块的量级都与数据集中相应 token 的频率相关，这带来了 Hessian 异质性。</figcaption>
+<figcaption class="fig-caption"><span class="fig-no">图 3.8</span>一个小 Transformer 在标签不平衡数据上 (a-c) embedding 层与 (d-f) 输出层的 Hessian。红色用于表示数值超出色标（color bar）上限的像素。在每个图中，一个块对应一个 token。块的总数为 256，等于词表大小。除 (d) 之外的所有图中，每个块的量级都与数据集中相应 token 的频率相关，这带来了 Hessian 异质性。</figcaption>
 </figure>
 
 在展平的向量形式下，(3.12) 等价于如下的块对角预条件子（block-diagonal preconditioner）：
@@ -763,18 +754,15 @@ $$
 
 其中 @@MI282a29@@ 用到了 Kronecker 积的性质 @@MI28415c6f74696d65732042295c2c5c6d617468726d7b7665637d2843293d5c6d617468726d7b7665637d2841434229@@。因此，Muon 可以被看作块对角预条件的 GD，其中一个块对应 @@MI57@@ 中的一行。该块划分与神经网络的 Hessian 结构是一致的。
 
-**Third: head-wise Muon.（第三：head-wise Muon）** 我们的发现倡导"head-wise Muon"。对于 Transformer，Figure 3.4 表明我们应当先按 head 划分 Query 与 Key 权重，再施加 Muon 更新。这为每个 head 提供了单独的预条件子，从而更好地处理跨 head 的块异质性。
+**第三：head-wise Muon** 我们的发现倡导"head-wise Muon"。对于 Transformer，图 3.4 表明我们应当先按 head 划分 Query 与 Key 权重，再施加 Muon 更新。这为每个 head 提供了单独的预条件子，从而更好地处理跨 head 的块异质性。
 
-**Forth: about the embedding and output layer.（第四：关于 embedding 层与输出层）** 我们解释了为什么 Muon 不是 embedding 层与输出层的最佳选择：如 (3.13) 所示，Muon 对每个 token 施加相同的预条件子，这无法处理 Figure 3.8 中所示的跨 token 的 Hessian 异质性。
+**第四：关于 embedding 层与输出层** 我们解释了为什么 Muon 不是 embedding 层与输出层的最佳选择：如 (3.13) 所示，Muon 对每个 token 施加相同的预条件子，这无法处理 图 3.8 中所示的跨 token 的 Hessian 异质性。
 
-#### Practical adoption.（实际采用）
+#### 实际采用
 
-"head-wise Muon"的设计已被测试，随后被 DeepSeek V4.1 Flash [DeepSeek-AI et al., 2026] 采用，其中作者引用了 [Zhang et al., 2024b] 以及本脚本的早期版本作为该设计的参考。
+“head-wise Muon”的设计随后被 DeepSeek V4.1 Flash [DeepSeek-AI et al., 2026] 采用；该文把 [Zhang et al., 2024b] 列为这一设计的参考。
 
 与此同时，head-wise Muon 设计也被 Kimi K3 模型 [Team et al., 2026] 采用，在其中被称为"Per-head Muon"。正如其主要贡献者所提到的，这一设计的直觉是："每个 head 天然相对独立，不应该被耦合在一起 [Su, 2026]。"这一直觉与我们关于 head 维度块状 Hessian 结构的观察是一致的。
-
-<!-- 原文 L1855–L2138 -->
-
 
 ## 4. Adam-mini：一个由 Hessian 结构启发的新优化器
 
@@ -789,7 +777,7 @@ $$
 
 **动机（Motivation）.** Adam 需要为其"优化器状态"（optimizer states）占用显存：一阶与二阶动量 @@MI6d@@ 和 @@MI76@@。二者合计至少占用模型大小 2 倍的显存。这一显存消耗给 LLM 训练带来负担：训练一个 13B 模型，仅 Adam 的 @@MI6d@@ 和 @@MI76@@ 就需要约 104 GB。这对高端显卡（例如 A100-80GB）而言十分昂贵。为了支撑训练，实践中必须使用 CPU-offload 与优化器状态分片（optimizer state sharding）[Rajbhandari et al., 2020]，但这会不幸地增加延迟、拖慢训练 [Rajbhandari et al., 2021]。
 
-### 算法 4.1 · Adam-mini 的一步（One step of Adam-mini）
+### 算法 4.1 · Adam-mini 的一步
 
 | 步骤 | 内容 |
 | --- | --- |
@@ -802,8 +790,8 @@ $$
 | 7 | 结束循环 |
 
 <figure class="fig-block">
-<img src="/images/optimizer/fig_4_1.webp" alt="Fig. 4.1" loading="lazy">
-<figcaption class="fig-caption"><span class="fig-no">Fig. 4.1</span>Adam-mini 的示意图。Adam-mini 按 Hessian 结构分配学习率（learning rates, lrs）。它使用的学习率数量多于 SGD，但少于 Adam。</figcaption>
+<img src="/images/optimizer/fig_4_1.webp" alt="图 4.1" loading="lazy">
+<figcaption class="fig-caption"><span class="fig-no">图 4.1</span>Adam-mini 的示意图。Adam-mini 按 Hessian 结构分配学习率（learning rates, lrs）。它使用的学习率数量多于 SGD，但少于 Adam。</figcaption>
 </figure>
 
 **Adam-mini 的设计思路（Design idea of Adam-mini）.** 我们提议削减 Adam 中的学习率资源，即 @@MI312f5c737172747b767d@@。这一想法受第 3 节中两个观察的启发。
@@ -830,10 +818,10 @@ $$v_{mean,b} = (1-\beta_2) * \mathrm{mean}(g_b \odot g_b) + \beta_2 * v_b, \qqua
 
 用矩阵形式表述，这种划分策略简单且易于实现：给定动量矩阵
 
-
 <div class="math-block">
 $$M_k = \begin{bmatrix} m_{k,1}^\top \\ \vdots \\ m_{k,m}^\top \end{bmatrix} \in \mathbb{R}^{m\times n},$$
 </div>
+
 对于 **Case 2**，我们只需用 @@MI765f7b6d65616e7d205c696e205c6d61746862627b527d5e6d@@ 对 @@MI4d5f6b@@ 做逐行归一化（row-wise normalization）：
 
 <div class="math-block">
@@ -844,13 +832,18 @@ $$W_{k+1} = W_k - \eta_k \begin{bmatrix} v_{mean,1} & \cdots & 0 \\ \vdots & \dd
 
 类似地，对于 **Case 1**，我们用 @@MI765f7b6d65616e7d205c696e205c6d61746862627b527d5e68@@ 对 @@MI4d5f6b@@ 做按头归一化（head-wise normalization），每一组由对应于单个头的 @@MI6d2f68@@ 个连续行组成，其中 @@MI68@@ 表示头的数量。
 
-我们注意到，**Case 1** 与 **Case 2** 都天然兼容分布式设置。由于头与行通常不会被切分到不同 GPU 上，计算 @@MI765f7b6d65616e7d@@ 不需要通信开销。
+我们注意到，**Case 1** 与 **Case 2** 都天然兼容分布式设置。由于头与行通常不会被切分到不同 GPU 上，计算 @@MI765f7b6d65616e7d@@ 不需要通信开销。三种优化器的学习率粒度对比见图 4.3。
+
+<figure class="fig-block">
+<img src="/images/optimizer/fig_4_3.svg" alt="图 4.3" loading="lazy">
+<figcaption class="fig-caption"><span class="fig-no">图 4.3</span>学习率粒度对比（示意）：SGD 全矩阵共用 1 个；Adam-mini 每块 1 个（Q/K 按 head，其余按行）；Adam 每个参数 1 个。</figcaption>
+</figure>
 
 **实验结果（Empirical results）.** 我们在 C4 上使用 Chinchilla 风格的 token 预算 [Hoffmann et al., 2022] 预训练参数量从 39M 到 1B 的 Llama 2 架构。图 4.2 显示，Adam-mini 在计算量与模型规模两个维度上都紧密跟随 AdamW，同时只使用一半的优化器状态显存。
 
 <figure class="fig-block">
-<img src="/images/optimizer/fig_4_2.webp" alt="Fig. 4.2" loading="lazy">
-<figcaption class="fig-caption"><span class="fig-no">Fig. 4.2</span>在 39M 到 1B 参数的 Llama 2 上的缩放律（scaling law）实验。Adam-mini 在计算量与模型规模两个维度上都跟随 AdamW，同时显存占用（memory footprint）减少 50%。</figcaption>
+<img src="/images/optimizer/fig_4_2.webp" alt="图 4.2" loading="lazy">
+<figcaption class="fig-caption"><span class="fig-no">图 4.2</span>在 39M 到 1B 参数的 Llama 2 上的缩放律（scaling law）实验。Adam-mini 在计算量与模型规模两个维度上都跟随 AdamW，同时显存占用（memory footprint）减少 50%。</figcaption>
 </figure>
 
 **可复现性、开源与多样性（Reproducibility, open-source, and diversity）.** Adam-mini 的有效性被斯坦福研究者近期的一个 benchmark 独立复现 [Wen et al., 2025a]，其结论是 Adam-mini "closely tracks the performance of AdamW"（紧密跟随 AdamW 的性能），并且 "sometimes even performs better than AdamW"（有时甚至优于 AdamW）。我们在 [GitHub] 上开源了 Adam-mini，已获得 400+ star，并通过 [PyPI] 获得每月 3000+ 次下载。
@@ -880,7 +873,7 @@ $$\mathrm{vec}(W_{k+1}) = \mathrm{vec}(W_k) - \eta_k \begin{bmatrix} v_{mean,k,1
 
 最后，Adam-mini 中的逐行归一化设计还可以与其他优化器结合以节省显存。例如，这类思想被用于 Apollo 与 Apollo-mini [Zhu et al., 2025]。
 
-## 5. 结论（Conclusion）
+## 5. 结论
 
 本论文对神经网络（NN）优化器的理论根基与原理性基础建立了系统性的研究。我们从考察关于 Adam 收敛性保证的基础问题出发，进而揭示基于 Hessian 结构的 Adam-SGD 差距解释，再深入挖掘这种特殊 Hessian 结构背后的成因，最终把这些洞见转化为一个名为 Adam-mini 的新优化器设计。本论文有助于缩小优化理论与大规模实践之间的鸿沟，为更安全、更可靠、更高效、也更易理解的神经网络训练同时提供严格的保证与可落地的原则。
 
@@ -893,8 +886,6 @@ $$\mathrm{vec}(W_{k+1}) = \mathrm{vec}(W_k) - \eta_k \begin{bmatrix} v_{mean,k,1
 也就是说，Hessian 结构可以通过询问"在 NN 计算图中任意两个不同的 link（连接）之间是否存在连通路径"来预测。
 
 - 第三，这些 Hessian 结构可能为更有效的二阶优化器提供有用的设计原则。
-
-<!-- 原文 L2139–L2483 -->
 
 ## 参考文献与致谢
 
@@ -940,7 +931,7 @@ $$\mathrm{vec}(W_{k+1}) = \mathrm{vec}(W_k) - \eta_k \begin{bmatrix} v_{mean,k,1
 
 我也感谢我在 SUSTech（南方科技大学）的本科教授们，他们开设的课程为我打下了数学基础：Xianke Zhang 教授，他的线性代数课程把我吸引到了数学系；Bingsheng He 教授，他讲授的数学分析、线性代数和优化的基础课程；Anyue Chen 教授和 Yong Wang 教授，他们讲授的概率论与微分方程基础课程；Jiang Yang 教授和 Liuqing Yang 教授，他们的数值分析与复分析课程在我的研究中被反复使用；Jingheng Cai 教授，他的贝叶斯统计课程，以及在 Sun Yat-sen University（中山大学）的那顿午餐；还有 Guoliang Tian 教授，他教我统计学，并指导了我最初的研究尝试。
 
-我要特别感谢 Yinyu Ye 教授，在他访问我们校园期间，我曾在他的临时办公室里与他进行过多次一对一讨论。他的敏锐、视野和对科研的热情深深影响了我。我也衷心感谢 Mingyi Hong 教授，每次我去美国他都会请我吃晚饭。我感谢 Hong 教授及其课题组成员在我访问明尼苏达期间的悉心照顾，也感谢在他家那顿愉快的午餐。我也感谢 Zizhuo Wang 教授、Xiao Li 教授和 Benyou Wang 教授，为我提供了与不同研究者见面的各种机会。我还要感谢 Yang Yu 教授和 Jian Li 教授邀请我在南京和 Tsinghua University（清华大学）做报告。<!-- p.26 -->我深深感谢 Stephen Boyd 教授，在他访问我们校园期间，他就我的研究与我进行了富有启发性的长时间讨论。特别感谢 Madeleine Udell 教授的多次深入讨论，以及她为我提供的未来与她共事的机会。
+我要特别感谢 Yinyu Ye 教授，在他访问我们校园期间，我曾在他的临时办公室里与他进行过多次一对一讨论。他的敏锐、视野和对科研的热情深深影响了我。我也衷心感谢 Mingyi Hong 教授，每次我去美国他都会请我吃晚饭。我感谢 Hong 教授及其课题组成员在我访问明尼苏达期间的悉心照顾，也感谢在他家那顿愉快的午餐。我也感谢 Zizhuo Wang 教授、Xiao Li 教授和 Benyou Wang 教授，为我提供了与不同研究者见面的各种机会。我还要感谢 Yang Yu 教授和 Jian Li 教授邀请我在南京和 Tsinghua University（清华大学）做报告。我深深感谢 Stephen Boyd 教授，在他访问我们校园期间，他就我的研究与我进行了富有启发性的长时间讨论。特别感谢 Madeleine Udell 教授的多次深入讨论，以及她为我提供的未来与她共事的机会。
 
 我很幸运能与许多优秀的朋友和合作者共事。我首先要感谢我最好的朋友 Ziniu Li，他在困难时期陪伴并鼓励我，在学术和个人成长上都持续支持我。他的批判性思维、惊人的专注力和乐观的生活态度深深影响了我。我也深深感谢 Congliang Chen，多年来他一直是一位出色且至关重要的合作者。我们一起合作了三篇长论文，我从他敏锐的头脑和深入的思考中学到了很多。我也衷心感谢 Jiawei Zhang，他在我第一个关于 landscape theory（损失景观理论）的研究课题上给予我指导，并教我如何开展严谨的理论研究。我感谢 Naichen Shi 在 2021 年夏天鼓励我探索 Adam 的收敛性。我也感谢 Bohan Wang 就我证明草稿中的技术错误所进行的富有洞察力的讨论。Bohan 对理论的敏锐直觉对我影响很大。我也感谢 Dmitry Rybin 在有限时域优化项目上敏锐的理论洞察。我非常享受我们在道远楼（Daoyuan Building）六层白板前关于矩阵多项式的讨论。特别感谢 Zhaorui Dong 把我带入随机矩阵理论的奇妙世界。我还要感谢 Bingran Li、Senmiao Wang 和 Yupeng Chen 在理论和算法设计上一丝不苟、可靠的合作。
 
@@ -948,11 +939,11 @@ $$\mathrm{vec}(W_{k+1}) = \mathrm{vec}(W_k) - \eta_k \begin{bmatrix} v_{mean,k,1
 
 我要感谢来自工业界的朋友。我深深感谢我在 Moonshot AI 实习期间的导师 Jianlin Su，感谢他指出 MuP 这一有价值的研究方向以及所有深入的讨论。我感谢 Yunpeng Tai 开发了 AtomGPT 代码库，它使我的研究负担成倍地减轻。我感谢 Zhuorui Ye 在 MuP 项目上的出色合作，也感谢 Tong Gao、Zhengying Liu 和其他同事的日常讨论，这些讨论点亮了我的生活。我特别感谢来自 DeepSeek 的 Zhengyan Zhang 认可我的研究、进行多次深入讨论，并为我提供实习机会。我感谢来自 Google DeepMind 的 Lechao Xiao 在职业选择上的宝贵建议。特别感谢 Diederik Kingma 博士邀请我在 Google Brain 展示我的工作，以及在 Adam-mini 上的合作。我衷心感谢 Kingma 博士富有洞察力的技术建议和对论文写作的细致修改。我也衷心感谢 Kingma 博士和 Jimmy Ba 教授在 ICLR 2025 Test of Time Award 演讲中提及我的两项工作。
 
-我感谢从童年起遇到的老师和朋友们。特别是，我衷心感谢深圳外国语学校分校（Shenzhen Foreign Languages School, Branch, SZFLSB）七班的全体老师和同学——那是我人生中最美好的三年，SZFLSB 将永远是我的第二个家。特别感谢 Junying Ma 老师、Zhenghua Li 老师、Qin Fang 老师、Yixin He 老师、Buck 老师、Miffy 老师和 Jennifer 老师，感谢他们对学生的非凡专业素养和深厚的爱。特别感谢 Tianzhe Yang、Yu Liang 和 Yifan Li 自少年时代以来一直的陪伴。我也感谢我的高中室友 Liwei Zhang、Junnian Chen 和 Mingbin Tan，感谢他们为我的生活带来的欢乐与光亮。我也感谢我在 SUSTech 的所有朋友，特别是 Yiqi Lin、Mingchen Huang 和 Meng Zhou，感谢他们一直以来的支持。我感谢我的圆号老师 Yi Lin 老师和 Hong Han 老师，感谢他们在音乐世界里六年的指导。特别感谢周杰伦（Jay Chou），他的音乐二十多年来一直是我的精神支柱，也是我在图书馆漫长研究日子里的恒久陪伴。
+我感谢从童年起遇到的老师和朋友们。特别是，我衷心感谢深圳外国语学校分校（Shenzhen Foreign Languages School, Branch, SZFLSB）七班的全体老师和同学，那是我人生中最美好的三年，SZFLSB 将永远是我的第二个家。特别感谢 Junying Ma 老师、Zhenghua Li 老师、Qin Fang 老师、Yixin He 老师、Buck 老师、Miffy 老师和 Jennifer 老师，感谢他们对学生的非凡专业素养和深厚的爱。特别感谢 Tianzhe Yang、Yu Liang 和 Yifan Li 自少年时代以来一直的陪伴。我也感谢我的高中室友 Liwei Zhang、Junnian Chen 和 Mingbin Tan，感谢他们为我的生活带来的欢乐与光亮。我也感谢我在 SUSTech 的所有朋友，特别是 Yiqi Lin、Mingchen Huang 和 Meng Zhou，感谢他们一直以来的支持。我感谢我的圆号老师 Yi Lin 老师和 Hong Han 老师，感谢他们在音乐世界里六年的指导。特别感谢周杰伦（Jay Chou），他的音乐二十多年来一直是我的精神支柱，也是我在图书馆漫长研究日子里的恒久陪伴。
 
 最后，我要向我的父母 Xiaojin Zhao 和 Meiyu Zhang、我的祖父母 Guizhen He 和 Fashun Zhao 表达最深切的感谢，感谢他们以我为荣，感谢他们无条件的爱、理解与支持。没有他们，这一切都不可能实现。
 
-### 参考文献列表（原文 References）
+### 参考文献列表
 
 - Abreu, N., Vyas, N., Kakade, S., and Morwani, D. (2025). The potential of second-order optimization for llms: A study with full gauss-newton. arXiv preprint arXiv:2510.09378.
 - Achiam, J., Adler, S., Agarwal, S., Ahmad, L., Akkaya, I., Aleman, F. L., Almeida, D., Altenschmidt, J., Altman, S., Anadkat, S., et al. (2023). Gpt-4 technical report. arXiv preprint arXiv:2303.08774.
@@ -1032,7 +1023,7 @@ $$\mathrm{vec}(W_{k+1}) = \mathrm{vec}(W_k) - \eta_k \begin{bmatrix} v_{mean,k,1
 
 ## 深度解读
 
-> 本部分按 12 环节框架撰写。信息分级标注：【文献】已有文献结论 / 【推断】基于证据的合理推断 / 【猜测】不确定的猜测。未标注者为论文原文明确声称。
+> 标注约定：【文献】为已有文献结论，【推断】为基于证据的合理推断，【猜测】为不确定的猜测；未标注的为论文原文明确声称。
 
 ---
 
@@ -1083,7 +1074,7 @@ Adam 是 Llama、Qwen、DeepSeek 系列的默认优化器，引用量超过 25 �
 
 几何的载体是 Hessian。数值线性代数早有共识：对角预条件子的效力依赖 Hessian 的结构（对角、三对角、对角占优等），在稠密 Hessian 上表现差，因为抓不住主导曲率的非对角耦合。高斯二次问题按构造就是稠密的，这解释了 Adam 在那里为什么失手。
 
-于是“Adam 何时有效”被翻译成“Hessian 长什么样”。这一步可以做成控制变量实验：人造二次问题，只改 Hessian 的对角性度量 @@MI5c746175@@、维度 @@MI64@@、条件数 @@MI5c6b61707061@@，看预条件后的条件数之比。Fig 3.2 的结论是 @@MI5c746175@@ 越小（越接近对角）效果越好，趋势干净。
+于是“Adam 何时有效”被翻译成“Hessian 长什么样”。这一步可以做成控制变量实验：人造二次问题，只改 Hessian 的对角性度量 @@MI5c746175@@、维度 @@MI64@@、条件数 @@MI5c6b61707061@@，看预条件后的条件数之比。图 3.2 的结论是 @@MI5c746175@@ 越小（越接近对角）效果越好，趋势干净。
 
 **第三条线：NN 的 Hessian 为什么近块对角**。先有线性代数的直觉：@@MI79203d205778@@ 中第 @@MI69@@ 个神经元 @@MI795f69@@ 的变化只依赖 @@MI57@@ 的第 @@MI69@@ 行 @@MI775f695e5c746f70@@，与其他行无关。行与行不耦合，块对角就出现了。
 
@@ -1097,9 +1088,9 @@ Adam 是 Llama、Qwen、DeepSeek 系列的默认优化器，引用量超过 25 �
 
 ---
 
-### 环节 4 · 方法 Intuition
+### 环节 4 · 方法的直觉
 
-**相变的机制**。Adam 的更新方向是 @@MI5c6d61746862627b457d286d5f6b2f5c737172747b765f6b7d29@@。@@MI5c626574615f32@@ 大时 @@MI765f6b@@ 变化慢，@@MI312f5c737172747b765f6b7d@@ 集中在 @@MI312f5c737172747b5c6d61746862627b457d5f6b28765f6b297d@@ 附近，于是期望更新方向约等于 @@MI5c6e61626c615c656c6c285c74686574615f6b292f5c737172747b5c6d61746862627b457d5f6b28765f6b297d@@，落在梯度方向的对偶锥里，是下降方向。@@MI5c626574615f32@@ 小时 @@MI765f6b@@ 紧跟当前梯度，归一化“与时俱进”，方向可能翻到反侧。Fig 2.6 画的正是这件事：@@MI5c626574615f32@@ 从 1 降到 0，@@MI5c6d61746862627b457d286d5f6b2f5c737172747b765f6b7d29@@ 从贴合 @@MI5c6e61626c61206628785f6b29@@ 逐步偏离到反方向。
+**相变的机制**。Adam 的更新方向是 @@MI5c6d61746862627b457d286d5f6b2f5c737172747b765f6b7d29@@。@@MI5c626574615f32@@ 大时 @@MI765f6b@@ 变化慢，@@MI312f5c737172747b765f6b7d@@ 集中在 @@MI312f5c737172747b5c6d61746862627b457d5f6b28765f6b297d@@ 附近，于是期望更新方向约等于 @@MI5c6e61626c615c656c6c285c74686574615f6b292f5c737172747b5c6d61746862627b457d5f6b28765f6b297d@@，落在梯度方向的对偶锥里，是下降方向。@@MI5c626574615f32@@ 小时 @@MI765f6b@@ 紧跟当前梯度，归一化“与时俱进”，方向可能翻到反侧。图 2.6 画的正是这件事：@@MI5c626574615f32@@ 从 1 降到 0，@@MI5c6d61746862627b457d286d5f6b2f5c737172747b765f6b7d29@@ 从贴合 @@MI5c6e61626c61206628785f6b29@@ 逐步偏离到反方向。
 
 论文对 @@MI5c626574615f32@@ 小的情形有个更物理的说法：@@MI765f6b@@ 的快速变化提供了“与时俱进”的归一化，削弱了本该占优的绿色力（收缩力），红色力（扩张力）压过去，就发散。加大 @@MI5c626574615f32@@ 放缓 @@MI765f6b@@ 的变化，绿色力重新占优。
 
@@ -1113,7 +1104,7 @@ Adam 是 Llama、Qwen、DeepSeek 系列的默认优化器，引用量超过 25 �
 
 ---
 
-### 环节 5 · 具体方法 + 真实例子走 pipeline
+### 环节 5 · 具体方法与完整流程示例
 
 以 Adam-mini 的一步为例，因为它是整篇论文里最可执行的部分。
 
@@ -1124,7 +1115,7 @@ Adam 是 Llama、Qwen、DeepSeek 系列的默认优化器，引用量超过 25 �
 - 若是 Query 或 Key 权重，按 head 分。16 个块，每块含 @@MI323034382f3136203d20313238@@ 行。
 - 若是其他权重（MLP 的 up/down 投影、Value、Output），按行分。2048 个块，每块是 1 行 1024 个参数。
 
-这个规则不是拍脑袋，它直接读自 Fig 3.4：Transformer 中 MLP 等模块的 Hessian 块对应权重矩阵的一行，Query 与 Key 模块的块对应一个 head（head 之间固有的并行计算带来的额外块对角性）。
+这个规则不是拍脑袋，它直接读自 图 3.4：Transformer 中 MLP 等模块的 Hessian 块对应权重矩阵的一行，Query 与 Key 模块的块对应一个 head（head 之间固有的并行计算带来的额外块对角性）。
 
 **Step 2 · 块内求二阶矩均值**。对第 @@MI62@@ 块：
 
@@ -1209,7 +1200,13 @@ $$\kappa = \frac{\max_l \lambda_{\max}(H_l)}{\min_l \lambda_{\min}(H_l)}, \qquad
 - @@MI5c6b617070615f31203d2031303030@@，@@MI5c6b617070615f32203d2031303030@@，所以 @@MI5c6d61785f6c5c6b617070615f6c203d2031303030@@
 - @@MI5c6b61707061203d20313030302f302e303031203d2031305e36@@
 
-同一组矩阵，@@MI5c6b61707061@@ 比 @@MI5c6d61785f6c5c6b617070615f6c@@ 大 1000 倍。差别全部来自块与块之间的尺度差异，也就是块异质性。
+同一组矩阵，@@MI5c6b61707061@@ 比 @@MI5c6d61785f6c5c6b617070615f6c@@ 大 1000 倍。差别全部来自块与块之间的尺度差异，也就是块异质性。这个数值例子的示意见图 6.1。
+
+<figure class="fig-block">
+<img src="/images/optimizer/fig_6_1.svg" alt="图 6.1" loading="lazy">
+<figcaption class="fig-caption"><span class="fig-no">图 6.1</span>条件数的两种读法（示意）：跨块取值的全局条件数与同块取值的最大块内条件数相差 1000 倍。</figcaption>
+</figure>
+
 
 定理 3.2 说的是：
 
@@ -1246,21 +1243,21 @@ Adam 的率由 @@MI5c6d61785f6c5c6b617070615f6c@@ 控制，GD 的率由 @@MI5c6b
 
 | 提出的问题 | 设计了什么实验 | 答案是什么 |
 | --- | --- | --- |
-| 固定问题后，Adam 在 @@MI285c626574615f312c5c626574615f3229@@ 平面上是分区行为吗？ | MNIST 与 CIFAR-10 上对 @@MI285c626574615f312c5c626574615f3229@@ 做大规模扫描，记录训练损失（Fig 2.1 c,d） | 是。上方蓝色区稳定，下方红色区不稳定，与理论相图吻合 |
-| 批大小与 @@MI5c626574615f32@@ 阈值是什么关系？ | MNIST 上固定 @@MI5c626574615f313d302e39@@，扫 batch size @@MI5c74696d65735c626574615f32@@，看损失热力图（Fig 2.3 a） | 批越小需要越大的 @@MI5c626574615f32@@ |
-| 大 @@MI5c626574615f32@@ 下收敛到临界点还是邻域？ | 二次目标，分 @@MI445f303e30@@ 与 @@MI445f303d30@@ 两种设定，递减步长 @@MI5c6574615f6b203d20302e312f5c73717274206b@@（Fig 2.3 b,c） | @@MI445f303e30@@ 时梯度范数卡在非零平台（邻域），@@MI445f303d30@@ 时收敛到精确临界点 |
-| 小 @@MI5c626574615f32@@ 下发散是真的吗？ | 在反例 (2.6) 上跑 Adam，@@MI6e3d3230@@ 画相图，@@MI6e3d31302f3530@@ 跑 50k 步看最优性间隙（Fig 2.4）；@@MI613d312c6e3d33@@ 看动力学（Fig 2.5） | 是。着色区域内发散到无穷，区域随 @@MI6e@@ 增大而扩张 |
-| 随机化或递减步长能阻止发散吗？ | 复现 Reddi 的 Fig 1，分别用循环顺序、随机顺序、@@MI5c6574615f6b203d20312f5c73717274206b@@（Fig 2.2） | 都不能。随机化无效，递减步长也无效 |
-| Adam 的对角预条件子在什么 Hessian 结构下有效？ | 人造高斯二次，扫维度 @@MI64@@、条件数 @@MI5c6b61707061@@、对角性 @@MI5c746175@@，看预条件后条件数之比 @@MI72@@（Fig 3.2） | Hessian 越接近对角越有效，稠密时无效 |
-| NN 的 Hessian 真的是块对角吗？ | 1 隐层网络（@@MI6d3d382c643d433d353030@@）与 4 层网络（@@MI643d6d3d433d353030@@），画 0%/50%/100% 三个时点的 Hessian 热力图（Fig 3.3）；Transformer 各模块（Fig 3.4） | 是。1 隐层 8+500 块，4 层每层 500 块；块循环与稠密分量随训练消失，块对角保留。Transformer 中 Q/K 按 head 分块，其余按行分块 |
-| 输出维度 @@MI43@@ 如何影响块对角性？ | 1 隐层网络（8 个隐层神经元），@@MI43203d2031302f3130302f31303030@@ 画 @@MI485f7b77777d@@（Fig 3.6） | @@MI43@@ 越大块对角越清晰，背景噪声消失。与定理 3.1 的 @@MI4f28312f4329@@、@@MI4f28312f435e3229@@ 一致 |
-| 块异质性是 Transformer 特有的吗？ | ResNet18 / BERT / GPT2-nano 初始化时各块 Hessian 谱之间的 JS 距离（Fig 3.7） | CNN 的块谱 JS 距离显著小于 Transformer |
-| 块异质性的来源是什么？ | 小 Transformer，词表 256，服从 Zipf 定律的标签不平衡数据，跟踪 embedding 与输出层 Hessian（Fig 3.8） | embedding 层初始化即异质，块量级与 token 频率相关；输出层初始化同质，训练中出现异质 |
-| Adam-mini 保持性能吗？ | Llama 2 架构 39M–1B，C4，Chinchilla 风格 token 预算，画 loss-vs-FLOPs 与 final loss-vs-params（Fig 4.2） | 两条曲线重合，同时省 50% 优化器显存 |
+| 固定问题后，Adam 在 @@MI285c626574615f312c5c626574615f3229@@ 平面上是分区行为吗？ | MNIST 与 CIFAR-10 上对 @@MI285c626574615f312c5c626574615f3229@@ 做大规模扫描，记录训练损失（图 2.1 c,d） | 是。上方蓝色区稳定，下方红色区不稳定，与理论相图吻合 |
+| 批大小与 @@MI5c626574615f32@@ 阈值是什么关系？ | MNIST 上固定 @@MI5c626574615f313d302e39@@，扫 batch size @@MI5c74696d65735c626574615f32@@，看损失热力图（图 2.3 a） | 批越小需要越大的 @@MI5c626574615f32@@ |
+| 大 @@MI5c626574615f32@@ 下收敛到临界点还是邻域？ | 二次目标，分 @@MI445f303e30@@ 与 @@MI445f303d30@@ 两种设定，递减步长 @@MI5c6574615f6b203d20302e312f5c73717274206b@@（图 2.3 b,c） | @@MI445f303e30@@ 时梯度范数卡在非零平台（邻域），@@MI445f303d30@@ 时收敛到精确临界点 |
+| 小 @@MI5c626574615f32@@ 下发散是真的吗？ | 在反例 (2.6) 上跑 Adam，@@MI6e3d3230@@ 画相图，@@MI6e3d31302f3530@@ 跑 50k 步看最优性间隙（图 2.4）；@@MI613d312c6e3d33@@ 看动力学（图 2.5） | 是。着色区域内发散到无穷，区域随 @@MI6e@@ 增大而扩张 |
+| 随机化或递减步长能阻止发散吗？ | 复现 Reddi 的 Fig 1，分别用循环顺序、随机顺序、@@MI5c6574615f6b203d20312f5c73717274206b@@（图 2.2） | 都不能。随机化无效，递减步长也无效 |
+| Adam 的对角预条件子在什么 Hessian 结构下有效？ | 人造高斯二次，扫维度 @@MI64@@、条件数 @@MI5c6b61707061@@、对角性 @@MI5c746175@@，看预条件后条件数之比 @@MI72@@（图 3.2） | Hessian 越接近对角越有效，稠密时无效 |
+| NN 的 Hessian 真的是块对角吗？ | 1 隐层网络（@@MI6d3d382c643d433d353030@@）与 4 层网络（@@MI643d6d3d433d353030@@），画 0%/50%/100% 三个时点的 Hessian 热力图（图 3.3）；Transformer 各模块（图 3.4） | 是。1 隐层 8+500 块，4 层每层 500 块；块循环与稠密分量随训练消失，块对角保留。Transformer 中 Q/K 按 head 分块，其余按行分块 |
+| 输出维度 @@MI43@@ 如何影响块对角性？ | 1 隐层网络（8 个隐层神经元），@@MI43203d2031302f3130302f31303030@@ 画 @@MI485f7b77777d@@（图 3.6） | @@MI43@@ 越大块对角越清晰，背景噪声消失。与定理 3.1 的 @@MI4f28312f4329@@、@@MI4f28312f435e3229@@ 一致 |
+| 块异质性是 Transformer 特有的吗？ | ResNet18 / BERT / GPT2-nano 初始化时各块 Hessian 谱之间的 JS 距离（图 3.7） | CNN 的块谱 JS 距离显著小于 Transformer |
+| 块异质性的来源是什么？ | 小 Transformer，词表 256，服从 Zipf 定律的标签不平衡数据，跟踪 embedding 与输出层 Hessian（图 3.8） | embedding 层初始化即异质，块量级与 token 频率相关；输出层初始化同质，训练中出现异质 |
+| Adam-mini 保持性能吗？ | Llama 2 架构 39M–1B，C4，Chinchilla 风格 token 预算，画 loss-vs-FLOPs 与 final loss-vs-params（图 4.2） | 两条曲线重合，同时省 50% 优化器显存 |
 
 ---
 
-### 环节 8 · Take aways
+### 环节 8 · 核心要点
 
 1. **Adam 的安全性由 @@MI285c626574615f312c5c626574615f3229@@ 与问题（主要是批大小）共同决定。** 存在相变，@@MI5c626574615f32@@ 越过依赖问题的阈值就收敛。
 2. **调参规则：小 batch 要调大 @@MI5c626574615f32@@。** Marek et al. 2025 的启发式 @@MI5c626574615f32205c746f205c626574615f325e7b425f322f425f317d@@ 与这个理论一致，已被开放的 LLM 预训练项目 Marin 采用。
@@ -1283,9 +1280,9 @@ Adam 的率由 @@MI5c6d61785f6c5c6b617070615f6c@@ 控制，GD 的率由 @@MI5c6b
 
 **A4 · 定理 3.2 的 @@MI5c626574615f32203d2031@@ 让结论与真实 Adam 脱节。** @@MI5c626574615f32203d2031@@ 意味着 @@MI76@@ 恒等于 @@MI765f30@@（初始梯度），预条件子在整场训练中冻结。真实 Adam 用 @@MI5c626574615f32203d20302e3935@@ 或 @@MI302e393939@@，@@MI76@@ 持续更新。作者自己承认任何 @@MI5c626574615f32203c2031@@ 都会在二次目标上导致不收敛并出现极限环。所以定理 3.2 证明的是“固定的对角预条件子 + 块异质 Hessian”的收益，不是“真实 Adam”的收敛率。@@MI5c626574615f32203d2031@@ 对分析常数步长收敛率是必要的，这个限制本身合理，但“Adam 的复杂度与全局条件数 @@MI5c6b61707061@@ 无关”这句话容易被读成对真实 Adam 的陈述。
 
-**A5 · 块异质性的来源只被“部分归因”。** 论文列了两条：不平衡数据（Kunstner et al. 2024，在输出层 Hessian 中带来异质性）与 softmax 算子（Ormaniec et al. 2024，在 Attention 模块 Hessian 中带来异质性）。两条都是引用别人的结论，本论文只对不平衡数据补了 Fig 3.8 的经验证据。
+**A5 · 块异质性的来源只被“部分归因”。** 论文列了两条：不平衡数据（Kunstner et al. 2024，在输出层 Hessian 中带来异质性）与 softmax 算子（Ormaniec et al. 2024，在 Attention 模块 Hessian 中带来异质性）。两条都是引用别人的结论，本论文只对不平衡数据补了 图 3.8 的经验证据。
 
-**A6 · Adam-mini 的块划分依赖人工先验。** Q/K 按 head、其他按行，是从 Fig 3.4 读出来的。遇到没有明显 head 结构的架构（MoE、SwiGLU）要重新设计。论文把 SwiGLU MoE 列为未来方向。
+**A6 · Adam-mini 的块划分依赖人工先验。** Q/K 按 head、其他按行，是从 图 3.4 读出来的。遇到没有明显 head 结构的架构（MoE、SwiGLU）要重新设计。论文把 SwiGLU MoE 列为未来方向。
 
 ---
 
@@ -1308,7 +1305,7 @@ Adam 的率由 @@MI5c6d61785f6c5c6b617070615f6c@@ 控制，GD 的率由 @@MI5c6b
 
 **顺手能做的两件**（都不需要 GPU）：
 
-1. 复现 Fig 3.2：人造高斯二次，扫对角性 @@MI5c746175@@ 与维度 @@MI64@@，看预条件后条件数之比。NumPy 半小时。
+1. 复现 图 3.2：人造高斯二次，扫对角性 @@MI5c746175@@ 与维度 @@MI64@@，看预条件后条件数之比。NumPy 半小时。
 2. 复现定理 3.2 的数值部分：块异质二次模型上做 1000 次随机试验，检验“@@MI72205c6c652031303030@@ 的概率 @@MI5c676520322f33@@”与“Adam 比 GD 快约 5 倍”。NumPy 几小时。
 
 这两件能直接检验论文给出的两个具体数值断言，成本极低。
@@ -1341,11 +1338,11 @@ Adam 的率由 @@MI5c6d61785f6c5c6b617070615f6c@@ 控制，GD 的率由 @@MI5c6b
 
 ---
 
-### 环节 12 · 调研后的 follow-up idea
+### 环节 12 · 后续研究想法
 
 **出发点：论文自己暴露的一个时间错配。**
 
-Fig 3.8 报告了一个具体观察：embedding 层的 Hessian 在初始化时以及整个训练过程中都表现出块异质性，而**输出层的 Hessian 在初始化时表现出同质性，异质性在训练过程中才出现**。
+图 3.8 报告了一个具体观察：embedding 层的 Hessian 在初始化时以及整个训练过程中都表现出块异质性，而**输出层的 Hessian 在初始化时表现出同质性，异质性在训练过程中才出现**。
 
 把这个观察和第 4 章放在一起看，矛盾就出来了。Adam-mini 的块划分是静态的：分块规则在训练前定死，之后不变。但异质性是随训练出现的。这意味着：
 
@@ -1359,13 +1356,13 @@ Fig 3.8 报告了一个具体观察：embedding 层的 Hessian 在初始化时�
 具体机制：
 
 1. 每个参数块在线维护一个廉价的“块内各向异性”统计量。一个候选是块内梯度二阶矩的峰度或变异系数。块内如果各坐标的 @@MI5c6d61746862627b457d5b675f6a5e325d@@ 差异大，说明逐坐标学习率有用；差异小，说明块级标量足够。
-2. 定义一个异质性指数 @@MI5c6574615f6b@@，作为块谱 JS 距离的廉价代理（Fig 3.7 用 JS 距离衡量块间异质性，但那是离线全谱计算；需要一个在线估计）。
+2. 定义一个异质性指数 @@MI5c6574615f6b@@，作为块谱 JS 距离的廉价代理（图 3.7 用 JS 距离衡量块间异质性，但那是离线全谱计算；需要一个在线估计）。
 3. 规则：@@MI5c6574615f6b@@ 低于阈值时，该块用块级标量学习率（Adam-mini 式）；高于阈值时，自动切回逐坐标学习率（Adam 式）。可以做成软混合：@@MI765f7b5c746578747b6566667d7d203d2028312d5c6c616d6264615f6b2920765f7b5c746578747b6d65616e7d7d5c6d61746862667b317d202b205c6c616d6264615f6b2076@@，@@MI5c6c616d6264615f6b@@ 由 @@MI5c6574615f6b@@ 决定。
 
 **为什么这不是增量研究**：
 
 - 现有工作（Adam-mini、NorMuon、RMNP、Nora、Sron、Apollo）的划分规则全部是静态的。论文本身也把划分原则写成两条固定的 case。
-- 论文的 Hessian 结构分析（Fig 3.3 的三个时点、Fig 3.7 的 JS 距离、Fig 3.8 的训练中异质性出现）全部是事后分析读数。把这些读数变成优化器的运行时探针，是从“解释工具”到“控制信号”的一步跨越，不是在第 4 章后面再加一个变体。
+- 论文的 Hessian 结构分析（图 3.3 的三个时点、图 3.7 的 JS 距离、图 3.8 的训练中异质性出现）全部是事后分析读数。把这些读数变成优化器的运行时探针，是从“解释工具”到“控制信号”的一步跨越，不是在第 4 章后面再加一个变体。
 - 它同时消耗了论文第 3 章（结构来源 + 动态力量）与第 4 章（设计原则）的结论，而现有后续工作只用了第 4 章。
 
 **预期收益**：显存随训练的异质性水平动态变化。早期省显存，后期在需要的块上恢复精度，在同等显存预算下应该优于静态划分。
@@ -1402,11 +1399,11 @@ Fig 3.8 报告了一个具体观察：embedding 层的 Hessian 在初始化时�
 
 **P1 · 量词顺序这个观察很干净。** Reddi 的“先定超参再挑问题”与实践的“先定问题再调超参”确实不同。这个区分一旦点破就很显然，但此前没人把它当成核心。整篇论文第 2 章的合法性建立在这一点上，而证据就在 Reddi 原文的 Appendix B Eq. (7) 里（“依赖于 @@MI5c626574615f31@@ 和 @@MI5c626574615f32@@ 的常数 @@MI6e@@”）。这是把已有文献读透之后才拿得到的杠杆。
 
-**P2 · 相变的二维相图是一个好的呈现方式。** 它把“Adam 是否安全”这个二元问题，换成了“你在 @@MI285c626574615f312c5c626574615f3229@@ 平面上站在哪里”的连续问题。Fig 2.1 (a) 与 (b) 并排放，两种设定的对比一目了然。相图本身也是可操作的：给出边界形状后，实践者能直接查自己在哪里。
+**P2 · 相变的二维相图是一个好的呈现方式。** 它把“Adam 是否安全”这个二元问题，换成了“你在 @@MI285c626574615f312c5c626574615f3229@@ 平面上站在哪里”的连续问题。图 2.1 (a) 与 (b) 并排放，两种设定的对比一目了然。相图本身也是可操作的：给出边界形状后，实践者能直接查自己在哪里。
 
-**P3 · 挑战 Collobert 2004 的 CE loss 归因是有价值的证伪。** 近块对角 Hessian 自 2004 年起就被归因于 CE loss。论文指出真实来源是大矩阵变量的连续乘法，并用 Fig 3.5 的计算图语言给出了可预测的替代解释。证伪一个流传二十年的归因，比再添一个观察更有分量。
+**P3 · 挑战 Collobert 2004 的 CE loss 归因是有价值的证伪。** 近块对角 Hessian 自 2004 年起就被归因于 CE loss。论文指出真实来源是大矩阵变量的连续乘法，并用 图 3.5 的计算图语言给出了可预测的替代解释。证伪一个流传二十年的归因，比再添一个观察更有分量。
 
-**P4 · Adam-mini 的逻辑链闭合。** 划分原则直接读自 Fig 3.4 的 Hessian 结构（Q/K 按 head，其余按行），不是事后合理化。开销上天然兼容分布式（head 与行不跨 GPU 分片，计算 @@MI765f7b5c6d617468726d7b6d65616e7d7d@@ 无通信开销），这是“结构对齐”带来的工程红利，不是额外妥协。
+**P4 · Adam-mini 的逻辑链闭合。** 划分原则直接读自 图 3.4 的 Hessian 结构（Q/K 按 head，其余按行），不是事后合理化。开销上天然兼容分布式（head 与行不跨 GPU 分片，计算 @@MI765f7b5c6d617468726d7b6d65616e7d7d@@ 无通信开销），这是“结构对齐”带来的工程红利，不是额外妥协。
 
 **P5 · 对 Muon 的块对角解读是漂亮的统一。** 把 (3.12) 写成展平向量形式后，Muon 就是块对角预条件的 GD，一个块对应 @@MI57@@ 的一行。这个解读让 Muon 的成功不再神秘：它与 Hessian 块结构对齐。同时它给出了两个可检验的推论：Muon 不适合 embedding 与输出层（跨 token 异质性处理不了），应该做 head-wise Muon。两个推论都被后续工作采纳。
 
@@ -1460,26 +1457,26 @@ Adam-mini 的核心卖点是“按 Hessian 结构划分参数”。应有的对�
 
 **m2 · “为什么 Adam 在 CNN 上没有优势”仍是开放问题。**【MINOR】
 
-论文给出了两个候选解释（同质的谱、稠密的 Hessian），并说验证代价过高所以没做。这是诚实的，但它也是“解释 Adam-SGD gap”这个核心目标的一个缺口：论文解释了 Transformer 上的差距，没解释 CNN 上的差距。Fig 3.7 的 JS 距离只说明 CNN 块谱更同质，没验证 CNN 是否真有近块对角 Hessian。
+论文给出了两个候选解释（同质的谱、稠密的 Hessian），并说验证代价过高所以没做。这是诚实的，但它也是“解释 Adam-SGD gap”这个核心目标的一个缺口：论文解释了 Transformer 上的差距，没解释 CNN 上的差距。图 3.7 的 JS 距离只说明 CNN 块谱更同质，没验证 CNN 是否真有近块对角 Hessian。
 
 **m3 · 几处疑似排印疏漏（译文中已标出）。**【MINOR】
 
 - 式 (4.2) 最后一个等号右侧缺 @@MI575f6b202d205c6574615f6b@@
-- Algorithm 4.1 第 5 行右端写作 @@MI76@@ 而非 @@MI765f7b5c6d617468726d7b6d65616e7d7d@@
+- 算法 4.1 第 5 行右端写作 @@MI76@@ 而非 @@MI765f7b5c6d617468726d7b6d65616e7d7d@@
 - 3.1 节 Step 2 中 @@MI485f7b69697d287429@@ 的求和项写作 @@MI785f6e20785f6e5e5c746f70@@ 而非 @@MI785f6e287429785f6e2874295e5c746f70@@
 - 3.1 节 Step 4 写作 @@MI5c74696c646520485f7b69697d203d20585c74696c64655c4c616d62646120585e5c746f70@@ 而非 @@MI5c74696c646520585c74696c64655c4c616d6264615c74696c646520585e5c746f70@@
 - 3.2 节 “adjacent intra-layer” 疑为 “adjacent inter-layer”
-- 原文 L352 “di-convergence” 疑为 “divergence–convergence”
+- 原文 “di-convergence” 疑为 “divergence–convergence”
 
 这些都不影响理解，建议在正式版修正。
 
 **m4 · 计算图语言没有被系统使用。**【MINOR】
 
-论文说 Fig 3.5 说明 Hessian 结构可以通过计算图连通性预测（“任意两条 link 之间是否存在连通路径”），并把它列为 future directions 的第二条。但如果这个语言真的这么强，应该能用它预测一个还没测过的架构（比如 MoE）的 Hessian 结构，作为验证。现在它只是解释已有观察的工具，没有被当作预测工具检验过。
+论文说 图 3.5 说明 Hessian 结构可以通过计算图连通性预测（“任意两条 link 之间是否存在连通路径”），并把它列为 future directions 的第二条。但如果这个语言真的这么强，应该能用它预测一个还没测过的架构（比如 MoE）的 Hessian 结构，作为验证。现在它只是解释已有观察的工具，没有被当作预测工具检验过。
 
-**m5 · Fig 3.2 的横轴标签有歧义。**【MINOR】
+**m5 · 图 3.2 的横轴标签有歧义。**【MINOR】
 
-Fig 3.2 (b) 横轴标签在渲染分辨率下无法确认是 “Condition Number” 还是 “Condition Number @@MI5c6b61707061@@”，抽取文本为 `Condition Number (H_b)`。建议在正式版统一。
+图 3.2 (b) 横轴标签在渲染分辨率下无法确认是 “Condition Number” 还是 “Condition Number @@MI5c6b61707061@@”，抽取文本为 `Condition Number (H_b)`。建议在正式版统一。
 
 ---
 
@@ -1497,25 +1494,17 @@ Hessian 结构的分析则接上了另一条线。Sagun et al. 2017、Papyan 201
 
 ---
 
-### 交付说明
+### 参考链接
 
-- 译文：第 1–5 章 + 主要参考文献 + 致谢 + 完整 References 列表，逐段对应原文，未做删节
-- 论文原图：17 张全部裁剪并内嵌（Fig 1.1、2.1–2.6、3.1–3.8、4.1、4.2），逐张人工核对无截断
-- 深度解读：12 环节框架
-- Review：按 CRITICAL / MAJOR / MINOR 分级
-- 公式：KaTeX 构建期渲染，字体与图片全部 base64 内联，双击即可离线打开
-
-**来源**
 - [On the Convergence of Adam and Beyond (Reddi et al., ICLR 2018)](https://arxiv.org/abs/1904.09237)
 - [Adam-mini: Use Fewer Learning Rates To Gain More (ICLR 2025)](https://arxiv.org/abs/2406.16793)
 - [Adam-mini 官方实现 (GitHub)](https://github.com/zyushun/Adam-mini)
 - [Muon: An optimizer for hidden layers in neural networks (Keller Jordan)](https://kellerjordan.github.io/posts/muon/)
 - [NorMuon: Making Muon more efficient and scalable](https://arxiv.org/pdf/2510.05491)
 
-
 ---
 
-## 附录 · 术语对照（全文统一）
+## 附录 · 术语对照
 
 | English | 本文译法 |
 | --- | --- |

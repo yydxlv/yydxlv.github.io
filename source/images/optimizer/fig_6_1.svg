@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="402" viewBox="0 0 960 450" font-family="'Microsoft YaHei','PingFang SC','Hiragino Sans GB','Noto Sans CJK SC',sans-serif" role="img" aria-label="条件数的两种读法示意">
+  <title>条件数的两种读法：全局 κ 与块内 max κ_l</title>
+  <rect width="960" height="450" fill="#ffffff"/>
+  <text x="480" y="34" text-anchor="middle" font-size="22" font-weight="700" fill="#1a2a55">条件数的两种读法：全局 κ 与块内最大条件数（示意）</text>
+
+  <!-- 块 1 区间 -->
+  <text x="495" y="104" font-size="15.5" font-weight="700" fill="#1f3466">块 1：λ ∈ [1, 1000]，κ₁ = 1000</text>
+  <rect x="490" y="114" width="360" height="30" rx="4" fill="#7f9cc8"/>
+  <!-- 块 2 区间 -->
+  <text x="135" y="104" font-size="15.5" font-weight="700" fill="#2e6a73">块 2：λ ∈ [0.001, 1]，κ₂ = 1000</text>
+  <rect x="130" y="150" width="360" height="30" rx="4" fill="#7fb7a8"/>
+
+  <!-- 对数轴 -->
+  <line x1="120" y1="240" x2="872" y2="240" stroke="#5b646f" stroke-width="2"/>
+  <line x1="130" y1="234" x2="130" y2="246" stroke="#5b646f" stroke-width="2"/>
+  <line x1="490" y1="234" x2="490" y2="246" stroke="#5b646f" stroke-width="2"/>
+  <line x1="850" y1="234" x2="850" y2="246" stroke="#5b646f" stroke-width="2"/>
+  <text x="130" y="268" text-anchor="middle" font-size="14.5" fill="#333a46">0.001</text>
+  <text x="490" y="268" text-anchor="middle" font-size="14.5" fill="#333a46">1</text>
+  <text x="850" y="268" text-anchor="middle" font-size="14.5" fill="#333a46">1000</text>
+  <text x="490" y="292" text-anchor="middle" font-size="13.5" fill="#7a8598">特征值（对数刻度）</text>
+
+  <!-- 两种读法的结果 -->
+  <rect x="60" y="312" width="840" height="104" rx="10" fill="#f7f9fc" stroke="#9aa9c0" stroke-width="1.8"/>
+  <text x="84" y="342" font-size="16.5" font-weight="700" fill="#9a4034">全局条件数　κ = λmax(H) / λmin(H) = 1000 / 0.001 = 10⁶　（跨块取值）</text>
+  <text x="84" y="372" font-size="16.5" font-weight="700" fill="#2f6a44">块内最大条件数　max(κ₁, κ₂) = 1000 / 1 = 10³　（同一块内取值）</text>
+  <text x="84" y="400" font-size="14.5" fill="#333a46">⇒ GD 的收敛率由 κ 控制，Adam 的收敛率由块内条件数控制：本例中两者相差 1000 倍。</text>
+</svg>

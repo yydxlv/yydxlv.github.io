@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="376" viewBox="0 0 960 420" font-family="'Microsoft YaHei','PingFang SC','Hiragino Sans GB','Noto Sans CJK SC',sans-serif" role="img" aria-label="学习率粒度：SGD、Adam-mini 与 Adam 的对比示意">
+  <title>学习率粒度：SGD、Adam-mini 与 Adam（示意）</title>
+  <rect width="960" height="420" fill="#ffffff"/>
+  <text x="480" y="34" text-anchor="middle" font-size="22" font-weight="700" fill="#1a2a55">学习率粒度：SGD、Adam-mini 与 Adam（示意）</text>
+  <text x="480" y="60" text-anchor="middle" font-size="13.5" fill="#7a8598">每个小格 = 一个参数；颜色 = 该参数所属的学习率（同色同率）</text>
+  <text x="170" y="88" text-anchor="middle" font-size="19" font-weight="700" fill="#333a46">SGD</text>
+  <rect x="96" y="100" width="22" height="22" rx="3" fill="#9fb3cc"/>
+  <rect x="122" y="100" width="22" height="22" rx="3" fill="#9fb3cc"/>
+  <rect x="146" y="100" width="22" height="22" rx="3" fill="#9fb3cc"/>
+  <rect x="172" y="100" width="22" height="22" rx="3" fill="#9fb3cc"/>
+  <rect x="196" y="100" width="22" height="22" rx="3" fill="#9fb3cc"/>
+  <rect x="222" y="100" width="22" height="22" rx="3" fill="#9fb3cc"/>
+  <rect x="96" y="125" width="22" height="22" rx="3" fill="#9fb3cc"/>
+  <rect x="122" y="125" width="22" height="22" rx="3" fill="#9fb3cc"/>
+  <rect x="146" y="125" width="22" height="22" rx="3" fill="#9fb3cc"/>
+  <rect x="172" y="125" width="22" height="22" rx="3" fill="#9fb3cc"/>
+  <rect x="196" y="125" width="22" height="22" rx="3" fill="#9fb3cc"/>
+  <rect x="222" y="125" width="22" height="22" rx="3" fill="#9fb3cc"/>
+  <rect x="96" y="150" width="22" height="22" rx="3" fill="#9fb3cc"/>
+  <rect x="122" y="150" width="22" height="22" rx="3" fill="#9fb3cc"/>
+  <rect x="146" y="150" width="22" height="22" rx="3" fill="#9fb3cc"/>
+  <rect x="172" y="150" width="22" height="22" rx="3" fill="#9fb3cc"/>
+  <rect x="196" y="150" width="22" height="22" rx="3" fill="#9fb3cc"/>
+  <rect x="222" y="150" width="22" height="22" rx="3" fill="#9fb3cc"/>
+  <rect x="96" y="175" width="22" height="22" rx="3" fill="#9fb3cc"/>
+  <rect x="122" y="175" width="22" height="22" rx="3" fill="#9fb3cc"/>
+  <rect x="146" y="175" width="22" height="22" rx="3" fill="#9fb3cc"/>
+  <rect x="172" y="175" width="22" height="22" rx="3" fill="#9fb3cc"/>
+  <rect x="196" y="175" width="22" height="22" rx="3" fill="#9fb3cc"/>
+  <rect x="222" y="175" width="22" height="22" rx="3" fill="#9fb3cc"/>
+  <rect x="96" y="200" width="22" height="22" rx="3" fill="#9fb3cc"/>
+  <rect x="122" y="200" width="22" height="22" rx="3" fill="#9fb3cc"/>
+  <rect x="146" y="200" width="22" height="22" rx="3" fill="#9fb3cc"/>
+  <rect x="172" y="200" width="22" height="22" rx="3" fill="#9fb3cc"/>
+  <rect x="196" y="200" width="22" height="22" rx="3" fill="#9fb3cc"/>
+  <rect x="222" y="200" width="22" height="22" rx="3" fill="#9fb3cc"/>
+  <rect x="96" y="225" width="22" height="22" rx="3" fill="#9fb3cc"/>
+  <rect x="122" y="225" width="22" height="22" rx="3" fill="#9fb3cc"/>
+  <rect x="146" y="225" width="22" height="22" rx="3" fill="#9fb3cc"/>
+  <rect x="172" y="225" width="22" height="22" rx="3" fill="#9fb3cc"/>
+  <rect x="196" y="225" width="22" height="22" rx="3" fill="#9fb3cc"/>
+  <rect x="222" y="225" width="22" height="22" rx="3" fill="#9fb3cc"/>
+  <text x="170" y="283" text-anchor="middle" font-size="14" fill="#333333">全矩阵共用 1 个学习率</text>
+  <text x="480" y="88" text-anchor="middle" font-size="19" font-weight="700" fill="#a8692f">Adam-mini</text>
+  <rect x="406" y="100" width="22" height="22" rx="3" fill="#e0a45a"/>
+  <rect x="432" y="100" width="22" height="22" rx="3" fill="#e0a45a"/>
+  <rect x="456" y="100" width="22" height="22" rx="3" fill="#e0a45a"/>
+  <rect x="482" y="100" width="22" height="22" rx="3" fill="#e0a45a"/>
+  <rect x="506" y="100" width="22" height="22" rx="3" fill="#e0a45a"/>
+  <rect x="532" y="100" width="22" height="22" rx="3" fill="#e0a45a"/>
+  <rect x="406" y="125" width="22" height="22" rx="3" fill="#e0a45a"/>
+  <rect x="432" y="125" width="22" height="22" rx="3" fill="#e0a45a"/>
+  <rect x="456" y="125" width="22" height="22" rx="3" fill="#e0a45a"/>
+  <rect x="482" y="125" width="22" height="22" rx="3" fill="#e0a45a"/>
+  <rect x="506" y="125" width="22" height="22" rx="3" fill="#e0a45a"/>
+  <rect x="532" y="125" width="22" height="22" rx="3" fill="#e0a45a"/>
+  <rect x="406" y="150" width="22" height="22" rx="3" fill="#e0a45a"/>
+  <rect x="432" y="150" width="22" height="22" rx="3" fill="#e0a45a"/>
+  <rect x="456" y="150" width="22" height="22" rx="3" fill="#e0a45a"/>
+  <rect x="482" y="150" width="22" height="22" rx="3" fill="#e0a45a"/>
+  <rect x="506" y="150" width="22" height="22" rx="3" fill="#e0a45a"/>
+  <rect x="532" y="150" width="22" height="22" rx="3" fill="#e0a45a"/>
+  <rect x="406" y="175" width="22" height="22" rx="3" fill="#5f9f8c"/>
+  <rect x="432" y="175" width="22" height="22" rx="3" fill="#5f9f8c"/>
+  <rect x="456" y="175" width="22" height="22" rx="3" fill="#5f9f8c"/>
+  <rect x="482" y="175" width="22" height="22" rx="3" fill="#5f9f8c"/>
+  <rect x="506" y="175" width="22" height="22" rx="3" fill="#5f9f8c"/>
+  <rect x="532" y="175" width="22" height="22" rx="3" fill="#5f9f8c"/>
+  <rect x="406" y="200" width="22" height="22" rx="3" fill="#5f9f8c"/>
+  <rect x="432" y="200" width="22" height="22" rx="3" fill="#5f9f8c"/>
+  <rect x="456" y="200" width="22" height="22" rx="3" fill="#5f9f8c"/>
+  <rect x="482" y="200" width="22" height="22" rx="3" fill="#5f9f8c"/>
+  <rect x="506" y="200" width="22" height="22" rx="3" fill="#5f9f8c"/>
+  <rect x="532" y="200" width="22" height="22" rx="3" fill="#5f9f8c"/>
+  <rect x="406" y="225" width="22" height="22" rx="3" fill="#5f9f8c"/>
+  <rect x="432" y="225" width="22" height="22" rx="3" fill="#5f9f8c"/>
+  <rect x="456" y="225" width="22" height="22" rx="3" fill="#5f9f8c"/>
+  <rect x="482" y="225" width="22" height="22" rx="3" fill="#5f9f8c"/>
+  <rect x="506" y="225" width="22" height="22" rx="3" fill="#5f9f8c"/>
+  <rect x="532" y="225" width="22" height="22" rx="3" fill="#5f9f8c"/>
+  <text x="480" y="283" text-anchor="middle" font-size="14" fill="#333333">每块 1 个标量（共 B 个）</text>
+  <text x="480" y="305" text-anchor="middle" font-size="14" fill="#333333">Q/K 按 head，其余按行</text>
+  <text x="790" y="88" text-anchor="middle" font-size="19" font-weight="700" fill="#1f3466">Adam</text>
+  <rect x="716" y="100" width="22" height="22" rx="3" fill="#9fb3cc"/>
+  <rect x="742" y="100" width="22" height="22" rx="3" fill="#e0a45a"/>
+  <rect x="766" y="100" width="22" height="22" rx="3" fill="#6fa292"/>
+  <rect x="792" y="100" width="22" height="22" rx="3" fill="#8e86bd"/>
+  <rect x="816" y="100" width="22" height="22" rx="3" fill="#d38a7f"/>
+  <rect x="842" y="100" width="22" height="22" rx="3" fill="#8db9c9"/>
+  <rect x="716" y="125" width="22" height="22" rx="3" fill="#c9b26e"/>
+  <rect x="742" y="125" width="22" height="22" rx="3" fill="#7d9cc0"/>
+  <rect x="766" y="125" width="22" height="22" rx="3" fill="#b98fb1"/>
+  <rect x="792" y="125" width="22" height="22" rx="3" fill="#76a87a"/>
+  <rect x="816" y="125" width="22" height="22" rx="3" fill="#d29c73"/>
+  <rect x="842" y="125" width="22" height="22" rx="3" fill="#6b93aa"/>
+  <rect x="716" y="150" width="22" height="22" rx="3" fill="#9fb3cc"/>
+  <rect x="742" y="150" width="22" height="22" rx="3" fill="#e0a45a"/>
+  <rect x="766" y="150" width="22" height="22" rx="3" fill="#6fa292"/>
+  <rect x="792" y="150" width="22" height="22" rx="3" fill="#8e86bd"/>
+  <rect x="816" y="150" width="22" height="22" rx="3" fill="#d38a7f"/>
+  <rect x="842" y="150" width="22" height="22" rx="3" fill="#8db9c9"/>
+  <rect x="716" y="175" width="22" height="22" rx="3" fill="#c9b26e"/>
+  <rect x="742" y="175" width="22" height="22" rx="3" fill="#7d9cc0"/>
+  <rect x="766" y="175" width="22" height="22" rx="3" fill="#b98fb1"/>
+  <rect x="792" y="175" width="22" height="22" rx="3" fill="#76a87a"/>
+  <rect x="816" y="175" width="22" height="22" rx="3" fill="#d29c73"/>
+  <rect x="842" y="175" width="22" height="22" rx="3" fill="#6b93aa"/>
+  <rect x="716" y="200" width="22" height="22" rx="3" fill="#9fb3cc"/>
+  <rect x="742" y="200" width="22" height="22" rx="3" fill="#e0a45a"/>
+  <rect x="766" y="200" width="22" height="22" rx="3" fill="#6fa292"/>
+  <rect x="792" y="200" width="22" height="22" rx="3" fill="#8e86bd"/>
+  <rect x="816" y="200" width="22" height="22" rx="3" fill="#d38a7f"/>
+  <rect x="842" y="200" width="22" height="22" rx="3" fill="#8db9c9"/>
+  <rect x="716" y="225" width="22" height="22" rx="3" fill="#c9b26e"/>
+  <rect x="742" y="225" width="22" height="22" rx="3" fill="#7d9cc0"/>
+  <rect x="766" y="225" width="22" height="22" rx="3" fill="#b98fb1"/>
+  <rect x="792" y="225" width="22" height="22" rx="3" fill="#76a87a"/>
+  <rect x="816" y="225" width="22" height="22" rx="3" fill="#d29c73"/>
+  <rect x="842" y="225" width="22" height="22" rx="3" fill="#6b93aa"/>
+  <text x="790" y="283" text-anchor="middle" font-size="14" fill="#333333">每个参数 1 个（共 d 个）</text>
+  <text x="480" y="410" text-anchor="middle" font-size="14" fill="#555c66">学习率数量：SGD（1） ＜ Adam-mini（块数 B） ＜ Adam（参数数 d）</text>
+</svg>
