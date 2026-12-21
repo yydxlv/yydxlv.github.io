@@ -1259,6 +1259,9 @@ $$\mathrm{vec}(W_{k+1}) = \mathrm{vec}(W_k) - \eta_k \begin{bmatrix} v_{mean,k,1
 
 ### 参考文献列表
 
+<details>
+<summary>完整参考文献（70 条，点击展开）</summary>
+
 - Abreu, N., Vyas, N., Kakade, S., and Morwani, D. (2025). The potential of second-order optimization for llms: A study with full gauss-newton. arXiv preprint arXiv:2510.09378.
 - Achiam, J., Adler, S., Agarwal, S., Ahmad, L., Akkaya, I., Aleman, F. L., Almeida, D., Altenschmidt, J., Altman, S., Anadkat, S., et al. (2023). Gpt-4 technical report. arXiv preprint arXiv:2303.08774.
 - Bai, J., Bai, S., Chu, Y., Cui, Z., Dang, K., Deng, X., Fan, Y., Ge, W., Han, Y., Huang, F., et al. (2023). Qwen technical report. arXiv preprint arXiv:2309.16609.
@@ -1332,6 +1335,8 @@ $$\mathrm{vec}(W_{k+1}) = \mathrm{vec}(W_k) - \eta_k \begin{bmatrix} v_{mean,k,1
 - Zhang, Y., Li, B., Chen, C., Luo, Z.-Q., and Sun, R. (2026). Adam converges without any modification on update rules. arXiv preprint arXiv:2603.02092.
 - Zhu, H., Zhang, Z., Cong, W., Liu, X., Park, S., Chandra, V., Long, B., Pan, D. Z., Wang, Z., and Lee, J. (2025). Apollo: Sgd-like memory, adamw-level performance. Proceedings of Machine Learning and Systems, 7.
 - Zipf, G. K. (1949). Human Behavior and the Principle of Least Effort: An Introduction to Human Ecology. Addison-Wesley Press, Cambridge, MA.
+
+</details>
 
 ---
 
