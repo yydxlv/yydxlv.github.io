@@ -221,3 +221,13 @@ body:has(#no-heading-num) #card-toc .toc-number {
 .post-content .algo-ind2 .algo-body {
   padding-left: 4em;
 }
+/* 超大位图切成多片上下拼接的图：中间片去圆角，接缝无缝 */
+.post-content .fig-block.fig-split img {
+  border-radius: 0;
+}
+.post-content .fig-block.fig-split img:first-of-type {
+  border-radius: 10px 10px 0 0;
+}
+.post-content .fig-block.fig-split img:last-of-type {
+  border-radius: 0 0 10px 10px;
+}
