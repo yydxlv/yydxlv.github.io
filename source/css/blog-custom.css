@@ -154,3 +154,8 @@
     display: none;
   }
 }
+
+/* 有 no-heading-num 标记的文章：目录也隐藏自动编号，避免与标题自带编号（一、/1.1）重复 */
+body:has(#no-heading-num) #card-toc .toc-number {
+  display: none;
+}
