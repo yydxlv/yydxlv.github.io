@@ -36,9 +36,14 @@
   line-height: 1.7;
 }
 .post-content .math-block {
-  margin: 22px 0;
+  margin: 14px 0;
   overflow-x: auto;
   text-align: center;
+}
+/* MathJax 的 display 容器自带 1em 上下 margin + padding；.math-block 的 overflow 又阻止了 margin 折叠，导致公式上下空隙过大，这里清零重设 */
+.post-content .math-block mjx-container[display="true"] {
+  margin: 0 !important;
+  padding: 4px 2px !important;
 }
 .post-content img[src$=".svg"] {
   background: #0e1524;
