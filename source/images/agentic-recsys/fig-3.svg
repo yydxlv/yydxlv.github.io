@@ -44,7 +44,7 @@
   <circle cx="46" cy="252.5" r="12.5" fill="#4a6e36"/>
   <path d="M27 288 C27 277 35 268 46 268 C57 268 65 277 65 288 Z" fill="#4a6e36"/>
   <text x="85" y="270" font-size="20" font-weight="700" fill="#3e5d33">画像模块 Profile</text>
-  <text x="85" y="303" font-size="18.5" fill="#66795f">(Section 4.1)</text>
+  <text x="85" y="303" font-size="18.5" fill="#66795f">(4.2.1)</text>
   <line x1="26" y1="330" x2="230" y2="330" stroke="#74885a" stroke-width="2"/>
   <path d="M46 378.5 C44 376 32 368 32 358.5 A7.3 7.3 0 0 1 46 355.5 A7.3 7.3 0 0 1 60 358.5 C60 368 48 376 46 378.5 Z" fill="#5d8a45"/>
   <text x="81" y="374" font-size="20" fill="#333333">Like</text>
@@ -63,7 +63,7 @@
     <path d="M304 256 c4 3 4 8 0 11 M336 256 c-4 3-4 8 0 11 M303 276 c4 3 4 8 0 11 M337 276 c-4 3-4 8 0 11"/>
   </g>
   <text x="358" y="270" font-size="18.5" font-weight="700" fill="#4a3b7c">记忆模块 Memory</text>
-  <text x="358" y="303" font-size="18.5" fill="#7a71a5">(Section 4.2)</text>
+  <text x="358" y="303" font-size="18.5" fill="#7a71a5">(4.2.2)</text>
   <line x1="298" y1="330" x2="503" y2="330" stroke="#6c63a1" stroke-width="2"/>
   <path d="M303 359 a4 4 0 0 1 4-4 h8.5 l4 4.5 H329 a4 4 0 0 1 4 4 V378 a4 4 0 0 1-4 4 H307 a4 4 0 0 1-4-4 Z" fill="#3d63a8"/>
   <path d="M304 363 H332" stroke="#f5f3fb" stroke-width="2"/>
@@ -89,7 +89,7 @@
   </g>
   <path d="M592 260 V265 M577 265 H607 M577 265 V269 M607 265 V269" stroke="#bc793b" stroke-width="3.4" fill="none" stroke-linecap="round"/>
   <text x="632" y="270" font-size="20" font-weight="700" fill="#a8692f">工作流控制器</text>
-  <text x="632" y="303" font-size="18.5" fill="#b98a5e">(Section 4.4)</text>
+  <text x="632" y="303" font-size="18.5" fill="#b98a5e">(4.2.4)</text>
   <line x1="568" y1="330" x2="764" y2="330" stroke="#cb9756" stroke-width="2"/>
   <g fill="none" stroke="#c08a4e" stroke-width="2.6">
     <circle cx="582" cy="367.5" r="12.5"/>
@@ -112,7 +112,7 @@
   <path d="M224 660 H276" stroke="#edf1fa" stroke-width="2.2"/>
   <rect x="244" y="652" width="12" height="16" rx="2.5" fill="none" stroke="#edf1fa" stroke-width="2.6"/>
   <text x="307" y="655" font-size="24" font-weight="700" fill="#2f4379">工具箱系统 Tool-Using</text>
-  <text x="307" y="687" font-size="18.5" fill="#5a6f9c">(Section 4.3)</text>
+  <text x="307" y="687" font-size="18.5" fill="#5a6f9c">(4.2.3)</text>
   <line x1="222" y1="703.5" x2="571" y2="703.5" stroke="#44669b" stroke-width="2"/>
   <g>
     <line x1="235" y1="746" x2="248" y2="733" stroke="#3f66a8" stroke-width="7.5" stroke-linecap="round"/>
@@ -144,7 +144,7 @@
   <path d="M228 962 L240 948 L250 956 L260 944.5" stroke="#47838b" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
   <polygon points="266.5,938 253.5,939.5 262,949" fill="#47838b"/>
   <text x="308" y="962" font-size="22" font-weight="700" fill="#2e6a73">自适应优化 Optimization</text>
-  <text x="308" y="994" font-size="18.5" fill="#5a8a93">(Section 4.5)</text>
+  <text x="308" y="994" font-size="18.5" fill="#5a8a93">(4.2.5)</text>
   <line x1="222" y1="1012.5" x2="571" y2="1012.5" stroke="#4a7c88" stroke-width="2"/>
   <path d="M241 1066 V1059 C237 1056 235 1051 235 1044 C235 1036 242 1031 250 1031 C258 1031 264 1037 264 1045 L264 1049 L266 1052 C266 1054 264 1055 261 1056 L260 1060 L256 1062 V1066 Z" fill="#42828d"/>
   <path d="M245 1041 C249 1039 253 1041 254 1046" stroke="#ffffff" stroke-width="2.6" fill="none" stroke-linecap="round"/>
