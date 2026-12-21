@@ -45,6 +45,12 @@
   margin: 0 !important;
   padding: 4px 2px !important;
 }
+/* Butterfly 对含行内公式的 li 强制 list-style-position: inside + overflow-x: auto，
+   会让该 li 首行像「范式 B」那样比相邻 li 多缩进一段；行内公式都较短，改回 outside 保持对齐 */
+.post-content li:has(mjx-container:not([display])) {
+  list-style-position: outside !important;
+  overflow-x: visible !important;
+}
 .post-content img[src$=".svg"] {
   background: #0e1524;
   padding: 14px;
