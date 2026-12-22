@@ -1,0 +1,493 @@
+---
+title: "RSI 为什么应当被视作基础建设？"
+date: 2026-12-22 10:00:00
+categories: ["转载"]
+tags: ["RSI", "递归自我改进", "AI4AI", "Agent"]
+---
+
+<!-- -->
+
+<!--more-->
+
+<span id="no-heading-num" hidden></span>
+
+> **转载说明**：本文转载自杨若峰的博客「ARIS Research Notes」（2026 年 12 月），原文链接：[RSI 为什么应当被视作基础建设？](https://wanshuiyin.github.io/ARIS-in-AI-Offer/blogs/rsi_as_infrastructure.html)。文中图片、图表与数据均来自原文；原文中的交互式图表已转为静态截图。版权归原作者所有。
+
+今年上半年，聊起递归自我改进（Recursive Self-Improvement，RSI），很常见的一类实验是冻结模型权重，让 Agent 改自己的 Harness，换一种搜索策略、调整记忆的读写方式，或者给自己写几个工具。手里有模型 API、代码仓库和评测集，第一轮实验就能跑起来。
+
+到了 2026 年下半年，如果目标是让这一代模型参与训练下一代，继续把 RSI 单独拎出来做成一个改 Harness 的课题，大概率走不远。Agent 多搜十次终于做对了一道题，我们可以把搜索策略留下来。可要让下一版模型第一次就做对，得能把搜到的解法送进训练。要是怀疑训练时误删了一批正确答案，光靠上面那三个条件，连当初丢掉了哪些回答都查不到。
+
+**RSI 得放进模型的日常研发里，当作基础建设来做。** 在 Harness 之外，眼下最值得投入的是后训练数据和 Infra。给定一个基座，拿哪些题和解答去训练，会影响模型下一次能独立做对什么。采样、训练和评测能跑多快，又决定了同一批机器够不够用来验证几套不同的想法。这篇文章从改 Harness 讲起，沿着 12 项工作，一直讲到 AI 怎么为新芯片写推理内核。
+
+## 01 / Overview：从 AutoResearch 到 AI4AI
+
+[ARIS](https://github.com/wanshuiyin/Auto-claude-code-research-in-sleep)[13] 这类 AutoResearch 工作流可以用来读论文、提假设、跑实验、分析结果。物理、数学和机器学习研究都能用这套流程。其中，借助 AI 来改进模型和训练系统的工作，通常叫 AI for AI（AI4AI）。
+
+<figure class="fig-block">
+<img src="/images/rsi-infra/fig_sets.webp" alt="概念范围 · 按本文的用法，AutoResearch 包含 AI4AI，后者又包含 RSI。越往内，对研究成果如何回到下一轮的要求越具体。" loading="lazy">
+<figcaption class="fig-caption">概念范围 · 按本文的用法，AutoResearch 包含 AI4AI，后者又包含 RSI。越往内，对研究成果如何回到下一轮的要求越具体。</figcaption>
+</figure>
+
+比如，强模型给弱模型造题、筛轨迹，弱模型训完后分数涨了，已经是一次 AI4AI 实验。再让训练出来的模型接手这份工作，替自己的后继版本设计训练，才有了这里说的递归。Harness 也一样，改过的程序可以接手下一轮修改。
+
+下文谈基础设施时，暂时把 AI4AI 和 RSI 放在一起。读实验时会专门指出哪些工作已经让改进后的系统接手了下一轮研究。
+
+回到刚才那批被丢掉的回答。如果只保存了筛选后的正样本，下一步大概只能重新采样。如果原始回答、判定理由和当时的判分代码都还在，就能把旧数据重新判一遍，算出有多少正确解被误删。后面 AutoRL 的实验里，数学答案的写法就曾影响训练奖励。
+
+<figure class="fig-block">
+<img src="/images/rsi-infra/fig_map.webp" alt="总览 · 从发现缺陷到下一轮研究。三种视图分别追踪程序、权重和研究能力如何在实验之间延续。" loading="lazy">
+<figcaption class="fig-caption">总览 · 从发现缺陷到下一轮研究。三种视图分别追踪程序、权重和研究能力如何在实验之间延续。</figcaption>
+</figure>
+
+这 12 项工作可以按研究 Agent 能改动的部分分成四组。
+
+| 方向 | 研究 Agent 可以改什么 | 什么结果值得保留 |
+| --- | --- | --- |
+| Harness | 搜索策略、记忆、工具、执行程序 | 在新任务上，同一模型能否用相同预算找到更好的解 |
+| AutoData | 数据来源、选数程序、合成题与评分规则 | 在相同训练预算下，选出的数据能否带来更好的泛化 |
+| AutoTraining | 监督信号、奖励、训练策略与干预时机 | 独立评测上的能力提升有多大，代价是多少 |
+| AutoInfra | 训练服务、新芯片上的内核、推理引擎 | 现有硬件能跑哪些训练，内核提速后整轮解码快了多少 |
+
+改一行代码，编译器很快就能报错。换一批预训练语料，可能要等几千步更新才看得出差别。更麻烦的是，在小模型上排第一的配方，放大模型后还可能输给随机抽样。
+
+先从最容易动手的 Harness 看起。
+
+## 02 / Harness：冻结模型权重，让 Agent 改自己的程序
+
+### Meta-Harness、Harness² 和 AIDE² 各改了哪部分代码
+
+Harness 控制模型能看哪些记录、能调用哪些工具，也决定一次尝试失败后，接下来改哪份代码。比较两个版本时，得先看它们各试了几次，能不能看到过去任务的答案，以及谁能拿到评测分数。
+
+<figure class="fig-block">
+<img src="/images/rsi-infra/img_harness.webp" alt="方法对照 · 三种 Harness 研究的修改对象、反馈与跨轮继承。箭头表示一次搜索中证据如何流向下一次决策。" loading="lazy">
+<figcaption class="fig-caption">方法对照 · 三种 Harness 研究的修改对象、反馈与跨轮继承。箭头表示一次搜索中证据如何流向下一次决策。</figcaption>
+</figure>
+
+**三种程序的区别**
+
+| <span style="white-space:nowrap">对比维度</span> | Meta-Harness | Harness² | AIDE² |
+| --- | --- | --- | --- |
+| <span style="white-space:nowrap">谁决策</span> | 没有固定的父节点选择规则。提议者可从任意历史版本改起。 | 题内改进流程固定。两位编辑者提案，组合器根据试跑结果取舍。 | 外层能改写内层如何选策略、扩展哪份代码、最后提交哪个解。 |
+| <span style="white-space:nowrap">改什么</span> | 修改执行任务的程序，例如怎样检索记录、组织上下文。 | 围绕当前任务，同时调整通用工作流和领域工具。 | 修改研究 Agent 的源码，让同一套程序能在多类任务上安排实验。 |
+| <span style="white-space:nowrap">留什么</span> | 候选程序、成绩和完整轨迹都可供下轮查询。 | 下一题从基础程序出发，按需取用库里的脚本和经验。 | 按多题的隐藏成绩选出最佳研究程序，下一轮接着改它。 |
+
+AIDE² 用同一套规则做机器学习、设计算法、改 Harness。缺少正确性反馈时，Harness² 仍能在题内改进。
+
+[Meta-Harness](https://arxiv.org/abs/2603.28052)[1] 把历代候选的代码、得分和执行轨迹都存成文件。一轮评测的日志可能远超上下文窗口，负责改程序的 Coding Agent 可以先看哪些题错了，再翻到某次调用，核对当时的输入、输出和代码。
+
+终端任务里出现过这样一次转向。前两轮同时改了执行结构和 prompt，成绩回退。再回查两个版本的 diff，才看到它们共同删改了哪些提示。后来出现的改动只在启动前追加目录、语言版本和包管理器等环境信息，省去了模型逐题重复探索的步骤。只看总分很难提炼出这类修改。
+
+在线分类的消融把这种直觉放到了可比较的条件下。提议者只读代码和分数时，候选准确率中位数是 34.6%，再给一份摘要是 34.9%，能够回查原始轨迹时到了 50.0%。这里衡量的是搜索过程中产生的候选，最终选出的程序另有测试成绩。终端案例的搜索和终评则用了同一批 89 道题，适合说明程序如何被发现，泛化问题要回到有留出任务的实验上看。
+
+[Harness²](https://arxiv.org/abs/2610.14224)[2] 把修改移到每一道开放任务内部。面对一个新任务，先让基础程序交一份结果。两个编辑者分别检查通用工作流和领域知识，写出不同改动并实际执行。组合器拿到代码差异、产物和轨迹，可以把两个候选里有用的部分合起来再跑一次。整个过程中，外部评测器的分数对编辑者不可见。
+
+<figure class="fig-block">
+<img src="/images/rsi-infra/img_harness2.webp" alt="Harness² 原图 3 · 左侧在同一道任务内试验程序修改，右侧将可复用的组件与修改经验带入后续任务。下一题的执行程序仍从统一起点出发。" loading="lazy">
+<figcaption class="fig-caption">Harness² 原图 3 · 左侧在同一道任务内试验程序修改，右侧将可复用的组件与修改经验带入后续任务。下一题的执行程序仍从统一起点出发。</figcaption>
+</figure>
+
+下一题仍然从基础程序跑起。上一题留下的脚本放在库里，旁边记着它修过什么错误。遇到类似的失败，编辑者可以调出脚本再试。
+
+在 WorkBuddy 上，固定 Gemini 3.5 Flash、OpenCode 和一次更新，完整系统平均得分 77.5。去掉经验库，分数降到 74.4。保留候选数和试跑预算，把两位有分工的编辑者换成两位通用编辑者，分数降到 74.6。要看经验库用久了会怎样，还得按真实任务顺序跟踪每条经验何时写入、后来又用过几次。
+
+### AIDE² 把搜索策略也交给 Agent 改
+
+[AIDE²](https://arxiv.org/abs/2609.26457)[3] 把研究 Agent 本身变成待优化的代码。内层 Agent 在固定经费下改任务程序，依据公开反馈挑出一个解。等它提交后，外层才能看到这个解的隐藏成绩。把多个任务上的表现汇总，得到这一版研究 Agent 的等级。外层每提出一份修改，就要付出再跑一组内层研究的成本。
+
+三次搜索中，在已经评分又被淘汰的改写里，约四分之一曾在公开反馈上超过当时的最佳版本。隐藏成绩挡住了这部分改写。但外层反复用同一组任务挑版本，仍可能适应这组任务。要检验研究程序能否迁移，还得换一批未参与挑选的任务。
+
+主实验由使用 Opus 4.7 的人工设计版 AIDE 提议修改，内层统一使用 Gemini 3 Flash。八天里一共尝试了 99 次重写，只有七次成为新的历史最佳。外层每次都接着改历史最佳版本，这条选择规则始终固定。
+
+具体到一次实验，下一笔预算该花在哪份草稿上？AIDE₀ 通常继续改当前最高分的草稿。AIDE₈₅ 先在五种策略中选一种，再扩展这种策略下得分最高的草稿。每隔五步，它还会拿全局最好的代码，换一种策略继续改。外层写下这套规则，内层根据每道题的实验结果执行。
+
+<figure class="fig-block">
+<img src="/images/rsi-infra/fig_tree.webp" alt="图 1 · AIDE² 原图 5。两棵树各展示同一道 ALE-Bench 任务的前 60 个解法节点，可以看到两种策略把实验分配给了哪些分支。" loading="lazy">
+<figcaption class="fig-caption">图 1 · AIDE² 原图 5。两棵树各展示同一道 ALE-Bench 任务的前 60 个解法节点，可以看到两种策略把实验分配给了哪些分支。</figcaption>
+</figure>
+
+这棵树记录了研究程序怎样解决一道题。要看它能不能继续改进自己，可以让它接手外层研究。
+
+两组都从同一份 AIDE₄₇ 源码出发，各跑三条 50 步的搜索轨迹。区别只在负责提出修改的是 AIDE₄₇ 还是人工设计版。图中阴影取各组的最小值和最大值。
+
+<figure class="fig-block">
+<img src="/images/rsi-infra/fig_aide.webp" alt="AIDE² 实验：改进后的 Agent，能更快改进自己吗？" loading="lazy">
+</figure>
+
+AIDE₄₇ 接手后，前几步就接近了最后的成绩。三次运行之间的波动很大，两组的终点均值也很接近。只看这组实验，还很难说研究程序改进以后，接着改自己也会更快。
+
+把目标换成解决新任务，三篇工作各有一组对照。Meta-Harness 测离线选出的程序能否迁移。Harness² 分开看现场改程序和多试几次的收益。AIDE² 把不同版本的研究程序放到没参与选版的任务上。下面可以切换论文，查看各自的基线和预算。
+
+<figure class="fig-block">
+<img src="/images/rsi-infra/fig_benchmarks.webp" alt="三篇 Harness 论文，各自在哪些任务上有效？" loading="lazy">
+</figure>
+
+再换一个更强的底模，同一套 Harness 改动还能带来多大收益？AIDE² 在 ALE 和 MLE 上分别重跑了三种底模。每次预算从主实验的 5 美元提高到 20 美元。在同一项任务、同一个底模上，比较初始程序 AIDE₀ 和演化后的 AIDE₈₅。
+
+<figure class="fig-block">
+<img src="/images/rsi-infra/fig_backbone.webp" alt="底模越强，换 Harness 还能提高多少？" loading="lazy">
+</figure>
+
+在这两组实验里，起点越高，同一次 Harness 升级带来的增益越小。MLE 上，Gemini 3 Flash 提高了 4.6 个百分位点，Fable 5 只提高了 0.5 个，差值落在一个标准误以内。换到 ALE，起点最高的 GPT-5.6-Sol 仍能多拿 96 分。底模变强以后，剩下多少改进空间，还得结合任务来看。
+
+有一类失败值得把搜索记录留下来。模型第一遍经常做错，多试几次却能稳定找到可验证的解。下一次碰到同类题，还得从头搜一遍。
+
+这些记录能不能用来做后训练，让模型第一遍就做对？可以先按任务划出独立评测集，再从剩下的记录里找出反复出错的步骤，围绕它们造题、采样，筛选和改写解答。训练后用同一套 Harness 和推理预算，在新题上测首次作答的正确率。
+
+## 03 / AutoData：预训练选什么语料，SFT 和 RL 怎么构造样本？
+
+一篇论文可以整篇放进预训练语料库，也可以从中挑一张实验表，改成后训练用的题。预训练的 token 总量固定，新加这篇论文，得考虑挤掉了什么。拿它出题，得先看看模型读表时会在哪一步出错。
+
+<details>
+<summary>网页采集 · 把研究过程写成可复用的程序</summary>
+
+[做网页采集的 AutoData](https://arxiv.org/abs/2505.15859)[4] 把工作分成研究与开发。研究者先定位来源，弄清页面上的字段指什么、下一页从哪里取、同名列在不同站点是否一致。开发者再把这些发现写成可批量执行的程序，运行、检查并修正。换一批记录时，程序可以重跑，模型不必重新逐页判断同一条规则。
+
+这类系统里有个容易忽略的瓶颈。一个角色刚读完网页，其他角色可能只需要某个字段在 HTML 里的位置。把整个网页广播出去既贵，又会挤掉后面的调试记录。论文的 OHCache 把大文件留在本地，消息只携带指向文件的 ID 和接收者需要的结构化发现。整体移除这套通信机制，质量和成本都会受影响。只去掉本地缓存，代价更多体现在成本上。
+
+实验用 Instruct2DS 的学术、股票和体育数据采集任务，对照目标记录计算 F1。它回答了能否稳定交付所需数据。若这些记录将被用来训练语言模型，下一步还要知道，在相同 token 预算下，把它们放进来值得挤掉哪些原有样本。
+
+</details>
+
+### 用 125M 的小模型筛选预训练语料
+
+[做预训练选数的 AutoData](https://arxiv.org/abs/2609.19754)[5] 把“选出哪些文档”改写成程序搜索。在约 5.53 亿篇英语文档上，Agent 能访问预先算好的词法、来源、困惑度等特征。它提交一段函数，输出约 1,437 万篇文档。每个候选再抽取 88 万篇，让 125M 参数的小模型做约 4.2 亿 tokens 的代理训练。四次训练共用同一份子样本，所以不同随机种子能反映训练波动，文档抽样带来的波动仍在。
+
+只取评分最高的文档，很容易选出大批文风、篇幅和结构都相似的文章。论文里有一类程序会先随机留下一部分文档，再让其余文档按多项特征在局部竞争。评分里还加了一点随机噪声，让分数略低的文档也有机会入选。
+
+<figure class="fig-block">
+<img src="/images/rsi-infra/fig_scale.webp" alt="预训练 AutoData 原表 1 · 同一段选数程序冻结后，在多个规模上重新训练。上半表 val-bpb 越小越好，下半表 CORE 越大越好。" loading="lazy">
+<figcaption class="fig-caption">预训练 AutoData 原表 1 · 同一段选数程序冻结后，在多个规模上重新训练。上半表 val-bpb 越小越好，下半表 CORE 越大越好。</figcaption>
+</figure>
+
+搜索分两条线，一条优化语言建模的每字节比特数（val-bpb），另一条优化下游任务综合指标 CORE。125M 上，针对 CORE 找到的配方均值高于随机抽样，到了 537M 排序反过来。再看语言建模，125M 上专门选出的配方优于随机，到 1.3B 时随机抽样却好过两份自动配方。放大模型后，代理实验里的名次并不稳定。论文正文将 CORE 的整体收益概括为未达显著。表 1 还给出了逐列的配对检验，例如在 286M 上，针对 val-bpb 搜出的配方在 CORE 上显著优于随机抽样。表中的灰色只标出相对该列最佳方法显著落后的项。
+
+如果只保存 125M 上的冠军配方，到了 1.3B 就无从判断当初淘汰了什么。做这类搜索时，可以把几套选法差异较大的程序连同随机基线一起带到下一个规模，先看排名怎么变，再决定后面的训练预算怎么分。
+
+### GRPO 训练题的难度怎么定？
+
+[Meta 的 Autodata](https://arxiv.org/abs/2606.25996)[6] 让强弱两个模型先试答。出题者写好问题和评分细则，评审对照两份回答逐项打分，指出哪些条件太宽，哪些要求连强模型也很难稳定满足。出题者据此改题，也可以改评分细则。
+
+<figure class="fig-block">
+<img src="/images/rsi-infra/img_autodata_synth.webp" alt="Meta Autodata 原图 2 · 强弱模型的实际作答进入纠错循环，出题者可以定位题干、参考材料与评分细则中的问题。" loading="lazy">
+<figcaption class="fig-caption">Meta Autodata 原图 2 · 强弱模型的实际作答进入纠错循环，出题者可以定位题干、参考材料与评分细则中的问题。</figcaption>
+</figure>
+
+计算机科学论文题一开始往往太容易。问某个方法的一般优点，弱模型靠常识也能作答。改为要求解释论文特有的机制、比较不同实验能否支持同一结论，才更依赖对材料的理解。论文图 4 给出一条持续 17 轮的修改轨迹，中间既出现了题干泄漏答案，也出现了强模型自己无法稳定解答的候选。
+
+法律题则往相反方向改。弱模型在一批很难的题上反复得到零分。GRPO 用同一道题的多次采样结果构造相对优势。如果这一组奖励完全相同，每条回答减去组均值之后都为零。再花算力生成同类题，很可能继续得到一大批无法区分策略好坏的回答。把任务收窄、细分裁判能检查的要求，反倒有机会让模型在部分回答里展示出正确行为。
+
+强弱分差在两个领域一增一减。要判断改题是否有用，得看模型学完以后能做对哪些新题。计算机科学实验比较了两种出题方式。常规 CoT 出题（CoT Self-Instruct）让模型用思维链推理生成题目和评分细则。Agentic 迭代出题（Agentic Self-Instruct）还让强弱模型试答，根据反馈反复修改。两组题都经过质量检查。
+
+研究者从同一个 Qwen3.5-4B 出发，用两种流程各自生成的约 1,300 道题分别做 GRPO，得到两个模型。两种流程还各留出 100 道题，两个模型都要答这两套题。图中的 CoT 指出题时用的思维链（Chain of Thought），切换按钮只会换题，模型的作答方式保持不变。
+
+<figure class="fig-block">
+<img src="/images/rsi-infra/fig_data.webp" alt="图 2 · 按钮切换评测题的来源，两条线区分训练数据的来源。mean@3 是每题三次回答的平均评分。" loading="lazy">
+<figcaption class="fig-caption">图 2 · 按钮切换评测题的来源，两条线区分训练数据的来源。mean@3 是每题三次回答的平均评分。</figcaption>
+</figure>
+
+如果优势只出现在 Agentic 生成的题上，模型可能只是更熟悉这种题型。第 200 步，换成常规 CoT 生成的题，Agentic 数据训练的模型仍然领先（0.774 对 0.727）。在更难的 Agentic 题上，差距从 0.047 扩大到 0.132（0.632 对 0.500）。
+
+后来，研究者让 Agent 直接修改出题程序，造题通过率从 62.1% 提高到 79.6%。这意味着同样生成一百道题，能多留下约十八道。多出来的题能不能让模型学得更好，还要用新版程序产出的数据再训一次。
+
+### 用 AutoData 表 1 构造 SFT 和 RL 样本
+
+假设模型读完表 1，看到 125M 上按 CORE 选数得了 0.1142，随机抽样得了 0.1041，便断言“按 CORE 选数在各个规模上都优于随机抽样”。
+
+如果模型反复弄错领域术语和指标含义，可以先查预训练语料里这类论文占多少，再固定 token 预算，试着用同类原文替换一部分旧语料。眼前这道题，模型读对了两个数字，却漏掉了跨列比较。做 SFT 时，参考答案就该示范怎么核对这个“各个规模”。只要看到 537M 这一列，随机抽样的均值是 0.2053，按 CORE 选数是 0.2009，就已经找到了反例。
+
+做 RL 时，可以把表格和待判断的结论给模型，让它自己找证据。把找对列、读对指标方向、用数字支持结论分开计分。先采样几次，看看判分器能否把猜对结论的回答和真正找对证据的回答区分开。两者拿到一样的奖励，就得先查评分规则。
+
+这是沿用论文材料设计的训练方案。要检验模型有没有学会读表，造题前就按论文划出留出集。测试时换一篇论文、换一种表格布局，也放进一些结论确实成立的题，免得模型学会每次都找反例。
+
+## 04 / AutoTraining：把训练配方交给 Agent
+
+AutoSFT 每试一份数据配方，都从同一个基座重新训练。AutoRL 面对的是一条已经跑了几天的训练任务，改错一次，可能要从旧 checkpoint 重跑。TinkerBench 把基座和训练方法都留给 Agent 选，最后拿它交出的模型去跑隐藏测试。
+
+<figure class="fig-block">
+<img src="/images/rsi-infra/img_state.webp" alt="实验设计 · 三种研究协议中，跨轮延续的分别是配方与研究历史、训练状态、由研究者自行管理的实验。" loading="lazy">
+<figcaption class="fig-caption">实验设计 · 三种研究协议中，跨轮延续的分别是配方与研究历史、训练状态、由研究者自行管理的实验。</figcaption>
+</figure>
+
+### AutoSFT 的 33 轮试验都在调数据配比
+
+[AutoSFT](https://arxiv.org/abs/2610.22194)[7] 的起点是一场没有达到目标的实验。给一个 Agent 数据池、逐例失败记录和训练曲线，每轮允许它使用至多 10M tokens。11.5 小时里，它提交了 33 轮实验，32 轮完成评估。翻过实际配方，所有操作都在调类别权重。第九轮拿到的最好成绩，此后再也没有超过。
+
+比如，模型能分别遵守两条指令，合在一起就出错。要是数据池里从来没有这两条指令同时出现的样本，任你怎么调类别权重，训练时都看不到这个组合。先查清现有样本究竟覆盖了哪些要求，才知道调配比还有没有用。
+
+新系统让四个分析角色分别读失败记录、数据供应、学习动态与历史实验。负责决策的 Agent 据此写出假设、准备改变的样本以及预期改善的指标。执行者拿到配方，从同一个 Qwen3-1.7B-Base 重新训练。实验结束后，还要核对实际进入训练的数据差异。口头声称“恢复到第九轮”的操作，若样本和配比发生了变化，就无法用来估计重复实验的噪声。
+
+<figure class="fig-block">
+<img src="/images/rsi-infra/img_sft_deep.webp" alt="AutoSFT 原图 2 · 研究记录逐轮增长，训练支路每次从相同基座重新出发。沿着两条箭头可以区分数据研究积累和模型参数更新。" loading="lazy">
+<figcaption class="fig-caption">AutoSFT 原图 2 · 研究记录逐轮增长，训练支路每次从相同基座重新出发。沿着两条箭头可以区分数据研究积累和模型参数更新。</figcaption>
+</figure>
+
+在分析角色消融里，每轮上限改为 3M tokens，训练三个 epoch，两组都沿用已有数据。IFEval 的 avg@10 对同一个 checkpoint 重复评估，能减小解码随机性的影响。要估计整个自动研究流程的方差，仍需独立重复完整的搜索。
+
+<figure class="fig-block">
+<img src="/images/rsi-infra/fig_sft.webp" alt="图 3 · 横轴切到第 30 轮，可以比较等轮数下的最好成绩。再移到第 50 轮，看到相同时间预算下基础组多做二十轮后的结果。" loading="lazy">
+<figcaption class="fig-caption">图 3 · 横轴切到第 30 轮，可以比较等轮数下的最好成绩。再移到第 50 轮，看到相同时间预算下基础组多做二十轮后的结果。</figcaption>
+</figure>
+
+在第 30 轮停下来，分析组和基础组的最好成绩分别是 67.10 和 60.60，差了 6.50 个百分点。但做分析也要花时间。等分析组完成这 30 轮时，基础组已经能跑完 50 轮，最好成绩到了 62.35。按相同的研究时间算，差距缩小到 4.75 个百分点。
+
+分析组到底改了哪些样本？要看每轮训练实际读到的数据。图 8 里两组都只能用原来的数据池，找不到合适的示例时，分析组还可以修题或者重写答案。
+
+图 9 的实验允许研究 Agent 往池里加数据。Codex 中的 GPT-5.5（medium）根据错例决定要补哪种指令，DeepSeek V4 Flash 负责批量生成和语义审阅。新指令和答案通过程序检查与审阅后才进入训练池。
+
+<figure class="fig-block">
+<img src="/images/rsi-infra/img_sft_fig9.webp" alt="AutoSFT 原图 9 · 左两图是每轮 100M tokens 的指令遵循合成消融；右图是代码域，绿色曲线为 Base + Analysis + Synthesis。阴影表示同一 checkpoint 多次评估的标准差。" loading="lazy">
+<figcaption class="fig-caption">AutoSFT 原图 9 · 左两图是每轮 100M tokens 的指令遵循合成消融；右图是代码域，绿色曲线为 Base + Analysis + Synthesis。阴影表示同一 checkpoint 多次评估的标准差。</figcaption>
+</figure>
+
+左侧的指令遵循实验把每轮预算提到 100M tokens。加入合成数据后，IFEval 最佳分从 78.15 提高到 81.58，IFBench 从 49.02 提高到 51.95。右侧的代码实验里，MBPP+ 上的 Base、Base + Analysis、Base + Analysis + Synthesis 分别达到 61.11、64.81 和 65.78。64 小时内，前两组各完成 15 轮，第三组完成 6 轮。
+
+单用合成数据，能不能拿到 65.78 分？代码实验恰好缺了这一组。左图有单用合成的结果，但任务和预算都变了。要分清分析和合成各自的贡献，还得在同一个任务上固定训练预算和研究时间，把四种组合都跑一遍。
+
+再看两条具体的错例。模型经常漏掉要求重复的文字，分析者发现训练示例里的措辞和重复位置太单一，就换入了一批写法和位置更多样的样本。另一类题要求控制音节数的奇偶，连续补了三次数据，得分仍是零。
+
+### AutoRL 在训练中修正奖励和调整 KL
+
+[AutoRL](https://arxiv.org/abs/2611.17790)[8] 介入时，训练可能已经跑了好几天。发现奖励给错了，继续跑会影响后续采样，退回旧的 checkpoint 又要放弃一部分已经完成的更新。能不能只换掉判分规则，让模型从当前这一步继续训练？
+
+四路观察分别跟踪优化统计、实际 rollout、固定协议的评估结果和运行效率。它们把同一时间窗口内的证据交给三个提议角色，分别做局部调参、提出替代机制和审查反例。最后的决策者可以保持原状，也可以批准一次修改。研究讨论期间训练有可能继续推进，因此诊断依据的步数和修改实际生效的步数需要分别记录。
+
+<figure class="fig-block">
+<img src="/images/rsi-infra/img_rl.webp" alt="AutoRL 原图 2 · 训练环不断产生观测，研究环在同一份证据上提出、审查和执行干预。模型状态与训练配置各自有时间线。" loading="lazy">
+<figcaption class="fig-caption">AutoRL 原图 2 · 训练环不断产生观测，研究环在同一份证据上提出、审查和执行干预。模型状态与训练配置各自有时间线。</figcaption>
+</figure>
+
+| 一次决策 | 哪些状态延续 | 如何确认干预真的发生 |
+| --- | --- | --- |
+| NONE，继续观察 | 权重、优化器与配置都延续 | 等待下一个有区分力的观察窗口 |
+| HOT，在线调整 | 保留运行状态，在步边界更新支持热改的参数 | 读取训练端实际消费的配置与生效步 |
+| COLD，恢复后更改 | 从兼容 checkpoint 恢复，重建需要变更的组件 | 检查恢复位置、数据消费进度和新配置 |
+
+LongCat-Flash-Lite 数学实验特意选了一份有缺陷的初始配方。训练池有 9,340 道题，每批取 128 道，每题采样八次。训练端判分器会误判多值答案、LaTeX 表达和单位，初始配方也没有 KL 正则。AutoRL 在训练中先后修正判分、引入并调整 KL，评估侧保持固定规则。到第 64 步，动态干预组达到 73.16%，静态组降到 56.05%。
+
+<figure class="fig-block">
+<img src="/images/rsi-infra/fig_rl.webp" alt="AutoRL 同一条训练轨迹中的六次干预" loading="lazy">
+</figure>
+
+图 3 的评估准确率（Eval accuracy）计算的是固定数学监测集上的回答正确率。190 道题来自 AIME 2024、AIME 2025、HMMT 2025（各 30 道）及 Beyond AIME（100 道）；每题采样两次，每次评估共 380 个回答，按答案等价性判分。73.16% 对应 278/380 个正确回答，56.05% 对应 213/380。两组使用同一固定评测判分器，六次干预只改变训练过程。（附录 B）
+
+两组最后差了 17.11 个百分点。回看起点，动态组从 65.53% 升到 73.16%，提高了 7.63 个百分点。差距有很大一部分来自静态组的退化。六次干预发生在同一条训练轨迹上。要单独看 KL 的贡献，可以从改动前的 checkpoint 各跑一条分支，两边都修复判分器，只改变 KL 策略。
+
+在 Qwen3-4B 上，两组都实际训练了 273 步。普通 Agent 四次恢复旧 checkpoint，其中 122 步花在了重跑已经走过的步数上，最远到第 151 步。AutoRL 撤销过四项配置改动，却没有回退 checkpoint。比如把 KL 系数调回原值，当前的权重和优化器状态都可以保留，训练能接着往下走。
+
+### 把起点换成一套已经调好的训练配方
+
+按实际模型研发的要求看，AutoSFT 和 AutoRL 里让 Agent 自主改进训练策略的实验还偏 toy。AutoSFT 后来已经能查数据、改写答案、合成样本，远不止最初那 33 轮调配比。可它试一份配方，主要还是在 Qwen3-1.7B-Base 上做一次短程重训。AutoRL 的 LongCat 数学实验专门考察 Agent 能否修好一套有缺陷的配方。起初用的是简易判分器，训练时也没加 KL 正则。静态对照组练到后半程，准确率已经跌到了起点以下。
+
+更想看的是另一组对照。起点换成一套团队反复调过、能稳定跑完的配方，先把已知的判分错误修掉。固定基座、数据和总算力，让 Agent 自己改训练策略，和原配方跑对照。换几个随机种子，再换一批任务，增益还能剩多少？
+
+这两篇里更值得接着做的，恰好落在数据和 Infra 上。AutoSFT 追查模型为什么没按指令重复文本，发现 792 条训练样本都套用了同一个模板。保留原配方中约 88% 的 token，其余部分换成措辞和语序更多样的样本，模型在重复指令这一个子项上的严格得分就从 39.02 涨到了 73.78（图 14）。AutoRL 撤销配置时可以保留权重和优化器状态，省下重跑的训练步。前一个结果能指导下一批数据怎么造，后一个改动能让以后每次试错都便宜一些。
+
+### TinkerBench 把推理成本算进模型成绩
+
+[TinkerBench](https://thinkingmachines.ai/news/tinkerbench/)[9] 给研究 Agent 任务要求、原始数据、可选基座和训练额度，由它设计本地评估、选择训练路线，最终提交一个 checkpoint。隐藏测试同时衡量质量和推理成本。20 项任务的主结果报告三个独立运行的平均表现，每次有 250 美元 Tinker 额度。这个额度和交付后每跑一遍测试集的推理费用是两笔账。
+
+<figure class="fig-block">
+<img src="/images/rsi-infra/fig_pareto.webp" alt="图 4 · 在给定推理预算下，纵向比较当前可用的最好 Clause F1。每个训练者的点取至多三次运行中的最佳提交。" loading="lazy">
+<figcaption class="fig-caption">图 4 · 在给定推理预算下，纵向比较当前可用的最好 Clause F1。每个训练者的点取至多三次运行中的最佳提交。</figcaption>
+</figure>
+
+读这张图时，可以先定一个推理预算，再看这笔钱最多能买到多高的 Clause F1。一个小模型即便拿不到全场最高分，也可能在低预算下胜过所有现成的模型。反过来，一个模型比自己的基座涨了很多分，部署时仍可能有更便宜、分数也更高的选择。
+
+图上的某一个竖切面回答“给定这笔钱能买到多少质量”。正式计分还要在一段对数成本区间内累积新增覆盖，并按未训练模型留下的空间归一化。合同条款任务的[公开配置](https://github.com/thinking-machines-lab/tinkerbench/blob/ecfd46f751729b53bcdff19cbdfd5e91e2526a2a/tasks/contract-clauses/tests/scoring.json)把成本上界放在 7.4341 美元，区间跨三个数量级。只看图上最贵的点来猜积分上界，会得到不同的答案。
+
+在这套计分规则下，研究 Agent 得自己权衡一件事。训练时多保留一些写得很长、反复自检的正确解，交出的模型会不会也跟着多写几倍的 token？即便准确率涨了，放到同样的推理预算下，未必还有优势。
+
+### RSI 的大 Bench 时代，博士生能做什么？
+
+这次分享的两个 Bench，已经能看出一点趋势。Thinking Machines 的 TinkerBench 给 Agent 250 美元的 Tinker 额度，最后拿它训出来的模型去跑隐藏测试。Ultrafast-Bench 的八小时赛道给出同一份推理引擎和四张 GPU，最后测完整一轮解码。过去写在论文「实验设置」里的很多选择，现在都成了考题的一部分。
+
+如果说 RSI 要进入「大 Bench 时代」，大就大在一道题可以容纳一整轮研发。读博期间，手里最难得的材料可能就是组里花了半年做、最后只在论文里写了一行的实验。
+
+比如，就把上面那个长答案问题做成一道题。拿组里做过微调的一个小模型，给出当时的初始权重、未经筛选的回答、失败轨迹和训练脚本。让 Agent 自己决定哪些解答该留下，哪些值得改写。可以先试一个单机四卡、八小时的版本，采样额度也固定，筛选、训练和开发集评测都算在这八小时里。
+
+出题前先按来源和时间切开数据，连历史日志里提到的测试样例也要隔离。评测方单独保管隐藏集和计时代码，统一用同一套引擎复测。固定延迟和推理成本上限，比谁的模型答对得更多，再看原有任务有没有明显退步。最后从初始权重重跑一次提交的配方。只看开发集分数，很容易把一套解码长度翻倍才换来一点准确率的方案选成第一名。
+
+如果只做一轮，测到的是 Agent 能否训出一个好模型。还可以再加一轮，让同一个研究 Agent 从相同的 checkpoint 出发，用同一套脚本做一批新任务。只有一组能查到上一轮淘汰的配方、改写前后的样本和失败原因。以同样的推理成本和延迟为限，哪组能用更少的研发预算达到同样的准确率？这一步先测研究记录值多少钱。再把研究 Agent 换成新模型，才能接着问，模型本身有没有变得更会做研究。
+
+这个设计里，评测方把推理引擎固定了。Ultrafast-Bench 恰好把引擎代码交给 Agent 改。
+
+## 05 / AutoInfra：让 AI 为新芯片写内核，优化推理引擎
+
+Salesforce 把训练服务开放给研究 Agent。Agent 可以从一个 checkpoint 发起几组实验，调度器负责分配机器。到了 OpenAI 和 Etched 的实验里，Agent 已经在改底层代码了。它读一款陌生芯片的架构文档，从头写一个注意力内核，根据实测结果反复调优。
+
+一个内核跑得快，放回推理引擎后能省下多少时间？Ultrafast-Bench 让不同的 Agent 从同一份引擎代码出发，各自在指定的代码块里做优化，最后统一测完整一轮解码。
+
+<figure class="fig-block">
+<img src="/images/rsi-infra/img_scope.webp" alt="测量范围 · 三项工作分别测量指定硬件上的内核与负载、单路解码的完整一轮，以及训练系统在给定资源下的能力。" loading="lazy">
+<figcaption class="fig-caption">测量范围 · 三项工作分别测量指定硬件上的内核与负载、单路解码的完整一轮，以及训练系统在给定资源下的能力。</figcaption>
+</figure>
+
+### Salesforce 把共享集群做成可调用的训练服务
+
+在 [Salesforce 的 SFR-AutoInfra](https://sfr-autornd.github.io/training_service/)[10] 中，研究脚本可以创建客户端、请求采样、提交更新和保存模型。网关接收命令，调度器组织计算资源，工作进程执行具体计算，数据存储承接大批样本和返回结果。上层只需明确调用哪份模型、输入怎么构造、何时保留一个分支。
+
+<figure class="fig-block">
+<img src="/images/rsi-infra/img_autoinfra.webp" alt="Salesforce 原页调度图 · 网关处理命令，调度器分配容量，数据与结果另行传输。图中的运行与等待状态用于解释调用关系。" loading="lazy">
+<figcaption class="fig-caption">Salesforce 原页调度图 · 网关处理命令，调度器分配容量，数据与结果另行传输。图中的运行与等待状态用于解释调用关系。</figcaption>
+</figure>
+
+[TrainForge](https://sfr-autornd.github.io/trainforge/) 是调用这套训练服务的研究系统。它可以先用 LoRA 比较假设，挑出值得投入的方案，再做短时全参数试验和更长的训练。早期筛选便宜，判断也可能有偏差。和预训练选数的小模型实验一样，低成本实验的价值要看有多少本该晋级的方案会被它过早淘汰。
+
+把训练接口做出来，底下仍得解决模型能不能装进机器的问题。服务页面引用的 [MoP 论文](https://arxiv.org/abs/2607.01844) 让注意力、专家层和词表投影按照各自需要组织通信，在同一批设备上使用相互重叠的分组。长上下文会产生很大的中间激活，静态参数放得下，运行时仍可能在某个算子上超过显存上限。
+
+<figure class="fig-block">
+<img src="/images/rsi-infra/img_mop.webp" alt="MoP 原表 2 和表 3 · 上表给出长上下文训练吞吐与显存溢出位置，下表列出针对各模型调优过的 FSDP2 基线配置。" loading="lazy">
+<figcaption class="fig-caption">MoP 原表 2 和表 3 · 上表给出长上下文训练吞吐与显存溢出位置，下表列出针对各模型调优过的 FSDP2 基线配置。</figcaption>
+</figure>
+
+同一个 1T 模型，用同样的 96 张 H200 训练。上下文为 256K 时，MoP 每卡每秒处理 140 个 token，调优过的基线处理 17 个，相差约 8.2 倍。到 1M 时，MoP 还能跑到 100 tokens/s，基线已经显存溢出。这时再报一个加速比就没意义了。至于共享集群上能同时跑几组实验，得另测调度和排队。
+
+### OpenAI × Etched 在新芯片上调优注意力内核
+
+[OpenAI × Etched](https://openai.com/index/faster-inference-with-etched/)[11] 报告了一个从零实现的 Kimi K3 Gated MLA 内核。模型根据芯片编程文档和每次运行的反馈修改实现。28 小时后，性能达到估算 roofline 的 97%，输出与参考结果的余弦相似度超过 0.999。
+
+<figure class="fig-block">
+<img src="/images/rsi-infra/fig_etched.webp" alt="OpenAI × Etched：在新芯片上从零开发一个推理内核" loading="lazy">
+</figure>
+
+Roofline 将这个算子的算术强度与硬件限制放在一起看。每搬运一个字节能做多少次运算，乘以可用带宽，给出带宽这一侧的上限。它和峰值算力中较小的一项决定估算上限。融合两个内核能减少中间结果的读写，也就可能改变算术强度。因而这张图首先说明，在特定实现和硬件约束下，模型能把一个关键算子推到多接近估计的上限。
+
+同一页面还给了另外两种测量。已经经过工程师和 AI 优化的 Kimi K3 预填充路径，每芯片吞吐继续提高 14.21%。在 DeepSeek-V3.1 的解码上，并发数 1、16、256 对应的速度增益分别为 27%、49%、116%。对需要等待上一步生成结束才能继续工作的单个 Agent，最该先看的是低并发下的延迟。对一次要采样数千条轨迹的数据团队，高并发下的吞吐也可能直接限制实验规模。
+
+### Ultrafast-Bench 测的是完整一轮解码
+
+[Ultrafast-Bench](https://ultrafast-bench.github.io/)[12] 固定 DeepSeek-V4.1-Flash、四张 GPU、张量并行度 4 和 batch size 1。参赛者拿到可以运行的起始引擎，能在指定块内改写、融合与调度内核。外部运行时和独立计时由评测方掌握。最终计入完整一轮解码，包含投机解码的草拟、验证与接受。
+
+<figure class="fig-block">
+<img src="/images/rsi-infra/img_ultrafast.webp" alt="DeepSeek-V4.1-Flash-1214 解码优化总榜。24 小时后，GPT-6.3 Astra、Gemini 4 Neon 和 DeepSeek 1214 优化的引擎分别达到 1,194、1,115 和 899 tokens/s。" loading="lazy">
+<figcaption class="fig-caption">Ultrafast-Bench 总榜快照 · 左图比较 16 个模型各用 8 小时优化引擎的 API 估算费用与解码速度。右图横轴换成累计研发时间，追踪其中 3 个模型到 24 小时。两条橙线标出人类专家在 10 月 17 日和 12 月 10 日的成绩，分别为 824 和 1,056 tokens/s。</figcaption>
+</figure>
+
+主榜在 1K、8K、32K 和 128K 四档上下文上计时，按每轮约定接受 3.5 个 token 折算等效速度。四档 TPS 取算术平均，各档相对起点的加速比取几何平均。
+
+<figure class="fig-block">
+<img src="/images/rsi-infra/img_ultra_details.webp" alt="Ultrafast-Bench 技术详解 Design 1 · 外层运行时与计时边界固定，彩色块内部可以重写。局部节省能否保留到整轮解码，在外层统一测量。" loading="lazy">
+<figcaption class="fig-caption">Ultrafast-Bench 技术详解 Design 1 · 外层运行时与计时边界固定，彩色块内部可以重写。局部节省能否保留到整轮解码，在外层统一测量。</figcaption>
+</figure>
+
+开发中可以先测一块，但提交的引擎还要经过数值误差、整网输出和草稿接受行为等检查。一个单独测起来更快的内核，放回整条路径可能只把等待转移到了下一个算子。
+
+[技术详解](https://ultrafast-bench.github.io/details.html)里有一组开发工具消融。两次运行用相同的模型、dsh、四张 GPU 和八小时。常驻引擎、分级检查和任务队列三项一起加入，实验能看到组合的效果，单项贡献仍需分别测量。
+
+<figure class="fig-block">
+<img src="/images/rsi-infra/fig_ultra.webp" alt="图 5 · 这对运行中，尝试的变体从 15 个增至 105 个。最终相对共同起点的加速比从 1.284× 提高到 1.421×。" loading="lazy">
+<figcaption class="fig-caption">图 5 · 这对运行中，尝试的变体从 15 个增至 105 个。最终相对共同起点的加速比从 1.284× 提高到 1.421×。</figcaption>
+</figure>
+
+把权重常驻显存，先做便宜的局部检查，再让 GPU 测试和下一项开发并行，直接减少了等待。更微妙的变化是 Agent 如何解释失败。缺少局部检查时，它曾因为一个输出 token 改变，撤回了更快且数值误差很小的内核。它还花了约 1.8 小时反复测量没有修改的基线。工具同时改变了等待成本和决策依据。
+
+在 Ultrafast-Bench 里，工具让 Agent 有时间试更多内核。回看 AutoSFT，分析组在相同时间里少跑了二十轮，反而找到了更好的配方。对一个反复调整数据配比的 Agent，值得花时间查清数据池里到底缺什么。对一个反复测量同一条基线的 Agent，更合适的改动可能是让它随时查到上一次的测量结果。
+
+要估算换一套推理引擎能省多少时间，先看解码占了多久。假设一轮研究里有 40% 的串行时间花在解码上，其余是训练、评测和排队。解码快一倍，原来十小时的实验就能缩到八小时。下面这张图可以换成自己的时间分配再算一遍。
+
+<figure class="fig-block">
+<img src="/images/rsi-infra/fig_cost.webp" alt="周转时间估算 · 将一轮研究拆为六个阶段，比较不同加速方案。所有时长和并行效率均为演示假设。" loading="lazy">
+<figcaption class="fig-caption">周转时间估算 · 将一轮研究拆为六个阶段，比较不同加速方案。所有时长和并行效率均为演示假设。</figcaption>
+</figure>
+
+如果允许分批采样，上一批数据送去检查时，下一批还可以继续生成。此时最慢的阶段决定了稳定出结果的间隔。缩短一轮实验的等待时间，和让很多实验更密集地完成，是两个可以分别测量的目标。
+
+## 06 / RSI in Practice：在模型研发中做 RSI
+
+### 判分器修好了，过去筛掉的解答还能找回来吗？
+
+> 发现缺陷 → 造题和采样 → 筛选与改写 → 训练 → 独立评估 → 下一轮
+
+假如有一批正确解在筛选时被误删，把推理引擎提速一倍，再采一批，还是会被同一个判分器删掉。AutoRL 就遇到过数学答案写法不同、训练奖励随之改变的情况。假设 SFT 数据也用过这套判分逻辑，修完判分器之后，第一件事可以是重判旧轨迹。
+
+下面是一组可以接着做的后训练实验，用来分清重筛旧数据、补采新数据和改写解答各自带来的收益。
+
+先把历史轨迹按原判定和新判定交叉分组。尤其要抽查两种分歧，一种是过去判错、现在判对，另一种是过去判对、现在判错。第一种能估计可以找回多少监督，第二种能暴露规则放宽后新引入的误判。抽查时让独立评审看原始题面、推理和答案，并保留分歧原因。否则一个更宽松的判分器就能同时提高数据通过率和训练奖励。
+
+沿着确认过的缺陷补造变体，改变答案表达、单位组合和约束条件。针对同一题采样多条轨迹，记录完整回答、截断位置和判定理由。若最终答案正确但中间步骤缺证据，改写后再验一次。保留改写前后的对应关系，后面才能检验收益究竟来自改写，还是来自顺便删掉了一批难题。
+
+<figure class="fig-block">
+<img src="/images/rsi-infra/img_experiment.webp" alt="研究设计 · 四条训练分支从相同基座启动，固定训练 token 数。每个相邻比较只回答在前面步骤已经存在时，再做一步能增加多少收益。" loading="lazy">
+<figcaption class="fig-caption">研究设计 · 四条训练分支从相同基座启动，固定训练 token 数。每个相邻比较只回答在前面步骤已经存在时，再做一步能增加多少收益。</figcaption>
+</figure>
+
+训练侧从同一基座启动四个分支，固定优化器、训练 token 数和评估协议。A 组沿用旧配方。B 组把重筛找回的样本按预算替换进去，并记录被替换的旧样本。C 组在 B 的基础上等量换入补采样本。D 组保留 C 的题目，只改写预先选中的轨迹。训练预算对齐后，采样、重判、人工核查和生成改写仍有额外成本，单列这些成本才能判断下轮该投在哪里。
+
+独立评估至少要观察三类表现。第一类是同一缺陷的未见变体，检验修订有没有击中目标。第二类更换题源和表达方式，检验学到的东西能否迁移。第三类保留原来擅长的任务，检查窄域改进是否挤掉了其他能力。研究过程可以反复查看开发集，最终留出集在方案定下后再用。下一轮如果已经按测试失败样例造题，就得为新的结论准备新的留出任务。
+
+### 让下一代模型接手同一组实验
+
+假如 B 组已经找回了大部分损失，C、D 两组几乎没再涨分，下轮就可以去查还有哪些数据集用过旧判分器。若 C 组只在同源题上涨分，先查题目模板有没有泄漏。若 D 组只改善了答案格式，就把格式正确率和推理正确率分开报。
+
+下一代模型接手时，要是只拿到 D 组的 checkpoint，它根本无从知道重筛旧数据就够了。把四组各自用过的样本、判分器版本和评测结果一起留下，它才有办法判断哪些实验值得重做。
+
+<figure class="fig-block">
+<img src="/images/rsi-infra/fig_return.webp" alt="闭环 · 独立评估先改变下一轮选题。若新模型又接手研究，反馈还会改变下一轮的研究者。实验证据与仍待检验的连接分开标出。" loading="lazy">
+<figcaption class="fig-caption">闭环 · 独立评估先改变下一轮选题。若新模型又接手研究，反馈还会改变下一轮的研究者。实验证据与仍待检验的连接分开标出。</figcaption>
+</figure>
+
+Salesforce 已经把其中几件事接了起来。团队用共享训练服务训练驱动 TrainForge 的模型，工程 Agent 也能在隔离环境里复制、修改和测试这套基础设施。项目页还没有报告，换上新一代模型后，下一轮研发究竟能快多少。
+
+可以先在选数任务上测。让新旧两代模型各自设计预训练选数程序，给它们同一份语料、同样的实验记录和算力预算。记下各自花了多久，才找到一套放大模型后仍然优于随机抽样的配方。再让两代模型各跑一次，这次都拿掉历史记录，看看差距怎么变。
+
+等下一代模型来改进选数方法，除了上次胜出的配方，它还应该查得到当初淘汰了哪些方案，能从同一个 checkpoint 重跑对照，也能把新想法送去做一次真正的训练。把这些条件建进日常研发，才有可能让每一代模型都参与下一代的研究。
+
+## Appendix / Reading notes：延伸阅读
+
+[精读目录与原文 ↗](https://wanshuiyin.github.io/ARIS-in-AI-Offer/blogs/rsi/index.html)
+
+点击标题可直接阅读详细版；参考文献中的标题链接到原文。
+
+| 方向 | 精读报告 |
+| --- | --- |
+| Harness | [Meta-Harness](https://wanshuiyin.github.io/ARIS-in-AI-Offer/blogs/rsi/MetaHarness_Reading_Note.html)[1] [Harness²](https://wanshuiyin.github.io/ARIS-in-AI-Offer/blogs/rsi/Harness2_Reading_Note.html)[2] [AIDE²](https://wanshuiyin.github.io/ARIS-in-AI-Offer/blogs/rsi/AIDE2_Reading_Note.html)[3] |
+| AutoData | [网页采集](https://wanshuiyin.github.io/ARIS-in-AI-Offer/blogs/rsi/AutoDataWeb_Reading_Note.html)[4] [预训练选数](https://wanshuiyin.github.io/ARIS-in-AI-Offer/blogs/rsi/AutoDataSelect_Reading_Note.html)[5] [Meta 合成数据](https://wanshuiyin.github.io/ARIS-in-AI-Offer/blogs/rsi/AutoDataSynth_Reading_Note.html)[6] |
+| AutoTraining | [AutoSFT](https://wanshuiyin.github.io/ARIS-in-AI-Offer/blogs/rsi/AutoSFT_Reading_Note.html)[7] [AutoRL](https://wanshuiyin.github.io/ARIS-in-AI-Offer/blogs/rsi/AutoRL_Reading_Note.html)[8] [TinkerBench](https://wanshuiyin.github.io/ARIS-in-AI-Offer/blogs/rsi/TinkerBench_Reading_Note.html)[9] |
+| AutoInfra | [Salesforce AutoInfra](https://wanshuiyin.github.io/ARIS-in-AI-Offer/blogs/rsi/AutoInfra_Reading_Note.html)[10] [OpenAI × Etched](https://wanshuiyin.github.io/ARIS-in-AI-Offer/blogs/rsi/Etched_Reading_Note.html)[11] [Ultrafast-Bench](https://wanshuiyin.github.io/ARIS-in-AI-Offer/blogs/rsi/UltraFast_Reading_Note.html)[12] |
+
+<details>
+<summary>参考文献与项目（13 条，点击展开）</summary>
+
+1. [Meta-Harness: End-to-End Optimization of Model Harnesses](https://arxiv.org/abs/2603.28052) — Yoonho Lee et al. · arXiv:2603.28052
+2. [Harness²: Recursive Agent Harnessing for an Open World](https://arxiv.org/abs/2610.14224) — Ruiyao Xu et al. · arXiv:2610.14224
+3. [Recursive self-improvement of AI research agents](https://arxiv.org/abs/2609.26457) — Dhruv Srikanth et al. · arXiv:2609.26457
+4. [AutoData: A Multi-Agent System for Open Web Data Collection](https://arxiv.org/abs/2505.15859) — Tianyi Ma et al. · arXiv:2505.15859
+5. [AutoData: Agentic Search for Pre-training Data Selection](https://arxiv.org/abs/2609.19754) — Yan Meng et al. · arXiv:2609.19754
+6. [Autodata: An agentic data scientist to create high quality synthetic data](https://arxiv.org/abs/2606.25996) — Ilia Kulikov et al. · arXiv:2606.25996
+7. [AutoSFT: An Agentic System for Automated Data Research in Supervised Fine-Tuning](https://arxiv.org/abs/2610.22194) — Bingxiang He et al. · arXiv:2610.22194
+8. [AutoRL: A Multi-Agent System towards Autonomous Reinforcement Learning](https://arxiv.org/abs/2611.17790) — Simon Tang et al. · arXiv:2611.17790
+9. [TinkerBench: Measuring Agent Performance on Fine-Tuning Tasks](https://thinkingmachines.ai/news/tinkerbench/) — Thinking Machines Lab · 2026-12-18
+10. [SFR-AutoInfra: Infrastructure for rapid, parallel experimentation](https://sfr-autornd.github.io/training_service/) — Salesforce AI Research · 访问于 2026-12-20 · [MoP](https://arxiv.org/abs/2607.01844) · [TrainForge](https://sfr-autornd.github.io/trainforge/)
+11. [From better models to faster inference with Etched](https://openai.com/index/faster-inference-with-etched/) — OpenAI · 2026-12-18
+12. [Ultrafast-Bench](https://ultrafast-bench.github.io/) — naive.ai · 访问于 2026-12-20 · [技术详解](https://ultrafast-bench.github.io/details.html)
+13. [ARIS: Autonomous Research via Adversarial Multi-Agent Collaboration](https://arxiv.org/abs/2605.03042) — Ruofeng Yang, Yongcan Li, Shuai Li · arXiv:2605.03042 · [GitHub](https://github.com/wanshuiyin/Auto-claude-code-research-in-sleep#citation)
+
+</details>
+
+### Please cite
+
+如果本文对你的研究有帮助，欢迎引用这篇博客。使用 ARIS 开展研究时，请引用 ARIS 原论文。
+
+**RSI blog**
+
+```bibtex
+@misc{yang2026rsi,
+  author = {Yang, Ruofeng},
+  title = {Why Treat {RSI} as Infrastructure?},
+  year = {2026},
+  month = dec,
+  howpublished = {ARIS Research Notes},
+  url = {https://wanshuiyin.github.io/ARIS-in-AI-Offer/blogs/rsi_as_infrastructure.html}
+}
+```
+
+**ARIS**
+
+```bibtex
+@article{yang2026aris,
+  title={ARIS: Autonomous Research via Adversarial Multi-Agent Collaboration},
+  author={Yang, Ruofeng and Li, Yongcan and Li, Shuai},
+  journal={arXiv preprint arXiv:2605.03042},
+  year={2026}
+}
+```
