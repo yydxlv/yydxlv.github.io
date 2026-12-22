@@ -15,6 +15,9 @@ new_post_name: :year-:month-:day-:title.md
 
 source_dir: source
 public_dir: public
+# 原样拷贝的交互式页面（RSI 交互版，来自 ARIS Research Notes），不交给 Hexo 渲染
+skip_render:
+  - 'rsi-app/**'
 tag_dir: tags
 archive_dir: archives
 category_dir: categories

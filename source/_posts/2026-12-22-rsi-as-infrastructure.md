@@ -11,7 +11,9 @@ tags: ["RSI", "递归自我改进", "AI4AI", "Agent"]
 
 <span id="no-heading-num" hidden></span>
 
-> **转载说明**：本文转载自杨若峰的博客「ARIS Research Notes」（2026 年 12 月），原文链接：[RSI 为什么应当被视作基础建设？](https://wanshuiyin.github.io/ARIS-in-AI-Offer/blogs/rsi_as_infrastructure.html)。文中图片、图表与数据均来自原文；原文中的交互式图表已转为静态截图。版权归原作者所有。
+> **转载说明**：本文转载自杨若峰的博客「ARIS Research Notes」（2026 年 12 月），原文链接：[RSI 为什么应当被视作基础建设？](https://wanshuiyin.github.io/ARIS-in-AI-Offer/blogs/rsi_as_infrastructure.html)。文中图片、图表与数据均来自原文，版权归原作者所有。
+>
+> **交互版**：[打开原版交互页面](/rsi-app/)（完整复原原站的 15 个可切换图表、6 个专题与 12 份精读报告，需 JavaScript）。正文为静态截图版，方便直接阅读。
 
 今年上半年，聊起递归自我改进（Recursive Self-Improvement，RSI），很常见的一类实验是冻结模型权重，让 Agent 改自己的 Harness，换一种搜索策略、调整记忆的读写方式，或者给自己写几个工具。手里有模型 API、代码仓库和评测集，第一轮实验就能跑起来。
 
