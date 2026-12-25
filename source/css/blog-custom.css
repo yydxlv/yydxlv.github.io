@@ -51,6 +51,11 @@
   list-style-position: outside !important;
   overflow-x: visible !important;
 }
+/* Butterfly 给含行内公式的 p / 标题也设了 overflow-x: auto；行内公式带上下标时行盒变高，
+   p 会竖向溢出几像素并冒出滚动条。行内公式都较短，改回 visible */
+.post-content :is(p, h1, h2, h3, h4, h5, h6):has(mjx-container:not([display])) {
+  overflow-x: visible;
+}
 .post-content img[src$=".svg"] {
   background: #0e1524;
   padding: 14px;
