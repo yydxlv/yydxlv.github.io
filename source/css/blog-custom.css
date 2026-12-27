@@ -236,3 +236,43 @@ body:has(#no-heading-num) #card-toc .toc-number {
 .post-content .fig-block.fig-split img:last-of-type {
   border-radius: 0 0 10px 10px;
 }
+
+/* ---------- DSpine2 译文：表格、图内文字对照、折叠块 ---------- */
+.post-content .table-wrap { margin: 26px 0 32px; }
+.post-content .scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.post-content table.data { width: 100%; border-collapse: collapse; font-size: 13.5px; line-height: 1.65; }
+.post-content table.data th,
+.post-content table.data td { padding: 7px 10px; border-bottom: 1px solid rgba(127, 127, 127, 0.22); text-align: center; }
+.post-content table.data thead th { border-bottom: 1.6px solid rgba(127, 127, 127, 0.55); font-weight: 700; white-space: nowrap; }
+.post-content table.data thead tr.sub th { border-top: none; }
+.post-content table.data td.l,
+.post-content table.data th.l { text-align: left; }
+.post-content table.data td.nw { white-space: nowrap; }
+.post-content p.table-caption { margin: 0 0 10px; font-size: 13px; line-height: 1.75; color: var(--font-color, #4c4948); }
+.post-content p.table-note { margin: 8px 0 0; font-size: 12.5px; line-height: 1.7; color: var(--font-color, #4c4948); }
+.post-content details.fig-text {
+  margin-top: 12px; font-size: 12.5px; line-height: 1.75;
+  color: var(--font-color, #4c4948); text-align: left;
+}
+.post-content details.fig-text p { text-align: left; }
+.post-content details.fig-text summary { cursor: pointer; font-weight: 600; }
+.post-content details.fig-text ul { margin: 8px 0 4px; padding-left: 1.3em; }
+.post-content details.fig-text li { margin-bottom: 4px; }
+.post-content details.translation-note {
+  margin: 22px 0; padding: 12px 16px;
+  border: 1px solid rgba(127, 127, 127, 0.3); border-left: 3px solid var(--theme-color, #6ea8d8);
+  border-radius: 8px; background: rgba(127, 127, 127, 0.05);
+  font-size: 13.5px; line-height: 1.8;
+}
+.post-content details.translation-note summary { cursor: pointer; font-weight: 700; }
+.post-content details.refs-collapsed > summary { cursor: pointer; font-weight: 700; font-size: 1.05em; }
+.post-content details.refs-collapsed > summary .refs-count {
+  margin-left: 0.7em; font-size: 0.78em; font-weight: 400; color: var(--font-color, #4c4948);
+}
+.post-content ul.refs { margin: 14px 0 0; padding-left: 1.4em; font-size: 13px; line-height: 1.8; }
+.post-content ul.refs li { margin-bottom: 6px; }
+.post-content p.footnote-body { font-size: 12.5px; line-height: 1.8; color: var(--font-color, #4c4948); }
+.post-content p.note-inline {
+  padding: 10px 14px; border-left: 3px solid var(--theme-color, #6ea8d8);
+  background: rgba(127, 127, 127, 0.05); border-radius: 6px; font-size: 13.5px; line-height: 1.8;
+}
