@@ -284,7 +284,7 @@ aside:
     category: true
   card_author:
     enable: true
-    description: '我只知道一件事，那就是我什么都不知道。'
+    description: '我只知道一件事，<br>那就是我什么都不知道。'
     button:
       enable: true
       icon: fab fa-github
