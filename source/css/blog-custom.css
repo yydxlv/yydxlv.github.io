@@ -276,3 +276,98 @@ body:has(#no-heading-num) #card-toc .toc-number {
   padding: 10px 14px; border-left: 3px solid var(--theme-color, #6ea8d8);
   background: rgba(127, 127, 127, 0.05); border-radius: 6px; font-size: 13.5px; line-height: 1.8;
 }
+
+/* ---------- 侧栏签名：逐字浮现 + 细线展开（每个会话只播一次，见 /js/sig-once.js） ---------- */
+#aside-content .author-info-description {
+  margin: 12px 0 8px;
+  line-height: 1;
+}
+.author-info-description .sig {
+  display: inline-block;
+  padding: 2px 0;
+  font-size: 15px;
+  line-height: 2.05;
+  letter-spacing: 0.1em;
+  text-align: center;
+}
+.author-info-description .sig-l {
+  display: block;
+  white-space: nowrap;
+  padding-left: 0.1em; /* 抵消末字 letter-spacing 造成的视觉偏右 */
+}
+.author-info-description .sig-l2 {
+  --line: 0.75s;
+  opacity: 0.68;
+  transition: opacity 0.45s ease;
+}
+#aside-content .card-info:hover .author-info-description .sig-l2 {
+  opacity: 0.95;
+}
+.author-info-description .sig-c {
+  display: inline-block;
+  opacity: 0;
+  animation: sig-rise 0.85s cubic-bezier(0.22, 0.68, 0.32, 1) both;
+  animation-delay: calc(0.35s + var(--line, 0s) + var(--i) * 0.075s);
+}
+@keyframes sig-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(0.5em);
+    filter: blur(4px);
+  }
+  60% {
+    opacity: 1;
+    filter: blur(0);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+.author-info-description .sig::before,
+.author-info-description .sig::after {
+  content: "";
+  display: block;
+  width: 58%;
+  height: 1px;
+  margin: 0 auto;
+  background: currentColor;
+  opacity: 0.24;
+  transform: scaleX(0);
+  animation: sig-line 1s cubic-bezier(0.22, 0.68, 0.32, 1) both;
+}
+.author-info-description .sig::before {
+  margin-bottom: 12px;
+  animation-delay: 0.1s;
+}
+.author-info-description .sig::after {
+  margin-top: 12px;
+  animation-delay: 2.3s;
+}
+@keyframes sig-line {
+  to {
+    transform: scaleX(1);
+  }
+}
+/* 已播放过：直接显示终态 */
+html.sig-done .author-info-description .sig-c {
+  animation: none;
+  opacity: 1;
+}
+html.sig-done .author-info-description .sig::before,
+html.sig-done .author-info-description .sig::after {
+  animation: none;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .author-info-description .sig-c {
+    animation: none;
+    opacity: 1;
+  }
+  .author-info-description .sig::before,
+  .author-info-description .sig::after {
+    animation: none;
+    transform: none;
+  }
+}
