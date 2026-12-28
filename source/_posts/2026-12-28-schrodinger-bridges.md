@@ -41,7 +41,7 @@ Sophia Tang，University of Pennsylvania。2026 年 3 月 19 日。220 页。
 | 8 | Applications of Generative Modeling with Schrödinger Bridges | 208–214 | data translation、single-cell 动力学、Boltzmann 采样 |
 | 9 | Conclusion | 215 | 统一视角：生成式建模就是路径测度空间上的概率输运 |
 
-**全文翻译**：[薛定谔桥基础：全文翻译](/2026/12/29/schrodinger-bridges-full-translation/)（摘要 + 第 1–9 章，单页）
+**全文翻译**：[薛定谔桥基础](/2026/12/29/schrodinger-bridges-full-translation/)（摘要 + 第 1–9 章，单页）
 
 ## 第 1 章 静态薛定谔桥问题
 
