@@ -12,7 +12,7 @@ mathjax: true
 
 <span id="no-heading-num" hidden></span>
 
-> **全文翻译**：译自 Sophia Tang《Foundations of Schrödinger Bridges for Generative Modeling》（arXiv 2603.18992）。原文：[arxiv.org/abs/2603.18992](https://arxiv.org/abs/2603.18992)　·　[全书导读](/2026/12/28/schrodinger-bridges/)
+> **全文翻译**：译自 Sophia Tang《Foundations of Schrödinger Bridges for Generative Modeling》（arXiv 2603.18992）。原文：[arxiv.org/abs/2603.18992](https://arxiv.org/abs/2603.18992)
 
 《面向生成式建模的 Schrödinger 桥基础》（Foundations of Schrödinger Bridges for Generative Modeling）
 
