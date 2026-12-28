@@ -1084,6 +1084,7 @@ inject:
     - <script src="/js/sig-once.js"></script>
   bottom:
     - <script src="/js/math-fit.js"></script>
+    - <script src="/js/theorem-style.js"></script>
     # - <script src="xxxx"></script>
 
 # CDN Settings

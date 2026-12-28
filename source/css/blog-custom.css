@@ -39,6 +39,33 @@
   margin: 14px 0;
   overflow-x: auto;
   text-align: center;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: rgba(112, 84, 188, 0.07);
+}
+/* 定理/定义类段落（theorem-style.js 按段首粗体标签加 class）与证明/推导段的背景色，仿原书淡紫底色 */
+.post-content p.thm-lead {
+  margin: 18px 0 10px;
+  padding: 10px 14px;
+  border-left: 3px solid #8b6fc6;
+  border-radius: 6px;
+  background: rgba(112, 84, 188, 0.09);
+}
+.post-content p.proof-lead {
+  margin: 14px 0 10px;
+  padding: 8px 14px;
+  border-left: 3px solid var(--theme-color, #49b1f5);
+  border-radius: 6px;
+  background: rgba(73, 177, 245, 0.06);
+}
+[data-theme='dark'] .post-content .math-block {
+  background: rgba(137, 108, 220, 0.16);
+}
+[data-theme='dark'] .post-content p.thm-lead {
+  background: rgba(137, 108, 220, 0.18);
+}
+[data-theme='dark'] .post-content p.proof-lead {
+  background: rgba(73, 177, 245, 0.12);
 }
 /* MathJax 的 display 容器自带 1em 上下 margin + padding；.math-block 的 overflow 又阻止了 margin 折叠，导致公式上下空隙过大，这里清零重设 */
 .post-content .math-block mjx-container[display="true"] {
