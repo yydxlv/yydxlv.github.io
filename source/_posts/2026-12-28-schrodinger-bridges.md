@@ -41,6 +41,8 @@ Sophia Tang，University of Pennsylvania。2026 年 3 月 19 日。220 页。
 | 8 | Applications of Generative Modeling with Schrödinger Bridges | 208–214 | data translation、single-cell 动力学、Boltzmann 采样 |
 | 9 | Conclusion | 215 | 统一视角：生成式建模就是路径测度空间上的概率输运 |
 
+**逐章全文翻译**（每章一篇）：[前言与记号](/2026/12/29/sb-ch0-preface-notation/) · [第 1 章](/2026/12/29/sb-ch1-static-schrodinger-bridge/) · [第 2 章](/2026/12/29/sb-ch2-dynamic-schrodinger-bridge/) · [第 3 章](/2026/12/29/sb-ch3-optimal-control/) · [第 4 章](/2026/12/29/sb-ch4-building-schrodinger-bridges/) · [第 5 章](/2026/12/29/sb-ch5-variations/) · [第 6 章](/2026/12/29/sb-ch6-generative-modeling/) · [第 7 章](/2026/12/29/sb-ch7-discrete-state-space/) · [第 8 章](/2026/12/29/sb-ch8-applications/) · [第 9 章](/2026/12/29/sb-ch9-conclusion/)
+
 ## 第 1 章 静态薛定谔桥问题
 
 第 1 章从经典的最优质量传输（optimal mass transport，OMT）讲起。Monge 的表述是找一个确定性的传输映射 @@MI4d203a205c6d61746863616c7b587d205c746f205c6d61746863616c7b597d@@，把 @@MI5c70695f30@@ 推成 @@MI5c70695f54@@，并使传输代价最小。问题在于这个映射可能根本不存在：当 @@MI5c70695f30@@ 是一个 Dirac delta、而 @@MI5c70695f54@@ 是几个带分数质量的 Dirac delta 时，质量必须被「劈开」才能到达多个目标，此时确定性映射空间是空的。Kantorovich 的补救是在耦合空间 @@MI5c5069285c70695f302c205c70695f5429@@ 上做优化，因为耦合空间总含乘积测度 @@MI5c70695f30205c6f74696d6573205c70695f54@@，不会空。代价是耦合问题的解是线性规划解：稀疏，可能不唯一，每个 @@MI78@@ 的质量集中在少数几个端点上。
