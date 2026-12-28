@@ -1083,6 +1083,7 @@ inject:
     - <link rel="stylesheet" href="/css/blog-custom.css?v=3">
     - <script src="/js/sig-once.js"></script>
   bottom:
+    - <script src="/js/math-fit.js"></script>
     # - <script src="xxxx"></script>
 
 # CDN Settings
