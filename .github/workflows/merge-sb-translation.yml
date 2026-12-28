@@ -1,0 +1,29 @@
+name: Merge SB translation
+
+# 手动触发：把薛定谔桥全书翻译的 10 篇分章帖子合并成单页文章，并删除分章帖子。
+# 单页约 72 万字节，超过本机代理单次 push 限制，故在 Actions 中提交。
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  merge:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout blog
+        uses: actions/checkout@v4
+
+      - name: Build merged post and remove chapter posts
+        run: python3 .github/scripts/merge_sb_translation.py
+
+      - name: Commit and push
+        run: |
+          git config user.name "yydxlv"
+          git config user.email "yydxlv@users.noreply.github.com"
+          git add -A source/_posts
+          if git diff --cached --quiet; then echo "no changes"; exit 0; fi
+          git commit -m "docs: merge SB full translation into one page"
+          git push origin HEAD:master
