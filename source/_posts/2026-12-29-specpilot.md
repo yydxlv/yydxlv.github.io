@@ -57,6 +57,12 @@ SpecPilot 就是为此提出的自主智能体循环（图 3）。它依赖四�
 <figcaption class="fig-caption"><span class="fig-no">图 2</span>(a) 单请求的步时构成：权重读取占主导（峰值带宽下 92%，实测 80%）；(b) stock 的加速随 batch size 增大而下降；(c) 任务准确率测不出故障系统——注入 logit bias 的故障系统与无损系统的准确率置信区间都跨零</figcaption>
 </figure>
 
+**小结：本文的贡献**
+
+- **自主优化循环**：设计 SpecPilot，一个 ceiling 引导的智能体框架，为每个 deployment 定制推测解码，并通过结构化记忆把验证过的优化跨硬件、跨模型迁移。为防 reward hacking，提出 token forcing：一个以 stock 校准的检验，能发现任务准确率看不出的输出偏差。
+- **发现的无损算法**：SpecPilot 发现了 W12（通用的无损 12-bit 权重格式）、面向 hybrid recurrent target 的 best-first 树验证、两级验证，以及三个 batching 机制。
+- **跨 regime 的瓶颈分析**：展示 ceiling 引导的发现如何同时适配访存带宽瓶颈与按行计算瓶颈，以及为什么同一个机制在同一块 GPU 上能让单请求加速、却让 batching 变慢。
+
 ## 2. 背景
 
 ### 2.1 推测解码
@@ -67,11 +73,11 @@ SpecPilot 就是为此提出的自主智能体循环（图 3）。它依赖四�
 
 ### 2.2 并行 drafter 与草稿树
 
-DFlash 这类 drafter 风一次性从前缀的 target 隐状态出发，对一组被 mask 的位置并行草拟 block；低秩 selector 对每个位置的前 16 个候选逐个打分（给定前一个位置的 token），候选和分数构成一个 lattice。DSpark 又对前一个 token 加了一个 Markov head：
+DFlash2 与 DFlash 一样，从前缀的 target 隐状态出发，一次前向对一组被 mask 的位置并行草拟 block；低秩 selector 在给定前一个位置的候选时，对每个位置的前 16 个候选逐个打分，候选和分数构成一个 lattice。DSpark 又对前一个 token 加了一个 Markov head：
 
 <div class="math-block">
 $$
-\ell_s(y) = \mathrm{base}_s(y) + \langle W_1[x_{s-1}],\, W_2[y] \rangle
+\ell_s(y) = \mathrm{base}_s(y) + \langle W_1[x_{s-1}],\, W_2[y] \rangle \tag{1}
 $$
 </div>
 
@@ -85,7 +91,7 @@ $$
 
 <div class="math-block">
 $$
-h_t = \alpha_t (1 - \beta_t k_t k_t^\top)\, h_{t-1} + \beta_t k_t v_t^\top, \qquad o_t = h_t^\top q_t
+h_t = \alpha_t (1 - \beta_t k_t k_t^\top)\, h_{t-1} + \beta_t k_t v_t^\top, \qquad o_t = h_t^\top q_t \tag{2}
 $$
 </div>
 
@@ -106,7 +112,7 @@ Phase 0 用一个 cost model 表达相对 AR 解码的加速：
 
 <div class="math-block">
 $$
-S(N) = \frac{\tau(N)}{c(N)}, \qquad c(N) = \frac{T_{\text{step}}(N)}{T_{\text{AR}}}
+S(N) = \frac{\tau(N)}{c(N)}, \qquad c(N) = \frac{T_{\text{step}}(N)}{T_{\text{AR}}} \tag{3}
 $$
 </div>
 
@@ -122,7 +128,7 @@ $$
 
 <div class="math-block">
 $$
-\underbrace{\frac{\tau_{\text{best}}}{\tau}}_{\text{token 因子}} \cdot \underbrace{\frac{T_{\text{prof}}}{T_{\text{floor}}}}_{\text{kernel 因子}} \cdot \underbrace{\frac{T_{\text{step}}}{T_{\text{prof}}}}_{\text{overhead 因子}}
+\underbrace{\frac{\tau_{\text{best}}}{\tau}}_{\text{token 因子}} \cdot \underbrace{\frac{T_{\text{prof}}}{T_{\text{floor}}}}_{\text{kernel 因子}} \cdot \underbrace{\frac{T_{\text{step}}}{T_{\text{prof}}}}_{\text{overhead 因子}} \tag{4}
 $$
 </div>
 
@@ -159,6 +165,8 @@ losslessness 由构造保证（4 节）。token forcing 用来对照 stock 检�
 
 ## 4. 发现的 lossless 算法
 
+下面描述每个机制，以及它为什么是 lossless 的。
+
 ### 4.1 W12：无损的 12-bit 权重格式
 
 W12 通过让每个权重少读几个字节来降低步时成本，同时保证每一位都精确。多数 BF16 权重在一个输出通道内只跨少数几个 binade（2 的幂区间）。对每个通道 @@MI6e@@，W12 选出覆盖权重最多的 16-binade 窗口 @@MI5b455f6e202d2031352c20455f6e5d@@。窗口内的权重（指数 @@MI65@@）存成：1 位符号 + 4 位指数偏移（@@MI65202d2028455f6e202d20313529@@）+ 7 位尾数，共 12 bit（图 5a）。窗口外的权重、零和 denormal 成为 escape，用一条稀疏的按通道列表精确还原。
@@ -167,7 +175,7 @@ W12 在八个稠密模型上平均每权重只用 12.01–12.02 bit；它把 Qwe
 
 GEMM 在寄存器里解码 W12，让显存流把解码藏起来。每条 12 KB 记录覆盖一个 128×64 的权重 tile：先存 8-bit view（每权重一字节：符号、尾数高 3 位、指数偏移，即平面 A 和 E），再存低尾数（平面 B）。stream-K kernel（图 5b）把归约循环按固定顺序拆到线程块上，所以 GEMM 是确定性的。
 
-**带认证的 LM head。** H100 上 W12 把 LM head 留在 BF16；一个带逐行 Cauchy–Schwarz 误差界的 INT8 副本会丢弃「可证明不可能是 argmax」的 token，幸存者再精确重算——幸存者太多就整表跑。这把 LM head 延迟从 878 μs 降到 482 μs，比 W12 还快。RTX PRO 6000 上认证版更慢（2598 vs 1750 μs），W12 就在那里转换 LM head。
+**带认证的 LM head。** H100 上 W12 把 LM head 留在 BF16；一个带逐行 Cauchy–Schwarz 误差界的 INT8 副本会丢弃「可证明不可能是 argmax」的 token，幸存者再精确重算——幸存者太多就整表跑，argmax 因此不会改变。这把 LM head 延迟从 878 μs 降到 482 μs，比 W12 还快。RTX PRO 6000 上认证版更慢（2598 vs 1750 μs），W12 就在那里转换 LM head。
 
 <figure class="fig-block">
 <img src="/images/specpilot/fig_5.webp" alt="图 5" loading="lazy">
@@ -208,6 +216,8 @@ GEMM 在寄存器里解码 W12，让显存流把解码藏起来。每条 12 KB �
 
 ## 5. 评估
 
+我们检验加速能否跨 drafter、target、serving regime 与 GPU 平台成立（5.2 节），以及记忆能否把它们带到新的 deployment（5.3 节）。
+
 ### 5.1 实验设置
 
 **硬件与 agent。** 每个 SGLang 服务器用一块 H100 SXM5 或 RTX PRO 6000 Blackwell Server Edition（sm_120，实测 1.51 TB/s），固定的 v0.5.20 构建，与发布版 token 一致。agents 是 Claude Opus 5.5（在 Claude Code 里）。
@@ -216,7 +226,7 @@ GEMM 在寄存器里解码 W12，让显存流把解码藏起来。每条 12 KB �
 
 **指标。** 一个 gain 是各 benchmark、各 batch size 上「每请求输出率之比」的几何平均，再按等权几何平均合并。每个相对 stock 的 gain 都来自带两轮 paired runs 的 sealed final（3.2 节），且每个 final 系统都过了 token forcing。相对 AR 的加速（表 1、表 2）来自 AR、stock、SpecPilot 在开发请求上的交错运行，与未见请求上的 sealed gain 相差 −2% 到 +6%。
 
-**Baseline。** stock 对每块 GPU、每个 regime 都调过，用预训练的 drafter 和最快的上游 SGLang 选项。H100 上 stock DFlash2 按训练 block size 草拟（与发布配置一致）。RTX PRO 6000 上 Qwen3.8-27B 最好的 stock 是 block 12 + Triton attention，比 H100 配置快 9.9%。没有 EAGLE-3 配置比默认快过 2.4%。H100 单请求时，带 DDTree 树的 stock DFlash2 是更强的基线——bench 上 4.82× over AR。
+**Baseline。** 为公平比较，stock 对每块 GPU、每个 regime 都调过，用预训练的 drafter 和最快的上游 SGLang 选项。H100 上 stock DFlash2 按训练 block size 草拟（与发布配置一致）。RTX PRO 6000 上 Qwen3.8-27B 最好的 stock 是 block 12 + Triton attention，比 H100 配置快 9.9%。没有 EAGLE-3 配置比默认快过 2.4%。H100 单请求时，带 DDTree 树的 stock DFlash2 是更强的基线——bench 上 4.82× over AR。
 
 ### 5.2 主要结果
 
@@ -234,6 +244,11 @@ FP8 Qwen3.8-27B 的 batching 中，SpecPilot 在每个 batch size 上都压过 s
 <figcaption class="fig-caption"><span class="fig-no">表 2</span>H100 上 batching 的加速与 @@MI5c746175@@：Qwen3.8-27B 在 FP8 下取 16/20/24 请求平均，Qwen3.5-4B 取 24/28/32，Gemma-4-12B 取 16/32/48（均 BF16）</figcaption>
 </figure>
 
+<figure class="fig-block">
+<img src="/images/specpilot/tab_3.webp" alt="表 3" loading="lazy">
+<figcaption class="fig-caption"><span class="fig-no">表 3</span>未见请求上相对 stock 的 sealed 增益，以及表 1、表 2 给出的每步 token 数</figcaption>
+</figure>
+
 ### 5.3 通过记忆泛化
 
 记忆能跨 drafter、target 模型和 GPU 平台泛化——甚至到 EAGLE-3 这种顺序 drafter。每个新 deployment 里，agents 复用已验证的机制，并针对新 drafter、模型或 GPU 做适配。
@@ -243,11 +258,6 @@ FP8 Qwen3.8-27B 的 batching 中，SpecPilot 在每个 batch size 上都压过 s
 **新 GPU 平台。** RTX PRO 6000 每线程块有 99 KB 共享内存、没有 wgmma。把 H100 的 tree 与 W12 条目移植过去（W12 用 `mma.sync`，树验证用 Triton attention 后端），单这一项就 sealed 1.92× over stock——最终增益的大头。加上 split-KV verify attention（把每个请求的 KV 序列拆到多个线程块）与 INT6/INT8 的 Q pass 副本，抬到 2.44×，超过了它 2.12× 的 ceiling（该 ceiling 假设每 pass 只草拟一次，3.1 节）。
 
 **新模型家族。** Muse-Glimmer-30B 是没有循环层的稠密模型，除 GDN 条目外都复用了记忆。它的第一次 promotion 把 tree、W12、TLV 和 INT6/INT8 副本一起用上，32 节点树里用精确的 sliding-window attention；kernel 融合加 L2 prefetch 把最终加速推到 RTX PRO 6000 上的 2.21×。
-
-<figure class="fig-block">
-<img src="/images/specpilot/tab_3.webp" alt="表 3" loading="lazy">
-<figcaption class="fig-caption"><span class="fig-no">表 3</span>未见请求上相对 stock 的 sealed 增益，以及表 1、表 2 给出的每步 token 数</figcaption>
-</figure>
 
 ## 6. 分析
 
@@ -280,7 +290,7 @@ Qwen3.8-27B 上，无损系统的准确率变化是 −0.3 点 [−1.6, +0.7]，
 
 在 SGLang 的 AR 解码里（不做推测），光 W12 就在 Muse-Glimmer-30B、Qwen3.8-27B、Gemma-4-12B 和 Llama-3.1-8B 上给出单请求 1.19–1.28× 加速（图 9a），32 请求 1.13–1.20×。它把权重缩小 14–22%（图 9b）：Qwen3.8-27B 的 KV pool 因此涨 2.0×，Muse-Glimmer-30B 涨 2.5×，给更多请求留出空间。
 
-交付的 W12 GEMM 在每个 Qwen3.8-27B 投影上都赢过 cuBLAS：单行（AR 解码）1.19–1.47×，32 行（verify pass）1.17–1.35×（图 9c）。RTX PRO 6000 上，W12 在 13 个形状、至多 32 行上快 1.18–1.68×。128 字节 swizzled 激活布局让 48 行的 tile 可行，W12 GEMM 因此贴近它的 byte floor，并在各 verify 行数上保持平坦。
+交付的 W12 GEMM 在每个 Qwen3.8-27B 投影上都赢过 cuBLAS：单行（AR 解码）1.19–1.47×，32 行（verify pass）1.17–1.35×（图 9c）。第一个 W12 kernel 在 32 行时耗时是 cuBLAS 的 0.80–0.89。RTX PRO 6000 上，W12 在 13 个形状、至多 32 行上快 1.18–1.68×。128 字节 swizzled 激活布局让 48 行的 tile 可行，W12 GEMM 因此贴近它的 byte floor，并在各 verify 行数上保持平坦。
 
 <figure class="fig-block">
 <img src="/images/specpilot/fig_9.webp" alt="图 9" loading="lazy">
