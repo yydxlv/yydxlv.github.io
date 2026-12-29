@@ -155,7 +155,7 @@ losslessness 由构造保证（4 节）。token forcing 用来对照 stock 检�
 系统因两条规则之一被拒：**rate rule**——mismatch 率以 95% 置信度超过 stock 0.5 个百分点以上；**event rule**——二项检验发现「无法解释的 large-margin 事件」（margin 超 @@MI325c64656c7461@@ 的 mismatch）比 stock 更频繁。一次审计可以解释一个事件：如果 stock 在自己的路径或 margin 上能复现它，或者 scorer 的 argmax 随 prefill 长度改变。图 4 用无损与故障系统测试了 token forcing。
 
 <figure class="fig-block">
-<img src="/images/specpilot/fig_4.webp" alt="图 4" loading="lazy">
+<img src="/images/specpilot/fig_4.webp" alt="图 4" loading="lazy" style="max-width:470px;width:100%">
 <figcaption class="fig-caption"><span class="fig-no">图 4</span>sealed final 上对无损与故障系统的 token forcing。柱为 mismatch 率（95% CI），虚线是 rate-rule 阈值，柱上方是判定与 large-margin 事件数。故障系统在第 2048 个 token 之后给每第 7 个词表 id 的 logit 加 2</figcaption>
 </figure>
 
@@ -302,7 +302,7 @@ Qwen3.8-27B 上，无损系统的准确率变化是 −0.3 点 [−1.6, +0.7]，
 精确重放在录下的 lattice 上重跑树选择与验证，把树的效果与计时噪声分开（图 10）。在 8 位置 lattice 上，best-first tree 把 @@MI5c746175@@ 从 4.25（stock 链）提到 32 节点的 5.38；草拟 16 位置把曲线抬到 32 节点 5.85、63 节点 6.25。16 节点时，best-first tree 与 EAGLE-2 风格的 top-4 树打平（5.03 vs 5.02）、胜过 Sequoia 树（4.71）——再往上就得靠 lattice 和 node budget 了。
 
 <figure class="fig-block">
-<img src="/images/specpilot/fig_10.webp" alt="图 10" loading="lazy">
+<img src="/images/specpilot/fig_10.webp" alt="图 10" loading="lazy" style="max-width:440px;width:100%">
 <figcaption class="fig-caption"><span class="fig-no">图 10</span>精确重放每步 token 数 @@MI5c746175284e29@@（H100 单请求 DFlash2 on Qwen3.8-27B）随验证节点数 @@MI4e@@ 的变化。8 位置与 16 位置草拟的 best-first tree 曲线；灰线是 stock 的 8 位置链，16 位置 lattice 的 oracle 达 8.2 tokens/step</figcaption>
 </figure>
 
@@ -367,7 +367,7 @@ Qwen3.8-27B 上，无损系统的准确率变化是 −0.3 点 [−1.6, +0.7]，
 Q pass 读的 view 可以是嵌在 W12 记录里的 8-bit view（零额外内存），也可以是单独的低精度副本（表 A5）。每种 view 与 exact pass 的一致率约 98%，每次 promote 都抬升了速度。RTX PRO 6000 上，TLV 配 split-KV attention 在 paired runs 中拿到 1.147×。
 
 <figure class="fig-block">
-<img src="/images/specpilot/fig_a3.webp" alt="图 A3" loading="lazy">
+<img src="/images/specpilot/fig_a3.webp" alt="图 A3" loading="lazy" style="max-width:470px;width:100%">
 <figcaption class="fig-caption"><span class="fig-no">图 A3</span>Qwen3.8-27B 单请求 DFlash2 的两级验证：(a) 最终系统在 H100 上一个 TLV 周期的时间；(b) paired runs 里一级验证与 TLV 每次 exact pass 接受的 token 数</figcaption>
 </figure>
 
