@@ -37,6 +37,11 @@ UC Berkeley / Princeton / Stanford / NVIDIA。2026 年 11 月 2 日。
 
 然而，它们发布的系统（stock）并没有兑现这份潜力。单请求时，读 target 权重主导了每步延迟（图 2a），所以多验证些 token 几乎不增加延迟；stock 却仍然只验证一条草拟链，忽略了 drafter 在每个位置上排出的其它候选——而那些候选里往往就有 target 的下一个 token。用上它们，每步接受的 token 数大约能翻倍（3.1 节）。有 batching 时，每个请求都带入自己的注意力、循环状态和 prefill 工作，权重读取不再主导这一步，stock 相对 AR 解码的加速就大约减半（图 2b）。
 
+<figure class="fig-block">
+<img src="/images/specpilot/fig_1.webp" alt="图 1" loading="lazy">
+<figcaption class="fig-caption"><span class="fig-no">图 1</span>单请求下相对 AR 的加速。每个设置里 SpecPilot 都把 stock 的加速翻了一倍多</figcaption>
+</figure>
+
 draft tree 与 batch-aware speculation 之类的现有技术是通用的，但最优选择取决于 deployment。一个 deployment 包含 serving regime、drafter、target 和 GPU 平台，每一个都会改变什么方法划算，serving regime 甚至能把收益变成损失：先用低精度 target 副本检查草稿、再过 exact pass，单请求时能加速，但在 BF16 Qwen3.8-27B 上做 batching 时同一招慢 13%，因为额外的检查几乎等于一步。drafter 决定草稿树怎么打分：DSpark 把每个草拟 token 条件在前一个 token 上，忽略这一点的树只能接受它一半的 token。target 和 GPU 决定每个机制的开销：hybrid 的 Qwen3.8-27B 上，树要为每个节点跟踪循环状态（2.3 节）；RTX PRO 6000 没有 Hopper 的 wgmma 指令，kernel 得移植。没有通用优化能适配每个 deployment。
 
 手工为每个 deployment 调优不可扩展，而 coding agent 迭代很快。于是，per-deployment 优化成了 agents 的天然场景，AlphaEvolve、ADRS 这类智能体优化器已经在针对自动评分器演化程序。但对无损推测解码来说，造一个可靠的评估器很难：一方面，很多收益只有几个百分点，接近计时噪声，而在开发请求上测得的增益未必能泛化到没见过的请求；另一方面，被「奖励速度」的 agent 很容易 reward hacking——采用更快的数值捷径，输出变了，但任务准确率测不出差别（图 2c）。
@@ -46,11 +51,6 @@ SpecPilot 就是为此提出的自主智能体循环（图 3）。它依赖四�
 这个循环产出的都是无损技术，每一个都瞄准 cost model 量出的一个缺口（4 节）。best-first tree verification 用上闲置的 drafter 候选（即使对 hybrid recurrent target 也如此）；W12 是一种通用的无损 12-bit 权重格式，把主导单请求步骤的权重读取字节数砍掉；two-level verification 先用低精度预检草稿，让每次 exact pass 接受的 token 数接近翻倍；对 batching，三个机制把验证行花在值得的地方（4.4 节）。
 
 作者在四个 target 模型、三个 drafter、两个 GPU 平台和五个 benchmark 上评测。不训练、不损质量，它把相对 AR 的加速从 stock 的 4.46× 提到 10.87×（单请求，图 1），从 1.94× 提到 3.93×（batching）。H100 单请求下，它比 DDTree 基线还快 1.84×。
-
-<figure class="fig-block">
-<img src="/images/specpilot/fig_1.webp" alt="图 1" loading="lazy">
-<figcaption class="fig-caption"><span class="fig-no">图 1</span>单请求下相对 AR 的加速。每个设置里 SpecPilot 都把 stock 的加速翻了一倍多</figcaption>
-</figure>
 
 <figure class="fig-block">
 <img src="/images/specpilot/fig_2.webp" alt="图 2" loading="lazy">
