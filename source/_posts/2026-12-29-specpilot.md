@@ -191,7 +191,7 @@ GEMM 在寄存器里解码 W12，让显存流把解码藏起来。每条 12 KB �
 **DSpark lattice。** DSpark 的 Markov head 与 DFlash2 selector 一样对相邻 token 对打分，所以 best-first builder 在 DSpark lattice 上不变地跑：每个子节点的分数用式 (1)，父节点取 @@MI785f7b732d317d@@。
 
 <figure class="fig-block">
-<img src="/images/specpilot/fig_6.webp" alt="图 6" loading="lazy">
+<img src="/images/specpilot/fig_6.webp" alt="图 6" loading="lazy" style="max-width:755px;width:100%">
 <figcaption class="fig-caption"><span class="fig-no">图 6</span>hybrid target 上的 best-first tree。同一个 lattice，stock 只验证贪心链（第一次 miss 就停），best-first tree 保留路径分数最高的 @@MI4e@@ 个节点——另一个候选可以继续。hybrid target 上每条根路径都要重算 GDN 状态；右：48 层 GDN 的 verify/commit 时间，path kernel 对 WY kernel，H100</figcaption>
 </figure>
 
@@ -274,7 +274,7 @@ FP8 Qwen3.8-27B 的 batching 中，SpecPilot 在每个 batch size 上都压过 s
 **单 agent 基线。** 同样设置下，缺少 cost model 的单 agent 循环三轮后只到 stock 的 1.34×（SpecPilot 是 2.13×）。没有 ceiling 给缺口排序，它盯着最显眼的「每步 token 数」，加了 24 节点 best-first tree、更长的 drafter block 和更便宜的 drafter 权重，却从未动过占了步时 80% 的 target 权重读取。SpecPilot 则每轮重算 ceiling、跟着最大因子走：从树，到权重字节（W12），再到步的单位（TLV）。
 
 <figure class="fig-block">
-<img src="/images/specpilot/fig_8.webp" alt="图 8" loading="lazy">
+<img src="/images/specpilot/fig_8.webp" alt="图 8" loading="lazy" style="max-width:690px;width:100%">
 <figcaption class="fig-caption"><span class="fig-no">图 8</span>H100 单请求 Qwen3.8-27B + DFlash2 三轮内的解码速度（184 → 416 tok/s）。实心点是 4.1–4.3 节各算法的 step</figcaption>
 </figure>
 
@@ -347,7 +347,7 @@ Qwen3.8-27B 上，无损系统的准确率变化是 −0.3 点 [−1.6, +0.7]，
 </figure>
 
 <figure class="fig-block">
-<img src="/images/specpilot/tab_a1.webp" alt="表 A1" loading="lazy">
+<img src="/images/specpilot/tab_a1.webp" alt="表 A1" loading="lazy" style="max-width:370px;width:100%">
 <figcaption class="fig-caption"><span class="fig-no">表 A1</span>交错 bench 上的解码速率（每请求每秒输出 token 数）。batched 行是 H100 + FP8 Qwen3.8-27B + DFlash2</figcaption>
 </figure>
 
@@ -356,7 +356,7 @@ Qwen3.8-27B 上，无损系统的准确率变化是 −0.3 点 [−1.6, +0.7]，
 表 A3 列出图 8 背后的 15 次 promotion。kernel 与字节工作占了链的大部分。每一轮开头的 ceiling 与 6.1 节的位移吻合：第一轮前，2.57× 的 ceiling 拆成 @@MI5c746175@@ 因子 1.83×、overhead 因子 1.01×、kernel 因子 1.39×；第二轮前，1.95× 的 ceiling 拆成 @@MI5c746175@@ 因子 1.34× 与 step-cost 因子 1.45×——step cost 领跑。
 
 <figure class="fig-block">
-<img src="/images/specpilot/tab_a3.webp" alt="表 A3" loading="lazy">
+<img src="/images/specpilot/tab_a3.webp" alt="表 A3" loading="lazy" style="max-width:300px;width:100%">
 <figcaption class="fig-caption"><span class="fig-no">表 A3</span>Qwen3.8-27B 单请求 DFlash2（H100）最终谱系里的每一次 promotion：按序、以及相对被替换系统的 paired 增益。最终 sealed 2.13× over stock</figcaption>
 </figure>
 
@@ -372,7 +372,7 @@ Q pass 读的 view 可以是嵌在 W12 记录里的 8-bit view（零额外内存
 </figure>
 
 <figure class="fig-block">
-<img src="/images/specpilot/tab_a5.webp" alt="表 A5" loading="lazy">
+<img src="/images/specpilot/tab_a5.webp" alt="表 A5" loading="lazy" style="max-width:390px;width:100%">
 <figcaption class="fig-caption"><span class="fig-no">表 A5</span>TLV Q pass 读的 view：在 Qwen3.8-27B 的 104k 个 teacher-forced 位置上与 exact pass 的 top-1 一致率，以及各 view 被 promote 时的 paired 增益</figcaption>
 </figure>
 
@@ -381,7 +381,7 @@ Q pass 读的 view 可以是嵌在 W12 记录里的 8-bit view（零额外内存
 一轮花 7–20 小时、20–86 GPU-hours（表 A4）。13 个完成的 round 共 164 小时 / 530 GPU-hours，产生 486 次代码改动、54 次 promotion。两轮做完的设置把工作分在两轮，第二轮从第一轮的 final 系统出发。
 
 <figure class="fig-block">
-<img src="/images/specpilot/tab_a4.webp" alt="表 A4" loading="lazy">
+<img src="/images/specpilot/tab_a4.webp" alt="表 A4" loading="lazy" style="max-width:400px;width:100%">
 <figcaption class="fig-caption"><span class="fig-no">表 A4</span>每个完成 round 的成本：墙钟小时、controller 记录的 GPU-hours、agents 产生的代码改动数、promotion 数。27B 指 Qwen3.8-27B；除注明外都用 DFlash2</figcaption>
 </figure>
 
@@ -394,12 +394,12 @@ AR 解码里 W12 的增益随 batch size 保持：单请求 1.19–1.28× 到 32
 W12 GEMM 在 Qwen3.8-27B 的每个投影上、1 到 32 行都赢过 cuBLAS（图 A4b）。最大的矩阵 LM head 赢得最多：1.35–1.47×。L2 热时，至多 32 行的加速是 1.08–1.45×。在缺少 wgmma 的 RTX PRO 6000 上，W12 GEMM 用 `mma.sync`，在 Qwen3.8-27B 与 Muse-Glimmer-30B 全部 13 个投影形状上赢过 cuBLAS 1.18–1.68×，48 与 64 行也赢 1.02–1.68×；它的耗时随行数保持平坦，而 cuBLAS 从 8 行起就开始变慢。
 
 <figure class="fig-block">
-<img src="/images/specpilot/tab_a2.webp" alt="表 A2" loading="lazy">
+<img src="/images/specpilot/tab_a2.webp" alt="表 A2" loading="lazy" style="max-width:330px;width:100%">
 <figcaption class="fig-caption"><span class="fig-no">表 A2</span>稠密 BF16 checkpoint 的 W12 编码。每个张量解码后都与原权重逐位一致</figcaption>
 </figure>
 
 <figure class="fig-block">
-<img src="/images/specpilot/tab_a6.webp" alt="表 A6" loading="lazy">
+<img src="/images/specpilot/tab_a6.webp" alt="表 A6" loading="lazy" style="max-width:400px;width:100%">
 <figcaption class="fig-caption"><span class="fig-no">表 A6</span>H100 上 SGLang 的 AR 解码，BF16 / W12：1 与 32 请求的每输出 token 时间、权重内存、W12 下的 KV-pool 增长。W12 转换了所有 decoder linear 层与 LM head</figcaption>
 </figure>
 
@@ -413,7 +413,7 @@ W12 GEMM 在 Qwen3.8-27B 的每个投影上、1 到 32 行都赢过 cuBLAS（图
 agents 关掉的大多数方向都有实测上界（表 A7）：kernel 方向失败，是因为 W12 GEMM 受解码与 SM 发射率限制；比 32 节点更宽的树花的比 lattice 给的多——在 W12 系统上，每个超出 32 的节点每步花约 0.17 ms，而只值约 0.063 ms；嵌套 Q view 每砍掉八分之一字节，top-1 一致率掉约 0.01，是省下时间换回来的两倍。三级验证 −2 到 −12%，7-bit 嵌套 Q view −3.8%，6-bit −17.5%。
 
 <figure class="fig-block">
-<img src="/images/specpilot/tab_a7.webp" alt="表 A7" loading="lazy">
+<img src="/images/specpilot/tab_a7.webp" alt="表 A7" loading="lazy" style="max-width:400px;width:100%">
 <figcaption class="fig-caption"><span class="fig-no">表 A7</span>凭实测上界被关掉的方向（H100 单请求 DFlash2 + Qwen3.8-27B）</figcaption>
 </figure>
 
