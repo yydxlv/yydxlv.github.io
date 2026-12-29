@@ -214,6 +214,11 @@ GEMM 在寄存器里解码 W12，让显存流把解码藏起来。每条 12 KB �
 - **按请求的 drafter block。** 每个请求草拟 16、12 或 8 个位置——在 GPU 上按它近期的接受率与草拟置信度选，树深也相应封顶。这使 FP8 target 的 drafter 保持在 256 行以内（drafter GEMM plateau 的尽头），17 到 24 请求都是如此。
 - **Prompt admission。** 新 prompt 的行进入 verify 步，让一次权重流服务两边。FP8 target 上，一个至多 384 token 的 prompt 作为 prompt 行链进入——但只当调度器本来就要把它压住时才进。两个 FP8 final 系统都这样接纳 prompt。对 batched BF16 Qwen3.8-27B，prompt 按 128 行的段进入，与 verify 步共享投影和 MLP 的 GEMM。
 
+<figure class="fig-block">
+<img src="/images/specpilot/tab_1.webp" alt="表 1" loading="lazy">
+<figcaption class="fig-caption"><span class="fig-no">表 1</span>单请求（BF16 target）下相对 AR 的加速与 @@MI5c746175@@（每次 exact target pass 接受的 token 数）。SpecPilot 用两级验证，每次 exact pass 验证两条链的草稿，接受的 token 比 stock 多得多</figcaption>
+</figure>
+
 ## 5. 评估
 
 我们检验加速能否跨 drafter、target、serving regime 与 GPU 平台成立（5.2 节），以及记忆能否把它们带到新的 deployment（5.3 节）。
@@ -228,26 +233,16 @@ GEMM 在寄存器里解码 W12，让显存流把解码藏起来。每条 12 KB �
 
 **Baseline。** 为公平比较，stock 对每块 GPU、每个 regime 都调过，用预训练的 drafter 和最快的上游 SGLang 选项。H100 上 stock DFlash2 按训练 block size 草拟（与发布配置一致）。RTX PRO 6000 上 Qwen3.8-27B 最好的 stock 是 block 12 + Triton attention，比 H100 配置快 9.9%。没有 EAGLE-3 配置比默认快过 2.4%。H100 单请求时，带 DDTree 树的 stock DFlash2 是更强的基线——bench 上 4.82× over AR。
 
-### 5.2 主要结果
-
-单请求时，SpecPilot 在每个设置里都比 stock 快一倍以上（表 3），Qwen3.8-27B 在 RTX PRO 6000 上提升最大。相对 AR 的加速，H100 上 8.86–9.41×，RTX PRO 6000 上 10.63–10.87×（表 1）。H100 上它比 DDTree 基线也快 1.84×。
-
-FP8 Qwen3.8-27B 的 batching 中，SpecPilot 在每个 batch size 上都压过 stock：总体 1.85×（DFlash2）与 1.94×（DSpark），把相对 AR 的加速从约 2× 抬到 3.90× 和 3.93×（表 2）。BF16 时快 1.71×（5.67× over AR，stock 为 3.20×）。stock 弱的目标涨得更多：Qwen3.5-4B 上 2.39×，Gemma-4-12B 上 3.11×——那里 stock 甚至慢于 AR。
-
-<figure class="fig-block">
-<img src="/images/specpilot/tab_1.webp" alt="表 1" loading="lazy">
-<figcaption class="fig-caption"><span class="fig-no">表 1</span>单请求（BF16 target）下相对 AR 的加速与 @@MI5c746175@@（每次 exact target pass 接受的 token 数）。SpecPilot 用两级验证，每次 exact pass 验证两条链的草稿，接受的 token 比 stock 多得多</figcaption>
-</figure>
-
 <figure class="fig-block">
 <img src="/images/specpilot/tab_2.webp" alt="表 2" loading="lazy">
 <figcaption class="fig-caption"><span class="fig-no">表 2</span>H100 上 batching 的加速与 @@MI5c746175@@：Qwen3.8-27B 在 FP8 下取 16/20/24 请求平均，Qwen3.5-4B 取 24/28/32，Gemma-4-12B 取 16/32/48（均 BF16）</figcaption>
 </figure>
 
-<figure class="fig-block">
-<img src="/images/specpilot/tab_3.webp" alt="表 3" loading="lazy" style="max-width:360px;width:100%">
-<figcaption class="fig-caption"><span class="fig-no">表 3</span>未见请求上相对 stock 的 sealed 增益，以及表 1、表 2 给出的每步 token 数</figcaption>
-</figure>
+### 5.2 主要结果
+
+单请求时，SpecPilot 在每个设置里都比 stock 快一倍以上（表 3），Qwen3.8-27B 在 RTX PRO 6000 上提升最大。相对 AR 的加速，H100 上 8.86–9.41×，RTX PRO 6000 上 10.63–10.87×（表 1）。H100 上它比 DDTree 基线也快 1.84×。
+
+FP8 Qwen3.8-27B 的 batching 中，SpecPilot 在每个 batch size 上都压过 stock：总体 1.85×（DFlash2）与 1.94×（DSpark），把相对 AR 的加速从约 2× 抬到 3.90× 和 3.93×（表 2）。BF16 时快 1.71×（5.67× over AR，stock 为 3.20×）。stock 弱的目标涨得更多：Qwen3.5-4B 上 2.39×，Gemma-4-12B 上 3.11×——那里 stock 甚至慢于 AR。
 
 ### 5.3 通过记忆泛化
 
@@ -299,7 +294,14 @@ Qwen3.8-27B 上，无损系统的准确率变化是 −0.3 点 [−1.6, +0.7]，
 
 ### 6.4 精确重放中的树收益
 
-精确重放在录下的 lattice 上重跑树选择与验证，把树的效果与计时噪声分开（图 10）。在 8 位置 lattice 上，best-first tree 把 @@MI5c746175@@ 从 4.25（stock 链）提到 32 节点的 5.38；草拟 16 位置把曲线抬到 32 节点 5.85、63 节点 6.25。16 节点时，best-first tree 与 EAGLE-2 风格的 top-4 树打平（5.03 vs 5.02）、胜过 Sequoia 树（4.71）——再往上就得靠 lattice 和 node budget 了。
+精确重放在录下的 lattice 上重跑树选择与验证，把树的效果与计时噪声分开（图 10）。在 8 位置 lattice 上，best-first tree 把 @@MI5c746175@@ 从 4.25（stock 链）提到 32 节点的 5.38；草拟 16 位置把曲线抬到 32 节点 5.85、63 节点 6.25。
+
+<figure class="fig-block">
+<img src="/images/specpilot/tab_3.webp" alt="表 3" loading="lazy" style="max-width:360px;width:100%">
+<figcaption class="fig-caption"><span class="fig-no">表 3</span>未见请求上相对 stock 的 sealed 增益，以及表 1、表 2 给出的每步 token 数</figcaption>
+</figure>
+
+16 节点时，best-first tree 与 EAGLE-2 风格的 top-4 树打平（5.03 vs 5.02）、胜过 Sequoia 树（4.71）——再往上就得靠 lattice 和 node budget 了。
 
 <figure class="fig-block">
 <img src="/images/specpilot/fig_10.webp" alt="图 10" loading="lazy" style="max-width:440px;width:100%">
