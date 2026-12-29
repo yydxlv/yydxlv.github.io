@@ -245,7 +245,7 @@ FP8 Qwen3.8-27B 的 batching 中，SpecPilot 在每个 batch size 上都压过 s
 </figure>
 
 <figure class="fig-block">
-<img src="/images/specpilot/tab_3.webp" alt="表 3" loading="lazy">
+<img src="/images/specpilot/tab_3.webp" alt="表 3" loading="lazy" style="max-width:360px;width:100%">
 <figcaption class="fig-caption"><span class="fig-no">表 3</span>未见请求上相对 stock 的 sealed 增益，以及表 1、表 2 给出的每步 token 数</figcaption>
 </figure>
 
