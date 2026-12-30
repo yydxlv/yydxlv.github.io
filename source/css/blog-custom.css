@@ -408,9 +408,10 @@ html.sig-done .author-info-description .sig::after {
   font-size: 12.5px; line-height: 1.8; color: #858585;
   border-left: 2px solid rgba(127, 127, 127, 0.35); padding-left: 10px; margin: 8px 0 14px;
 }
-.post-content table.data.t8 { font-size: 12px; }
+.post-content table.data.t8 { font-size: 11.5px; }
 .post-content table.data.t8 th,
-.post-content table.data.t8 td { padding: 4px 5px; }
+.post-content table.data.t8 td { padding: 4px 4px; }
+.post-content table.data.t8 td:first-child { white-space: nowrap; }
 .post-content table.data tr.ours td { background: rgba(110, 168, 216, 0.12); font-weight: 600; }
 .post-content table.data tr.ours td:first-child { box-shadow: inset 3px 0 0 var(--theme-color, #6ea8d8); }
 .post-content .grn { color: #2e9e5b; font-size: 0.86em; }
