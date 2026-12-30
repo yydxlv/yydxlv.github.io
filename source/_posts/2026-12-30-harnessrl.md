@@ -224,9 +224,9 @@ $$
 </thead>
 <tbody>
 <tr>
-<td class="l">医学<br>HealthBench, RaR, RubricHub</td>
+<td class="l">医学<br><span class="sp">HealthBench, RaR, RubricHub</span></td>
 <td>3,000</td>
-<td>MedQA<br>250 题</td>
+<td>MedQA<br><span class="sp">250 题</span></td>
 <td>121</td>
 <td>12.4</td>
 <td>43.4</td>
@@ -235,9 +235,9 @@ $$
 <td>67.7</td>
 </tr>
 <tr>
-<td class="l">科学<br>ResearchQA, RaR, RubricHub</td>
+<td class="l">科学<br><span class="sp">ResearchQA, RaR, RubricHub</span></td>
 <td>2,000</td>
-<td>GPQA-Diamond<br>198 题</td>
+<td>GPQA-Diamond<br><span class="sp">198 题</span></td>
 <td>50</td>
 <td>12.3</td>
 <td>31.8</td>
@@ -246,9 +246,9 @@ $$
 <td>31.1</td>
 </tr>
 <tr>
-<td class="l">写作<br>LongWriter-Zero</td>
+<td class="l">写作<br><span class="sp">LongWriter-Zero</span></td>
 <td>1,200</td>
-<td>WritingBench<br>250 题</td>
+<td>WritingBench<br><span class="sp">250 题</span></td>
 <td>161</td>
 <td>10.5</td>
 <td>21.6</td>
@@ -257,9 +257,9 @@ $$
 <td>0.0</td>
 </tr>
 <tr>
-<td class="l">角色扮演<br>RubricHub (chat)</td>
+<td class="l">角色扮演<br><span class="sp">RubricHub (chat)</span></td>
 <td>1,200</td>
-<td>RoleBench<br>250 题</td>
+<td>RoleBench<br><span class="sp">250 题</span></td>
 <td>85</td>
 <td>26.5</td>
 <td>31.5</td>
@@ -268,9 +268,9 @@ $$
 <td>24.2</td>
 </tr>
 <tr>
-<td class="l">指令遵循<br>RubricHub (IF)</td>
+<td class="l">指令遵循<br><span class="sp">RubricHub (IF)</span></td>
 <td>1,200</td>
-<td>IFBench<br>250 题</td>
+<td>IFBench<br><span class="sp">250 题</span></td>
 <td>211</td>
 <td>3.6</td>
 <td>52.0</td>
@@ -303,7 +303,7 @@ $$
 <p><strong>实现。</strong>冻结的 gemma-4-31B-it（Gemma Team, 2026）同时充当评判模型（温度 @@MI302e36@@）与演化器三个角色的骨干模型。ChromaDB 存放两个索引：时间索引以任务为键；语义索引以 bge-base-en-v1.5 作为 @@MI5c706869@@ 对准则文本做嵌入，返回余弦相似度不低于阈值 @@MI5c6574613d302e3832@@ 的前 @@MI6b3d34@@ 条准则。若批评器的调用没有返回任何测量结果，就拒绝该候选更新。开销以集群小时计，指一个 16 节点、每节点八块 NVIDIA H100 80GB GPU 的集群的实际耗时小时数。</p>
 
 <div class="table-wrap">
-<p class="table-caption"><strong>表 2.</strong> HarnessRL 在五领域 <code>Rubric-Mix-10k</code> 上、使用 Qwen3.5-4B 与 Qwen3.5-9B 的定量结果。<strong>加粗</strong>、下划线与绿色分别标出最优结果、次优结果，以及 HarnessRL 相对最强基线的领先幅度。</p>
+<p class="table-caption"><strong>表 2.</strong> HarnessRL 在五领域 <code>Rubric-Mix-10k</code> 上、使用 Qwen3.5-4B 与 Qwen3.5-9B 的定量结果。<strong>加粗</strong>、下划线与<span class="grn">绿色</span>分别标出最优结果、次优结果，以及 HarnessRL 相对最强基线的领先幅度。</p>
 <div class="scroll">
 <table class="data t8">
 <thead>
@@ -423,18 +423,18 @@ $$
 </tr>
 <tr class="ours">
 <td class="l"><code>HarnessRL</code></td>
-<td class="grp"><strong>59.3</strong>(+3.0)</td>
-<td><strong>64.6</strong>(+2.9)</td>
-<td><strong>69.2</strong>(+3.7)</td>
-<td><strong>58.9</strong>(+3.7)</td>
-<td><strong>70.7</strong>(+0.9)</td>
-<td><strong>64.5</strong>(+3.0)</td>
-<td class="grp"><strong>46.5</strong>(+2.4)</td>
-<td><strong>35.4</strong>(+3.1)</td>
-<td><strong>73.0</strong>(+2.4)</td>
-<td><strong>56.6</strong>(+2.6)</td>
-<td><strong>37.5</strong>(+3.2)</td>
-<td><strong>49.8</strong>(+2.8)</td>
+<td class="grp"><strong>59.3</strong><span class="grn"><wbr>(+3.0)</span></td>
+<td><strong>64.6</strong><span class="grn"><wbr>(+2.9)</span></td>
+<td><strong>69.2</strong><span class="grn"><wbr>(+3.7)</span></td>
+<td><strong>58.9</strong><span class="grn"><wbr>(+3.7)</span></td>
+<td><strong>70.7</strong><span class="grn"><wbr>(+0.9)</span></td>
+<td><strong>64.5</strong><span class="grn"><wbr>(+3.0)</span></td>
+<td class="grp"><strong>46.5</strong><span class="grn"><wbr>(+2.4)</span></td>
+<td><strong>35.4</strong><span class="grn"><wbr>(+3.1)</span></td>
+<td><strong>73.0</strong><span class="grn"><wbr>(+2.4)</span></td>
+<td><strong>56.6</strong><span class="grn"><wbr>(+2.6)</span></td>
+<td><strong>37.5</strong><span class="grn"><wbr>(+3.2)</span></td>
+<td><strong>49.8</strong><span class="grn"><wbr>(+2.8)</span></td>
 </tr>
 <tr>
 <td class="l" colspan="13" style="text-align:left;font-weight:700"><em>Qwen3.5-9B</em></td>
@@ -531,18 +531,18 @@ $$
 </tr>
 <tr class="ours">
 <td class="l"><code>HarnessRL</code></td>
-<td class="grp"><strong>64.6</strong>(+2.7)</td>
-<td><strong>69.9</strong>(+2.9)</td>
-<td><strong>73.8</strong>(+3.4)</td>
-<td><strong>63.5</strong>(+3.6)</td>
-<td><strong>75.9</strong>(+1.0)</td>
-<td><strong>69.5</strong>(+2.9)</td>
-<td class="grp"><strong>58.9</strong>(+2.9)</td>
-<td><strong>41.6</strong>(+3.2)</td>
-<td><strong>78.3</strong>(+3.1)</td>
-<td><strong>63.9</strong>(+2.7)</td>
-<td><strong>43.6</strong>(+3.0)</td>
-<td><strong>57.3</strong>(+3.1)</td>
+<td class="grp"><strong>64.6</strong><span class="grn"><wbr>(+2.7)</span></td>
+<td><strong>69.9</strong><span class="grn"><wbr>(+2.9)</span></td>
+<td><strong>73.8</strong><span class="grn"><wbr>(+3.4)</span></td>
+<td><strong>63.5</strong><span class="grn"><wbr>(+3.6)</span></td>
+<td><strong>75.9</strong><span class="grn"><wbr>(+1.0)</span></td>
+<td><strong>69.5</strong><span class="grn"><wbr>(+2.9)</span></td>
+<td class="grp"><strong>58.9</strong><span class="grn"><wbr>(+2.9)</span></td>
+<td><strong>41.6</strong><span class="grn"><wbr>(+3.2)</span></td>
+<td><strong>78.3</strong><span class="grn"><wbr>(+3.1)</span></td>
+<td><strong>63.9</strong><span class="grn"><wbr>(+2.7)</span></td>
+<td><strong>43.6</strong><span class="grn"><wbr>(+3.0)</span></td>
+<td><strong>57.3</strong><span class="grn"><wbr>(+3.1)</span></td>
 </tr>
 </tbody>
 </table>
