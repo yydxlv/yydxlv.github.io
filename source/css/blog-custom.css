@@ -398,3 +398,23 @@ html.sig-done .author-info-description .sig::after {
     transform: none;
   }
 }
+
+/* ---------- HarnessRL 译文：作者信息、表格高亮与绿色领先幅度 ---------- */
+.post-content p.en-title { font-size: 13.5px; font-style: italic; color: #858585; margin: -4px 0 14px; }
+.post-content p.anames { font-size: 15px; line-height: 1.9; margin: 8px 0 4px; }
+.post-content p.affil,
+.post-content p.meta { font-size: 13px; line-height: 1.7; color: #858585; margin: 2px 0; }
+.post-content p.footnote {
+  font-size: 12.5px; line-height: 1.8; color: #858585;
+  border-left: 2px solid rgba(127, 127, 127, 0.35); padding-left: 10px; margin: 8px 0 14px;
+}
+.post-content table.data.t8 { font-size: 12px; }
+.post-content table.data.t8 th,
+.post-content table.data.t8 td { padding: 4px 5px; }
+.post-content table.data tr.ours td { background: rgba(110, 168, 216, 0.12); font-weight: 600; }
+.post-content table.data tr.ours td:first-child { box-shadow: inset 3px 0 0 var(--theme-color, #6ea8d8); }
+.post-content .grn { color: #2e9e5b; font-size: 0.86em; }
+.post-content table.data .sp { display: block; font-size: 0.86em; opacity: 0.72; font-weight: 400; }
+.post-content table.data u { text-decoration: underline; text-underline-offset: 2px; }
+.post-content details#glossary table.data td.l:nth-child(1),
+.post-content details#glossary table.data td.l:nth-child(2) { white-space: nowrap; }
